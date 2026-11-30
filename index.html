@@ -1168,6 +1168,15 @@ p.bvv{display:flex;align-items:center;justify-content:center;border-color:#444;c
 .bt2a.mine{background:#FFF1D6;color:#7A5A10}.bt2a.go{background:#FFE6E1;color:#C0392B;font-weight:800}.bt2a.done{background:#F4F1EA;color:#5B574E}
 .bt2m .bt2c{flex:none;display:inline-flex;align-items:center;gap:3px;font-size:12px;color:#6B665C;margin-right:8px}.bt2m .bt2c i{font-style:normal;color:#B0A99C}
 .bt2m .bt2sp{flex:1}
+.btbars2{margin-top:16px;padding-top:12px;border-top:1px solid #EEE9DD}
+.btbars2>small{display:flex;justify-content:space-between;font-size:12.5px;font-weight:900;color:#1E1E1C;margin-bottom:8px}.btbars2>small span{font-size:11px;color:#9A948A;font-weight:700}
+.btbars2>div{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.btbars2>div>div{background:#FAF8F3;border-radius:10px;padding:7px 4px 6px;text-align:center}
+.btbars2>div>div.btmy{background:#FFF1D6}
+.btbars2 span{display:flex;align-items:center;justify-content:center;gap:3px;font-size:10.5px;font-weight:800;color:#5B574E;white-space:nowrap;overflow:hidden}
+.btbars2 span i{flex:none;width:7px;height:7px;border-radius:50%}
+.btbars2 b{display:block;font-size:15px;font-weight:900;margin:2px 0 4px}.btbars2 b small{font-size:10.5px;color:#9A948A;font-weight:700}
+.btbars2 u{display:block;height:4px;border-radius:2px;background:#ECE7DC;overflow:hidden;margin:0 4px}.btbars2 u em{display:block;height:100%}
 </style>
 </head>
 <body>
@@ -2334,21 +2343,20 @@ function betList(){ const m=me(), T=S.bet.topics;
 function betDetail(t){ const m=me(), s=betStat(t), my=t.g&&t.g[m.id], G=betGs(t);
   let h='<section class="card flat btd">'
    +'<div class="bth" style="margin-top:12px"><span class="bts '+s+'">'+BET_ST[s]+'</span>'+(s==='open'&&t.dl?'<small>⏰ '+betLeft(t)+'</small>':'')+'</div>'
-   +'<h2 class="btq2">'+esc(t.q)+'</h2><div class="btm"><span>'+betModeTag(t)+'</span><span>'+G.length+'명 참여</span></div>';
+   +'<h2 class="btq2">'+esc(t.q)+'</h2><div class="bt2m" style="margin:2px 0 4px"><span class="bt2c">'+(t.mode==='pot'?'💰 판돈 '+(t.pt==='team'?'조당 ':'1인 ')+t.stake:'🥇 '+t.prize[0]+(t.prize[1]?' <i>·</i> 🥈 '+t.prize[1]:''))+'</span><span class="bt2c">👥 '+G.length+'명</span></div>';
   if(s==='open'){
     h+='<div class="btin"><input id="bet_v" type="text" inputmode="decimal" placeholder="숫자로 입력" value="'+(BET.warn&&BET.warn.id===t.id?BET.warn.v:my?my.v:'')+'" oninput="if(BET.warn){BET.warn=null;}" onkeydown="if(event.key===\'Enter\')betGuess(\''+t.id+'\')"><em>'+esc(t.unit)+'</em></div>'+(t.lo!=null||t.hi!=null?'<p class="btrg">예상 범위 '+(t.lo!=null?betNum(t.lo):'')+' ~ '+(t.hi!=null?betNum(t.hi):'')+t.unit+'</p>':'')
      +(BET.warn&&BET.warn.id===t.id?'<p class="bgnote warn" style="margin-bottom:8px;animation:none">⚠️ <b>'+betNum(BET.warn.v)+t.unit+'</b>는 예상 범위를 벗어났어요. 맞으면 한 번 더 눌러주세요.</p>':'')
      +'<button class="btn primary full" onclick="betGuess(\''+t.id+'\')">'+(BET.warn&&BET.warn.id===t.id?'네, 이 답이 맞아요':my?'답 고치기':'이 답으로 베팅')+'</button>'
-     +(t.mode==='pot'?'<p class="sub tcp">💰 지면 우리 조 코인에서 '+(t.pt==='team'?'조당 '+t.stake+'코인(조원 여럿이 내도 한 번만)':t.stake+'코인')+'이 빠져 이긴 조로 가요.</p>':'<p class="sub tcp">🎁 코인을 잃지 않아요. 맞히면 상금을 받아요.</p>')
-     +(my?'<p class="bgnote" style="margin-top:8px">내 답 <b>'+betNum(my.v)+t.unit+'</b> · '+ago(my.ts)+'</p>':'');
+     ;
     h+=betTeamBars(t); }
   else if(s==='closed') h+='<p class="bgnote" style="margin-top:12px">마감됐어요. 다들 어떻게 예측했는지 볼까요? 정답은 운영진이 곧 공개해요.'+(my?'<br>내 답 <b>'+betNum(my.v)+t.unit+'</b>':'')+'</p>'+(betHist(t,null)||betTeamBars(t));
   else h+=betResult(t);
   h+='</section>';
   if(m.admin) h+=betAdmin(t);
   return h; }
-function betTeamBars(t){ const G=betGs(t); if(!G.length) return '';
-  return '<div class="btbars"><small>조별 참여 인원 (답은 결과 공개 때 보여요)</small>'+TEAMS.map(tm=>{ const n=G.filter(x=>x.p.team===tm.id).length, all=S.people.filter(p=>p.team===tm.id).length||1; return '<div><span><i style="background:'+tm.color+'"></i>'+esc(tm.name)+'</span><u><b style="width:'+(n/all*100)+'%;background:'+tm.color+'"></b></u><em>'+n+'</em></div>'; }).join('')+'</div>'; }
+function betTeamBars(t){ const G=betGs(t); if(!G.length) return ''; const my=me().team;
+  return '<div class="btbars2"><small>조별 참여</small><div>'+TEAMS.map(tm=>{ const n=G.filter(x=>x.p.team===tm.id).length, all=S.people.filter(p=>p.team===tm.id).length||1; return '<div class="'+(tm.id===my?'btmy':'')+'"><span><i style="background:'+tm.color+'"></i>'+esc(tm.name.replace(/ 팀$/,''))+'</span><b>'+n+'<small>/'+all+'</small></b><u><em style="width:'+(n/all*100)+'%;background:'+tm.color+'"></em></u></div>'; }).join('')+'</div></div>'; }
 function betResult(t){ const G=betGs(t).map(x=>({...x,d:Math.abs(x.v-t.ans)})).sort((a,b)=>a.d-b.d||a.ts-b.ts), W=t.res.win, S2=t.res.second||[], me_=me();
   if(!G.length) return '<p class="sub" style="margin-top:12px">참여한 사람이 없었어요. 정답 '+betNum(t.ans)+t.unit+'</p>';
   const vs=G.map(x=>x.v).concat(t.ans), lo=Math.min(...vs), hi=Math.max(...vs), sp=(hi-lo)||1, X=v=>16+(v-lo)/sp*308;
@@ -2840,7 +2848,7 @@ function noticeUnread(id){ const n=S.notices.find(x=>x.id===id); if(!n) return; 
   modal(h); }
 function noticeRemind(id){ const n=S.notices.find(x=>x.id===id); n.remind=Date.now(); n.urgent=true; save(); closeModal(); SFX.select(); toast('안 읽은 사람에게 다시 알렸어요'); }
 
-const APP_VER='11-30 16:09';
+const APP_VER='11-30 16:21';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=500;
 const KEY='sisa-ws-sticker-v4';
