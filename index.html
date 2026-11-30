@@ -200,7 +200,7 @@ h1,h2,h3,h4{font-weight:700;letter-spacing:-.3px}
 .thadmk{position:absolute;transform:translate(-50%,-50%);width:24px;height:24px;border-radius:50%;background:rgba(30,30,28,.75);color:#fff;font-size:12px;font-weight:900;pointer-events:auto;border:2px solid #fff}.thadmk.g{background:#F5B800}
 .thdir{position:absolute;height:4px;margin-top:-2px;background:#E5483F;border-radius:2px;transform-origin:0 50%;z-index:2}
 .clk{font-weight:900;color:#1E1E1C}.clk.red{color:#E5483F;animation:sigp 1s infinite}
-.gpop b{background:#FFF1D6!important;color:#C98A00!important;font-size:28px}.gpop .thstat{margin:12px 0 0;text-align:left}
+.gpop>div>b{background:#FFF1D6!important;color:#C98A00!important;font-size:28px}.gpop .thstat{margin:12px 0 0;text-align:left}.gpop>div{width:min(92vw,380px);max-height:90vh;overflow:auto}.gpop .thstat{flex-direction:column;gap:10px}.gpop .thleg{width:100%}
 .thfl.gold .flimg{filter:url(#stk2) drop-shadow(0 0 6px #FFD84D)}
 .mpfog{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .ptick{position:absolute;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 64px);z-index:5;height:30px;border-radius:10px;background:#1E1E1C;color:#fff;overflow:hidden;display:flex;align-items:center;font-size:12.5px;font-weight:700}.ptick span{white-space:nowrap;padding-left:100%;animation:tick 9s linear infinite}.ptick span.new{color:#FFD84D}.ptick small{color:#aaa;font-weight:500;margin-left:6px}@keyframes tick{to{transform:translateX(-100%)}}
@@ -524,7 +524,7 @@ h1,h2,h3,h4{font-weight:700;letter-spacing:-.3px}
 .hbcoin .sub{margin-top:8px}.pill.red{background:#E5483F;color:#fff;display:inline-flex;align-items:center;gap:3px}
 .hbcoin.zero img{filter:grayscale(1) opacity(.5)}.hbcoin.zero b{color:#A6A196}.hbcoin.zero .meter i{background:#E5483F}
 .zpop{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;animation:fi .25s}.zpop>div{background:#fff;border-radius:24px;padding:26px 22px 18px;width:min(86vw,320px);text-align:center;animation:pp .35s cubic-bezier(.3,1.6,.5,1)}
-.zpop b{display:inline-flex;width:56px;height:56px;border-radius:50%;background:#FDE3E1;color:#E5483F;align-items:center;justify-content:center}.zpop b svg{width:28px;height:28px}.zpop h2{font-size:19px;margin:12px 0 6px}.zpop p{font-size:14px;color:var(--sub);line-height:1.5}.zpop button{margin-top:16px;width:100%;height:48px;border-radius:14px;background:#1E1E1C;color:#fff;font-weight:800}
+.zpop>div>b{display:inline-flex;width:56px;height:56px;border-radius:50%;background:#FDE3E1;color:#E5483F;align-items:center;justify-content:center}.zpop>div>b svg{width:28px;height:28px}.zpop h2{font-size:19px;margin:12px 0 6px}.zpop p{font-size:14px;color:var(--sub);line-height:1.5}.zpop button{margin-top:16px;width:100%;height:48px;border-radius:14px;background:#1E1E1C;color:#fff;font-weight:800}
 @keyframes fi{from{opacity:0}}@keyframes pp{from{transform:scale(.8);opacity:0}}
 /* 은행 */
 .bank{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:4px 12px}
@@ -2715,7 +2715,7 @@ function noticeUnread(id){ const n=S.notices.find(x=>x.id===id); if(!n) return; 
   modal(h); }
 function noticeRemind(id){ const n=S.notices.find(x=>x.id===id); n.remind=Date.now(); n.urgent=true; save(); closeModal(); SFX.select(); toast('안 읽은 사람에게 다시 알렸어요'); }
 
-const APP_VER='11-26 15:03';
+const APP_VER='11-30 13:40';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=500;
 const KEY='sisa-ws-sticker-v4';
