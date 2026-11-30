@@ -1694,7 +1694,7 @@ function thSumBody(){ const C=S.th.cfg; return '<div class="thsum"><div><b>'+(S.
 function thSummary(R){ const C=S.th.cfg, st=S.th.state, m=me();
   const lbl={setup:'운영진이 보물을 숨기기 전이에요',ready:'보물을 숨겼어요. 곧 시작해요',live:'진행 중 · 남은 시간 '+thClock(),done:'게임이 끝났어요'}[st];
   let h='<section class="card flat rewsec"><div id="thsumbox">'+thSumBody()+'</div><p class="thst '+st+'">'+lbl+'</p></section>';
-  h+='<button class="btn primary full thjoin" onclick="thPlay()" '+(st==='setup'&&!m.admin?'disabled':'')+'>'+ic('map','sm')+(st==='done'?'결과 지도 보기':st==='setup'?(m.admin?'지도 미리보기':'보물을 숨기는 중이에요'):m.admin&&st==='ready'?'숨긴 보물 확인하기':'게임 참여하기')+'</button>'+(R||'');
+  if(!(st==='done'&&S.th.saved)) h+='<button class="btn primary full thjoin" onclick="thPlay()" '+(st==='setup'&&!m.admin?'disabled':'')+'>'+ic('map','sm')+(st==='done'?'결과 지도 보기':st==='setup'?(m.admin?'지도 미리보기':'보물을 숨기는 중이에요'):m.admin&&st==='ready'?'숨긴 보물 확인하기':'게임 참여하기')+'</button>'+(R||'');
   if(st==='live'&&S.th.spots.length) h+='<section class="card flat"><h3>'+ic('trophy','sm')+' 보물 현황</h3>'+thStatHTML()+'</section>';
   h+=thHistHTML();
   const rk=thRanks(); if(st==='live'&&!TH.viewing&&rk.length) h+='<section class="card flat"><h3>🏃 조별 이동 거리</h3>'+rk.map((x,k)=>'<div class="rk-row"><span class="medal m'+Math.min(k+1,4)+'">'+(k+1)+'</span><span class="tdotS" style="background:'+x.t.color+'"></span><span class="rk-n"><b>'+esc(x.t.name)+'</b></span><b class="camt">'+thFmt(x.d)+'</b></div>').join('')+'<button class="btn ghost full" style="margin-top:10px" onclick="thReplay()">🗺️ 탐험 리플레이 보기</button></section>';
@@ -1985,7 +1985,7 @@ function thArchive(){ if(!S.th||S.th.saved||TH.viewing) return; const {by}=thSta
 function thHistHTML(){ ensureGames(); const R=S.games[TH_GID].results.filter(r=>r.th); if(!R.length) return '';
   return '<section class="card flat"><h3>'+ic('trophy','sm')+' 지난 기록</h3><p class="sub" style="margin:-4px 0 8px">번 코인 기준 순위예요</p>'+R.slice().reverse().map(r=>'<div class="thh"><div class="thhh"><b>'+r.no+'회차</b><small>'+new Date(r.ts).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+'</small></div>'
    +'<div class="thhr">'+r.ranks.slice(0,3).map((x,k)=>'<span><span class="medal m'+(k+1)+'">'+(k+1)+'</span><i style="background:'+team(x.team).color+'"></i>'+esc(team(x.team).name)+' <b>'+coinIc+x.coin+'</b></span>').join('')+'</div>'
-   +'<div class="thhb"><button class="mini" onclick="thView(\''+r.id+'\')">🗺️ 깃발 지도</button><button class="mini" onclick="thView(\''+r.id+'\',1)">🏃 리플레이</button>'+(me().admin&&gdef(TH_GID).custom?'<button class="mini" onclick="thHistDel(\''+r.id+'\')">기록 삭제</button>':'')+'</div></div>').join('')+'</section>'; }
+   +'<div class="thhb"><button class="mini" onclick="thView(\''+r.id+'\')">🗺️ 깃발 지도</button>'+(Object.values(r.th.trail||{}).some(T=>!Array.isArray(T)&&Object.values(T).flat().length>1)?'<button class="mini" onclick="thView(\''+r.id+'\',1)">🏃 리플레이</button>':'')+(me().admin&&gdef(TH_GID).custom?'<button class="mini" onclick="thHistDel(\''+r.id+'\')">기록 삭제</button>':'')+'</div></div>').join('')+'</section>'; }
 function thView(rid,rep){ const r=S.games[TH_GID].results.find(x=>x.id===rid); if(!r||!r.th) return; TH.keep=S.th; TH.viewing=r.no;
   S.th=Object.assign(JSON.parse(JSON.stringify(r.th)),{v:2,state:'done',saved:rid,skills:{},jam:{},boost:{},pulse:{}}); thPlay(); toast(r.no+'회차 기록을 보고 있어요'); if(rep) setTimeout(()=>thReplay(),400); }
 function thHistDel(rid){ const st=S.games[TH_GID]; st.results=st.results.filter(x=>x.id!==rid); save(); SFX.undo(); toast('기록을 삭제했어요 (코인은 그대로예요)'); openGame(TH_GID,true); }
@@ -2549,6 +2549,7 @@ function midDemo(btn){
     const lid=pay(t,s.coin,'보물찾기 · '+(s.kind==='jack'?'대박 보물':'보물'),'treasure',p.id,ts); s.found={team:t,pid:p.id,ts,lid,got:s.coin};
     if(s.kind==='card') grantCard(t,s.card,'보물찾기에서 발견',p.name,{game:'treasure',pid:p.id}); });
   S.th.saved=null; S.th.news=[]; S.th.skills={}; S.th.jam={}; S.th.boost={}; S.th.pulse={}; S.th.trail={};
+  S.th.spots.filter(s=>s.found).forEach(s=>{ const f=s.found; let a={lat:C.center.lat+(Math.random()-.5)*.0008,lng:C.center.lng+(Math.random()-.5)*.0008}, b=s, n=5+Math.floor(Math.random()*4); for(let i=0;i<=n;i++){ const k=i/n; thTrailAdd(f.team,f.pid,{lat:a.lat+(b.lat-a.lat)*k+(i&&i<n?(Math.random()-.5)*.0007:0),lng:a.lng+(b.lng-a.lng)*k+(i&&i<n?(Math.random()-.5)*.0007:0)},f.ts-(n-i)*60000); } });
   S.th.state='live'; S.th.endAt=now+18*60000; S.th.gold=null; S.games.treasure.status='live';
   /* 2. 포토 빙고: 업로드 진행 중(약 65%), 마감 5시간 남음 */
   S.bingo={state:'live',photos:[],win:{},bonus:[],round:1,dl:now+5*3600000};
@@ -2715,7 +2716,7 @@ function noticeUnread(id){ const n=S.notices.find(x=>x.id===id); if(!n) return; 
   modal(h); }
 function noticeRemind(id){ const n=S.notices.find(x=>x.id===id); n.remind=Date.now(); n.urgent=true; save(); closeModal(); SFX.select(); toast('안 읽은 사람에게 다시 알렸어요'); }
 
-const APP_VER='11-30 13:47';
+const APP_VER='11-30 13:56';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=500;
 const KEY='sisa-ws-sticker-v4';
