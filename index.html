@@ -412,7 +412,8 @@ h1,h2,h3,h4{font-weight:700;letter-spacing:-.3px}
 .sndb{width:36px;height:36px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.08);display:flex;align-items:center;justify-content:center;margin-right:8px;color:#1E1E1C}.sndb .i{width:19px;height:19px}.sndb.off{background:#EAE7E0;color:#9A958A}
 .gstp{position:absolute;left:7px;bottom:7px;width:28px;height:32px;background:#FFFDF7;display:flex;align-items:center;justify-content:center;transform:rotate(-6deg);filter:drop-shadow(0 1px 2px rgba(0,0,0,.25));-webkit-mask:radial-gradient(circle,transparent 1.3px,#000 1.6px) -2px -2px/4px 4px,linear-gradient(#000 0 0) content-box;mask:radial-gradient(circle,transparent 1.3px,#000 1.6px) -2px -2px/4px 4px,linear-gradient(#000 0 0) content-box;padding:3px}
 .gstp i{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:10px;font-weight:900;color:#9A8F7A;border:1.5px dashed #D2CABA;border-radius:1px}
-.gstp.on i{border:0;color:#fff;font-size:12px}
+.gstp.on i{border:0;color:#1E1E1C;font-size:13px;line-height:1}
+.gstp.inl.on i{font-size:8px}
 .gstp.big{position:relative;left:auto;bottom:auto;display:inline-flex;vertical-align:middle;margin-left:6px;width:24px;height:28px}
 .ghstp{display:inline;padding:0;background:none}
 .gstp.inl{position:relative;display:inline-flex;left:auto;bottom:auto;vertical-align:middle;width:16px;height:20px;padding:2px;-webkit-mask-size:4px 4px}
@@ -1625,7 +1626,7 @@ function admFold(x){ let set=''; x=x.replace(/<div class="tch"><h3>[\s\S]*?<\/h3
 
 /* 스탬프 게임 표시: 끝나면 우승 조 색으로 물드는 작은 우표 */
 function stampMark(g,big){ if(!isStampGame(g)) return ''; const x=stampList().find(s=>s.g.id===g.id), c=x?team(x.team).color:'';
-  return '<span class="gstp'+(big?' big':'')+(x?' on':'')+'" title="50주년 스탬프 게임"><i'+(c?' style="background:'+c+'"':'')+'>'+(x?'✓':'50')+'</i></span>'; }
+  return '<span class="gstp'+(big?' big':'')+(x?' on':'')+'" title="50주년 스탬프 게임"><i'+(c?' style="background:'+c+'"':'')+'>'+(x?esc([...String(team(x.team).name||'').trim()][0]||'✓'):'50')+'</i></span>'; }
 function stampMarkTip(id){ const x=stampList().find(s=>s.g.id===id); SFX.select(); toast(x?'<b>'+esc(team(x.team).name)+'</b> 색으로 스탬프가 찍혔어요':'끝나면 우승 조 색으로 <b>50주년 스탬프</b>가 한 겹 찍혀요'); }
 
 /* 설정 시트: 탭/단계 이동 때 다시 올라오는 애니메이션·높이 출렁임 막기 */
@@ -2738,7 +2739,7 @@ function noticeUnread(id){ const n=S.notices.find(x=>x.id===id); if(!n) return; 
   modal(h); }
 function noticeRemind(id){ const n=S.notices.find(x=>x.id===id); n.remind=Date.now(); n.urgent=true; save(); closeModal(); SFX.select(); toast('안 읽은 사람에게 다시 알렸어요'); }
 
-const APP_VER='11-30 14:06';
+const APP_VER='11-30 14:08';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=500;
 const KEY='sisa-ws-sticker-v4';
