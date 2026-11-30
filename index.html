@@ -2848,7 +2848,7 @@ function noticeUnread(id){ const n=S.notices.find(x=>x.id===id); if(!n) return; 
   modal(h); }
 function noticeRemind(id){ const n=S.notices.find(x=>x.id===id); n.remind=Date.now(); n.urgent=true; save(); closeModal(); SFX.select(); toast('안 읽은 사람에게 다시 알렸어요'); }
 
-const APP_VER='11-30 16:25';
+const APP_VER='11-30 16:30';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=500;
 const KEY='sisa-ws-sticker-v4';
@@ -2954,10 +2954,10 @@ function seed(){
   const foods=['라멘','초밥','떡볶이','마라탕','삼겹살','타코야키','돈카츠','치킨','파스타','우동'];
   const colors=['파랑','초록','노랑','보라','빨강','검정','하늘색','민트','주황','분홍'];
   const people=[];
-  const mk=(o)=>people.push(Object.assign({expr:0,accHead:'none',accFace:'none',accBody:'none',accEtc:'none',intro:'',like:'',food:'',color:'',admin:false,done:true,role:'',title:''},o));
-  mk({id:'p0',dept:'콘텐츠제작실',mascot:'lanket',name:'이다빈',title:'대리',team:'t3',expr:1,accHead:'ribbon',accBody:'redbag',intro:'워크샵 게임 담당이에요. 시사코인 많이 모아주세요!',like:'게임',food:'라멘',color:'하늘색',admin:true});
-  mk({id:'ceo',dept:'대표님',mascot:'ceo',name:'박성호',title:'대표',role:'ceo',team:'t1',intro:'모두 즐거운 워크샵 됩시다! 우리 조 화이팅!',like:'골프',food:'고베규',color:'남색',admin:true});
-  mk({id:'lead',dept:'그룹장님',mascot:'lead',name:'정태호',title:'그룹장',role:'lead',team:'t2',expr:1,intro:'만보기 1등은 제가 가져갑니다.',like:'등산',food:'우동',color:'초록',admin:true});
+  const mk=(o)=>people.push(Object.assign({expr:0,accHead:'none',accFace:'none',accBody:'none',accEtc:'none',intro:'',like:'',food:'',mbti:'',admin:false,done:true,role:'',title:''},o));
+  mk({id:'p0',dept:'콘텐츠제작실',mascot:'lanket',name:'이다빈',title:'대리',team:'t3',expr:1,accHead:'ribbon',accBody:'redbag',intro:'워크샵 게임 담당이에요. 시사코인 많이 모아주세요!',like:'게임',food:'라멘',mbti:'ENFP',admin:true});
+  mk({id:'ceo',dept:'대표님',mascot:'ceo',name:'박성호',title:'대표',role:'ceo',team:'t1',intro:'모두 즐거운 워크샵 됩시다! 우리 조 화이팅!',like:'골프',food:'고베규',mbti:'ISTJ',admin:true});
+  mk({id:'lead',dept:'그룹장님',mascot:'lead',name:'정태호',title:'그룹장',role:'lead',team:'t2',expr:1,intro:'만보기 1등은 제가 가져갑니다.',like:'등산',food:'우동',mbti:'ESFP',admin:true});
   const used=new Set(people.map(p=>p.name));
   while(people.length<46){
     const nm=pick(sur)+pick(gn); if(used.has(nm)) continue; used.add(nm);
@@ -3083,7 +3083,7 @@ function navView(){
 function go(t){ if(t==='admin'&&!pinOK()) return pinAsk(); ui.tab=t; ui.msgSeed=Math.floor(Math.random()*1000); ui.backTeam=null; ui.mcolor=''; ui.feedN=5; draft=null; render(); window.scrollTo(0,0); }
 
 /* --- 시작 · 등록 --- */
-function newReg(){ return {step:0,dept:'',title:'',name:'',team:TEAMS[0].id,pos:'member',gtitle:'',gmotto:'',pin:'',mascot:'',role:'',expr:0,accHead:'none',accFace:'none',accBody:'none',accEtc:'none',intro:'',like:'',food:'',color:''}; }
+function newReg(){ return {step:0,dept:'',title:'',name:'',team:TEAMS[0].id,pos:'member',gtitle:'',gmotto:'',pin:'',mascot:'',role:'',expr:0,accHead:'none',accFace:'none',accBody:'none',accEtc:'none',intro:'',like:'',food:'',mbti:''}; }
 let CUR=null;
 function loginView(){
   const R=ui.reg||(ui.reg=newReg()); CUR=R;
@@ -3153,7 +3153,7 @@ function regIntro(R){ return '<section class="card intro-card"><h3>자기소개<
 function regDone(){
   const R=ui.reg; keepIntro(R);
   const p={id:'u'+Date.now(),dept:R.dept,mascot:R.mascot||mascotFor(R.dept),name:R.name.trim(),title:R.title.trim().replace(/\s*님$/,''),role:R.role||'',team:R.team,pin:R.pin,
-    expr:R.expr,accHead:R.accHead,accFace:R.accFace,accBody:R.accBody,accEtc:R.accEtc||'none',adj:R.adj||{},intro:R.intro.trim(),like:R.like.trim(),food:R.food.trim(),color:R.color.trim(),admin:R.pos==='admin',done:true};
+    expr:R.expr,accHead:R.accHead,accFace:R.accFace,accBody:R.accBody,accEtc:R.accEtc||'none',adj:R.adj||{},intro:R.intro.trim(),like:R.like.trim(),food:R.food.trim(),mbti:(R.mbti||'').trim().toUpperCase(),admin:R.pos==='admin',done:true};
   if(R.pos==='leader'){ p.gleader=true; const g=team(R.team); g.title=cleanTeam(R.gtitle); g.motto=R.gmotto.trim(); applyGroupColor(R.team,R.gcolor); refreshGroups(); }
   S.people.push(p); S.me=p.id; ui.reg=null; ui.tab='home'; save(); render(); window.scrollTo(0,0); SFX.fanfare(); toast('입장 완료! <b>'+esc(team(p.team).name)+'</b> 화이팅!');
 }
@@ -3211,9 +3211,9 @@ function setAcc(slot,id){ if(id!=='none') ui.adjSlot=slot; if(CUR.adj&&CUR['acc'
 function pop(){ const el=$('.stage .fullc'); if(el){ el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); } }
 function introFields(d){
   return field('한 줄 소개','<textarea id="f_intro" rows="2" placeholder="일본 편의점 디저트 정복하러 왔어요!">'+esc(d.intro)+'</textarea>')
-   +'<div class="row3">'+field('좋아하는 것','<input id="f_like" placeholder="캠핑" value="'+esc(d.like)+'">')+field('좋아하는 음식','<input id="f_food" placeholder="라멘" value="'+esc(d.food)+'">')+field('좋아하는 색','<input id="f_color" placeholder="하늘색" value="'+esc(d.color)+'">')+'</div>';
+   +'<div class="row3">'+field('좋아하는 것','<input id="f_like" placeholder="캠핑" value="'+esc(d.like)+'">')+field('좋아하는 음식','<input id="f_food" placeholder="라멘" value="'+esc(d.food)+'">')+field('MBTI','<input id="f_mbti" maxlength="4" placeholder="ENFP" autocapitalize="characters" style="text-transform:uppercase" value="'+esc(d.mbti||'')+'">')+'</div>';
 }
-function keepIntro(d){ if(!d) return; ['intro','like','food','color'].forEach(k=>{ const el=$('#f_'+k); if(el) d[k]=el.value; }); }
+function keepIntro(d){ if(!d) return; ['intro','like','food','mbti'].forEach(k=>{ const el=$('#f_'+k); if(el) d[k]=el.value; }); }
 
 /* --- 현황 --- */
 function homeView(){
@@ -3365,12 +3365,12 @@ function modal(html,quiet){ const keep=quiet&&$('.sheet')?$('.sheet').scrollTop:
 function closeModal(){ if(ui.sf&&ui.sf.dirty&&!confirm('고친 내용을 저장하지 않고 닫을까요?')) return; ui.sf=null; const bt=ui.backTeam; ui.backTeam=null; if(bt&&$('.pcardx')){ return openTeam(bt); } if(ui.makerModal){ ui.makerModal=false; const m=me(); if(m&&draft) ['expr','accHead','accFace','accBody','accEtc'].forEach(k=>draft[k]=m[k]); draft.adj=JSON.parse(JSON.stringify(m.adj||{})); } $('#layer').innerHTML=''; }
 function openProfile(id,refresh){
   const p=person(id), t=team(p.team), bs=badgesOf(p), mine=me()&&me().id===p.id, cm=(S.comments||[]).filter(c=>c.to===p.id).length;
-  const likes=[['heart','좋아하는 것',p.like],['food','좋아하는 음식',p.food],['palette','좋아하는 색',p.color]].filter(x=>x[2]);
+  const likes=[['heart','좋아하는 것',p.like],['food','좋아하는 음식',p.food],['mbti','MBTI',p.mbti]].filter(x=>x[2]);
   const ls=myLogs(p.id);
   modal('<section class="pf2"><div class="pf2top">'+fullChar(chO(p),p.team,'sm')
    +'<div class="pf2i"><h2>'+dn(p)+'</h2><p class="pf2d">'+(SPECIAL[p.dept]?'':esc(p.dept)+' · ')+'<span class="pf2t"><i style="background:'+t.color+'"></i>'+esc(t.name)+'</span>'+(p.role?' · <b class="gold">'+ROLE_LABEL[p.role]+'</b>':'')+(p.admin&&!p.role?' · 운영진':'')+'</p>'
    +(p.intro?'<p class="pf2q">'+esc(p.intro)+'</p>':'')
-   +(likes.length?'<div class="pf2l">'+likes.map(x=>'<span title="'+x[1]+'"><small>'+(x[0]==='heart'?'<i class="pf2hrt">'+ic('heart')+'</i>':{food:'🍴',palette:'🎨'}[x[0]])+'</small>'+esc(x[2])+'</span>').join('')+'</div>':'')+'</div></div>'
+   +(likes.length?'<div class="pf2l">'+likes.map(x=>'<span title="'+x[1]+'"><small>'+(x[0]==='heart'?'<i class="pf2hrt">'+ic('heart')+'</i>':{food:'🍴',mbti:'🧠'}[x[0]])+'</small>'+esc(x[2])+'</span>').join('')+'</div>':'')+'</div></div>'
    +'<div class="pf2s"><div><b>'+coinIc+fmt(earned(p.id))+'</b><small>딴 코인</small></div><div><b>'+fmt(heartsGiven(p.id))+'</b><small>준 하트</small></div><div><b>'+fmt(cm)+'</b><small>받은 댓글</small></div>'
    +(mine?'<div class="pf2h"><b>'+ic('heart')+'<span id="hcount">'+fmt(heartsRecv(p.id))+'</span></b><small>받은 하트</small></div>':'<button class="pf2h" onclick="giveHeart(\''+p.id+'\',event)" aria-label="하트 누르기"><b>'+ic('heart')+'<span id="hcount">'+fmt(heartsRecv(p.id))+'</span></b><small>탭해서 하트</small></button>')+'</div>'
    +(bs.length?'<div class="pf2b">'+badgeChips(p)+'</div>':'')
@@ -3476,8 +3476,8 @@ function logEditSave(){ leKeep(); const e=ui.le, l=S.logs.find(x=>x.id===e.id); 
 
 function dirtyShow(sec){ if(sec&&!sec.classList.contains('dirty')){ sec.classList.add('dirty'); } }
 
-function introAuto(){ keepIntro(draft); const m=me(); const v={intro:(draft.intro||'').trim(),like:(draft.like||'').trim(),food:(draft.food||'').trim(),color:(draft.color||'').trim()};
-  if(['intro','like','food','color'].every(k=>(m[k]||'')===v[k])) return; Object.assign(m,v); save();
+function introAuto(){ keepIntro(draft); const m=me(); const v={intro:(draft.intro||'').trim(),like:(draft.like||'').trim(),food:(draft.food||'').trim(),mbti:(draft.mbti||'').trim().toUpperCase()};
+  if(['intro','like','food','mbti'].every(k=>(m[k]||'')===v[k])) return; Object.assign(m,v); save();
   const el=$('#svd'); if(el){ el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); clearTimeout(introAuto.t); introAuto.t=setTimeout(()=>el.classList.remove('on'),1800); } }
 
 function coinRules(){ const B=S.budget||BUD0, w=B.wpc||50, el=document.createElement('div'); el.className='zpop rulepop'; el.onclick=e=>{ if(e.target===el) el.remove(); };
