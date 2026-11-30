@@ -2848,7 +2848,7 @@ function noticeUnread(id){ const n=S.notices.find(x=>x.id===id); if(!n) return; 
   modal(h); }
 function noticeRemind(id){ const n=S.notices.find(x=>x.id===id); n.remind=Date.now(); n.urgent=true; save(); closeModal(); SFX.select(); toast('안 읽은 사람에게 다시 알렸어요'); }
 
-const APP_VER='11-30 16:30';
+const APP_VER='11-30 16:33';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=500;
 const KEY='sisa-ws-sticker-v4';
@@ -2952,7 +2952,7 @@ function seed(){
   const intros=['맛집 탐방이 취미예요. 일본 편의점 디저트 정복하고 싶어요!','사진 찍는 거 좋아해요. 단체 사진은 저한테 맡기세요','말은 없지만 리액션은 최고입니다.','일본어 공부 중이에요. 같이 회화 연습해요!','걷는 거 좋아해서 만보기 1등 노립니다','처음 뵙는 분들이 많아서 설레요. 편하게 말 걸어주세요!','고양이 두 마리 집사예요','노래방 가면 마이크를 안 놓습니다.'];
   const likes=['캠핑','넷플릭스','러닝','보드게임','독서','야구','필라테스','게임','등산','K-POP'];
   const foods=['라멘','초밥','떡볶이','마라탕','삼겹살','타코야키','돈카츠','치킨','파스타','우동'];
-  const colors=['파랑','초록','노랑','보라','빨강','검정','하늘색','민트','주황','분홍'];
+  const MBTIS=['ENFP','INFP','ESTJ','ISTJ','ENTP','INTJ','ESFJ','ISFJ','ENFJ','INTP','ESFP','ISTP'];
   const people=[];
   const mk=(o)=>people.push(Object.assign({expr:0,accHead:'none',accFace:'none',accBody:'none',accEtc:'none',intro:'',like:'',food:'',mbti:'',admin:false,done:true,role:'',title:''},o));
   mk({id:'p0',dept:'콘텐츠제작실',mascot:'lanket',name:'이다빈',title:'대리',team:'t3',expr:1,accHead:'ribbon',accBody:'redbag',intro:'워크샵 게임 담당이에요. 시사코인 많이 모아주세요!',like:'게임',food:'라멘',mbti:'ENFP',admin:true});
@@ -2964,7 +2964,7 @@ function seed(){
     const dept=pick(DEPTS.slice(3));
     mk({id:'p'+people.length,dept,mascot:mascotFor(dept,r),name:nm,title:pick(['사원','사원','주임','대리','대리','과장','차장','팀장']),team:TEAMS[people.length%TEAMS.length].id,
       expr:Math.floor(r()*7),accHead:r()<.45?pick(ACC.head).id:'none',accFace:r()<.4?pick(ACC.face).id:'none',accBody:r()<.4?pick(ACC.body).id:'none',accEtc:r()<.25?pick(ACC.etc).id:'none',
-      intro:pick(intros),like:pick(likes),food:pick(foods),color:pick(colors)});
+      intro:pick(intros),like:pick(likes),food:pick(foods),mbti:pick(MBTIS)});
   }
   const groups=defaultGroups();
   [['스다치','상큼하게 이긴다!'],['나루토','소용돌이처럼 다 쓸어간다'],['아와오도리','춤추듯 즐겁게, 코인은 진지하게'],['고베규','최고급만 모은다']].forEach(([t,m],k)=>{ groups[k].title=t; groups[k].motto=m; groups[k].name=t+' 팀';
@@ -2984,6 +2984,7 @@ let S;
 function load(){ try{ const s=localStorage.getItem(KEY); return s?JSON.parse(s):null; }catch(e){ return null; } }
 function save(){ if(typeof checkBadges==='function') checkBadges(); try{ const {me,...rest}=S; localStorage.setItem(KEY,JSON.stringify(rest)); localStorage.setItem(KEY+'-me',me||''); }catch(e){} }
 S=load()||seed(); refreshGroups();
+(S.people||[]).forEach((p,i)=>{ if(p.mbti===undefined&&p.color){ const M=['ENFP','INFP','ESTJ','ISTJ','ENTP','INTJ','ESFJ','ISFJ','ENFJ','INTP','ESFP','ISTP']; p.mbti=M[[...p.id].reduce((a,c)=>a+c.charCodeAt(0),i)%M.length]; delete p.color; } });
 try{ S.me=localStorage.getItem(KEY+'-me')||null; }catch(e){ S.me=null; }
 
 /* ================= 유틸 ================= */
