@@ -1072,6 +1072,14 @@ button.nread{border:0;cursor:pointer}
 .rulepop .grules>p{font-size:13.5px;line-height:1.55;color:#3A3732;margin:0 0 8px}
 h3+.thh{padding-top:2px}
 .h3sub{margin-left:2px;font-size:11.5px;font-weight:700;color:var(--sub)}
+.hbi{display:inline-flex;vertical-align:-3px;margin-left:4px;width:18px;height:18px;align-items:center;justify-content:center;color:#8A8478;padding:0}
+.hbi svg{width:16px;height:16px}
+.rulepop .crw{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 6px;background:#FFF1D6;border-radius:14px;padding:10px 12px;margin-bottom:6px}
+.rulepop .crw small{font-weight:800;color:#8A6400;font-size:13px}.rulepop .crw b{font-size:20px;font-weight:900;color:#1E1E1C}
+.rulepop .crw span{flex-basis:100%;font-size:12px;color:#7A6230}
+.rulepop .crr{display:flex;gap:10px;padding:9px 2px;border-bottom:1px solid #F1EEE7}.rulepop .crr:last-child{border-bottom:0}
+.rulepop .crr>span{flex:none;font-size:20px;line-height:1.2}
+.rulepop .crr b{font-size:14px}.rulepop .crr p{margin:2px 0 0;font-size:12.5px;line-height:1.5;color:#5B574E}.rulepop .crr p b{font-size:12.5px;color:#1E1E1C}
 </style>
 </head>
 <body>
@@ -2730,7 +2738,7 @@ function noticeUnread(id){ const n=S.notices.find(x=>x.id===id); if(!n) return; 
   modal(h); }
 function noticeRemind(id){ const n=S.notices.find(x=>x.id===id); n.remind=Date.now(); n.urgent=true; save(); closeModal(); SFX.select(); toast('안 읽은 사람에게 다시 알렸어요'); }
 
-const APP_VER='11-30 14:02';
+const APP_VER='11-30 14:06';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=500;
 const KEY='sisa-ws-sticker-v4';
@@ -2953,7 +2961,7 @@ function topView(){
      +'<p class="hbgap" style="color:'+dk+'">'+(z?'이제부턴 뺏는 수밖에!':ri===0?(gap>0?'2위와 '+fmt(gap)+'코인 차이 · 지켜내요!':'공동 1위예요!'):'1위와 '+fmt(gap)+'코인 차이')+'</p></div></div>'
      +'<div class="hbpic"><div class="hbw" style="width:'+Math.round(100/((MASCOT_ANCHORS[m.mascot]||{}).bar||1.2))+'px"><button class="hbfull" onclick="openProfile(\''+m.id+'\')" aria-label="내 프로필">'+charHTML(chO(m),{full:true})+'</button>'
      +'<button class="hbstamp" onclick="openStamp()" aria-label="50주년 스탬프"><span class="stp">'+stampPic(L.length,sd,'mini')+'<b>'+(sd?'완성':L.length+'/'+SN)+'</b></span></button></div></div></div>'
-     +'<div class="hbcoin'+(z?' zero':'')+'"><div class="hbbank"><span>'+(z?ic('swords','sm')+' 쟁탈전 중 · 은행 코인이 모두 풀렸어요':'은행 남은 코인 <b>'+fmt(b.bank)+'</b> / '+fmt(TOTAL))+'</span>'+(z?'':'<em>'+left+'%</em>')+'</div>'
+     +'<div class="hbcoin'+(z?' zero':'')+'"><div class="hbbank"><span>'+(z?ic('swords','sm')+' 쟁탈전 중 · 은행 코인이 모두 풀렸어요':'은행 남은 코인 <b>'+fmt(b.bank)+'</b> / '+fmt(TOTAL))+'<button class="hbi" onclick="coinRules()" aria-label="시사코인 규칙">'+ic('info')+'</button></span>'+(z?'':'<em>'+left+'%</em>')+'</div>'
      +'<div class="meter"><i style="width:'+(z?0:left)+'%"></i></div></div></header>'; }
   return '<header class="bar"><h2>'+t+'</h2><button class="sndb fsb'+(BIG()?' on':'')+'" onclick="fontToggle()" aria-label="글자 '+(BIG()?'보통으로':'크게')+'">가</button><button class="sndb'+(muted?' off':'')+'" onclick="toggleMute();toast(muted?\'효과음을 껐어요\':\'효과음을 켰어요\')" aria-label="효과음 '+(muted?'켜기':'끄기')+'">'+ic(muted?'mute':'sound')+'</button><button class="me" onclick="openProfile(\''+m.id+'\')">'+avatar(m,'s')+'</button></header>';
 }
@@ -3361,6 +3369,16 @@ function dirtyShow(sec){ if(sec&&!sec.classList.contains('dirty')){ sec.classLis
 function introAuto(){ keepIntro(draft); const m=me(); const v={intro:(draft.intro||'').trim(),like:(draft.like||'').trim(),food:(draft.food||'').trim(),color:(draft.color||'').trim()};
   if(['intro','like','food','color'].every(k=>(m[k]||'')===v[k])) return; Object.assign(m,v); save();
   const el=$('#svd'); if(el){ el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); clearTimeout(introAuto.t); introAuto.t=setTimeout(()=>el.classList.remove('on'),1800); } }
+
+function coinRules(){ const B=S.budget||BUD0, w=B.wpc||50, el=document.createElement('div'); el.className='zpop rulepop'; el.onclick=e=>{ if(e.target===el) el.remove(); };
+  const row=(e,t,d)=>'<div class="crr"><span>'+e+'</span><div><b>'+t+'</b><p>'+d+'</p></div></div>';
+  el.innerHTML='<div><div class="rph2"><b>'+ic('info')+'</b><h2>시사코인 기본 규칙</h2><button class="rpx" onclick="this.closest(\'.zpop\').remove()" aria-label="닫기">'+ic('x')+'</button></div>'
+   +'<div class="crw"><small>1코인 =</small><b>'+fmt(w)+'원</b><span>워크샵이 끝나면 조가 모은 코인 × '+fmt(w)+'원을 상금으로 받아요</span></div>'
+   +row('🏦','은행에서 시작해요','이번 차수 은행에 '+fmt(TOTAL)+'코인이 있고, 각 조는 '+fmt(START)+'코인을 받고 출발해요.')
+   +row('🎮','게임마다 나눠 가져요','게임에서 이기거나 미션을 해내면 은행 코인이 조로 들어와요. 순위대로 나눠 받아요.')
+   +row('⚔️','은행이 바닥나면 쟁탈전','은행 코인이 다 풀리면 그때부턴 다른 조 코인을 뺏어야 해요. 돌발 게임 상품인 <b>뺏기 카드</b>로 가져오고, <b>방어 카드</b>로 막을 수 있어요.')
+   +row('🏆','코인이 가장 많은 조가 우승','조 코인은 현황 탭에서 실시간으로 볼 수 있어요.')+'</div>';
+  document.body.appendChild(el); SFX.open(); }
 
 /* ================= 개인 코인 · 하트 · 댓글 · 배지 ================= */
 const BADGE_RULE={champ:300,ace:100,warm:30,cmt:10,star:30};
