@@ -1070,6 +1070,8 @@ button.nread{border:0;cursor:pointer}
 .rulepop .rpx{flex:none;width:32px!important;height:32px!important;margin:0!important;border-radius:50%!important;background:#F1EEE7!important;color:#1E1E1C!important;display:flex;align-items:center;justify-content:center}
 .rulepop .rpx svg{width:16px;height:16px}
 .rulepop .grules>p{font-size:13.5px;line-height:1.55;color:#3A3732;margin:0 0 8px}
+h3+.thh{padding-top:2px}
+.h3sub{margin-left:2px;font-size:11.5px;font-weight:700;color:var(--sub)}
 </style>
 </head>
 <body>
@@ -1995,7 +1997,7 @@ function thArchive(){ if(!S.th||S.th.saved||TH.viewing) return; const {by}=thSta
   const snap=JSON.parse(JSON.stringify({cfg:S.th.cfg,spots:S.th.spots,trail:S.th.trail||{},news:(S.th.news||[]).slice(-30),endAt:S.th.endAt,gold:S.th.gold}));
   st.results.push({id:rid,ts:Date.now(),by:'자동 집계 · '+no+'회차',ranks,logIds:[],auto:1,no,th:snap}); S.th.saved=rid; }
 function thHistHTML(){ ensureGames(); const R=S.games[TH_GID].results.filter(r=>r.th); if(!R.length) return '';
-  return '<section class="card flat"><h3>'+ic('trophy','sm')+' 지난 기록</h3><p class="sub" style="margin:-4px 0 8px">번 코인 기준 순위예요</p>'+R.slice().reverse().map(r=>'<div class="thh"><div class="thhh"><b>'+r.no+'회차</b><small>'+new Date(r.ts).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+'</small></div>'
+  return '<section class="card flat"><h3>'+ic('trophy','sm')+' 지난 기록<small class="h3sub">번 코인 기준 순위</small></h3>'+R.slice().reverse().map(r=>'<div class="thh"><div class="thhh"><b>'+r.no+'회차</b><small>'+new Date(r.ts).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+'</small></div>'
    +'<div class="thhr">'+r.ranks.slice(0,3).map((x,k)=>'<span><span class="medal m'+(k+1)+'">'+(k+1)+'</span><i style="background:'+team(x.team).color+'"></i>'+esc(team(x.team).name)+' <b>'+coinIc+x.coin+'</b></span>').join('')+'</div>'
    +'<div class="thhb"><button class="mini" onclick="thView(\''+r.id+'\')">🗺️ 깃발 지도</button>'+(Object.values(r.th.trail||{}).some(T=>!Array.isArray(T)&&Object.values(T).flat().length>1)?'<button class="mini" onclick="thView(\''+r.id+'\',1)">🏃 리플레이</button>':'')+(me().admin&&gdef(TH_GID).custom?'<button class="mini" onclick="thHistDel(\''+r.id+'\')">기록 삭제</button>':'')+'</div></div>').join('')+'</section>'; }
 function thView(rid,rep){ const r=S.games[TH_GID].results.find(x=>x.id===rid); if(!r||!r.th) return; TH.keep=S.th; TH.viewing=r.no;
@@ -2728,7 +2730,7 @@ function noticeUnread(id){ const n=S.notices.find(x=>x.id===id); if(!n) return; 
   modal(h); }
 function noticeRemind(id){ const n=S.notices.find(x=>x.id===id); n.remind=Date.now(); n.urgent=true; save(); closeModal(); SFX.select(); toast('안 읽은 사람에게 다시 알렸어요'); }
 
-const APP_VER='11-30 13:58';
+const APP_VER='11-30 14:02';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=500;
 const KEY='sisa-ws-sticker-v4';
