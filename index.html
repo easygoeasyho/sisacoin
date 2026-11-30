@@ -1150,6 +1150,16 @@ p.bvv{display:flex;align-items:center;justify-content:center;border-color:#444;c
 .bgc:not(.pic) .bgn{position:static;margin-top:4px;font-size:9.5px}
 .btun{flex-wrap:nowrap!important;gap:4px!important;overflow-x:auto;scrollbar-width:none}.btun::-webkit-scrollbar{display:none}
 .btun button{flex:1 1 0;min-width:0!important;height:30px!important;padding:0 4px!important;font-size:12.5px;border-radius:8px!important;white-space:nowrap}
+.btcn{display:flex;gap:8px;margin:8px 0 4px;align-items:stretch}
+.btcn label{flex:1;display:flex;align-items:center;gap:6px;background:#fff;border:1.5px solid #E2DED3;border-radius:12px;padding:0 10px;height:44px}
+.btcn label span{flex:none;font-size:12.5px;font-weight:800;color:#5B574E}
+.btcn input{flex:1;min-width:0;border:0;background:none;text-align:right;font-size:16px;font-weight:900;padding:0;height:100%;outline:none}
+.btcn label:after{content:'코인';font-size:11.5px;color:#9A948A;font-weight:700}
+.btcn .btpt{flex:1;margin:0;height:44px}
+.btcn label{flex:1 1 0!important;min-width:0!important;margin:0!important}
+.btcn input{width:0!important;flex:1 1 auto!important;border:0!important;background:none!important;box-shadow:none!important;padding:0!important;margin:0!important}
+.btcn .btpt{display:flex!important;flex:1 1 0!important;min-width:0;padding:3px!important}
+.btcn .btpt button{flex:1;white-space:nowrap;padding:0 4px!important;min-width:0}
 </style>
 </head>
 <body>
@@ -2369,8 +2379,8 @@ function betNewBody(){ const d=BET.d=BET.d||{q:'',unit:'초',cu:'',mode:'prize',
   return (et?'<p class="bgnote" style="margin-top:12px">✏️ <b>주제 수정 중</b> · '+esc(et.q)+(lockC?'<br>정산이 끝난 주제라 코인 방식은 정산 취소 후에 바꿀 수 있어요.':'')+'</p>':'')+'<h4>무엇을 맞힐까요?</h4>'+field('질문','<input id="bn_q" maxlength="60" placeholder="예) 오늘 밤 대표님 건배사는 몇 초?" value="'+esc(d.q)+'" oninput="betD()">')
    +field('단위','<div class="btun">'+u+'</div><input id="bn_cu" maxlength="6" placeholder="직접 입력 (예: 그릇, km)" value="'+esc(d.cu)+'" oninput="betD()" style="margin-top:8px">','답 옆에 붙어서 보여요')
    +'<h4>코인은 어떻게?</h4><div class="seg2 btmode"><button'+dis+' class="'+(d.mode==='prize'?'on':'')+'" onclick="betD();BET.d.mode=\'prize\';sheetRedraw()">🎁 상금형</button><button'+dis+' class="'+(d.mode==='pot'?'on':'')+'" onclick="betD();BET.d.mode=\'pot\';sheetRedraw()">💰 판돈형</button></div>'
-   +(d.mode==='prize'?'<p class="sub tcp" style="margin:6px 0 10px">남은 코인에서 상금을 줘요. 참여자는 잃는 게 없어요.</p><label class="tcf"><span>1등 상금</span><input id="bn_p1" type="number" inputmode="numeric" value="'+d.p1+'" oninput="betD()"'+dis+'><em>코인</em></label><label class="tcf"><span>2등 상금<small>0이면 1등만</small></span><input id="bn_p2" type="number" inputmode="numeric" value="'+d.p2+'" oninput="betD()"'+dis+'><em>코인</em></label>'
-     :'<div class="seg2" style="margin:8px 0 6px"><button'+dis+' class="'+(d.pt!=='team'?'on':'')+'" onclick="betD();BET.d.pt=\'person\';sheetRedraw()">1인당</button><button'+dis+' class="'+(d.pt==='team'?'on':'')+'" onclick="betD();BET.d.pt=\'team\';sheetRedraw()">조당 (추천)</button></div><p class="sub tcp" style="margin:0 0 10px">'+(d.pt==='team'?'답을 낸 조마다 판돈이 한 번만 걸려요. 조원 수와 상관없이 공평해요.':'참여한 사람마다 판돈이 걸려요. 많이 참여한 조일수록 잃을 수 있는 코인도 커요.')+'</p><label class="tcf"><span>'+(d.pt==='team'?'조당':'1인당')+' 판돈</span><input id="bn_st" type="number" inputmode="numeric" value="'+d.stake+'" oninput="betD()"'+dis+'><em>코인</em></label>')
+   +(d.mode==='prize'?'<div class="btcn"><label><span>🥇 1등</span><input id="bn_p1" type="number" inputmode="numeric" value="'+d.p1+'" oninput="betD()"'+dis+'></label><label><span>🥈 2등</span><input id="bn_p2" type="number" inputmode="numeric" value="'+d.p2+'" placeholder="0" oninput="betD()"'+dis+'></label></div>'
+     :'<div class="btcn"><div class="seg2 btpt"><button'+dis+' class="'+(d.pt==='team'?'on':'')+'" onclick="betD();BET.d.pt=\'team\';sheetRedraw()">조당</button><button'+dis+' class="'+(d.pt!=='team'?'on':'')+'" onclick="betD();BET.d.pt=\'person\';sheetRedraw()">1인당</button></div><label><span>판돈</span><input id="bn_st" type="number" inputmode="numeric" value="'+d.stake+'" oninput="betD()"'+dis+'></label></div>')
    +'<h4>예상 범위 <small style="font-weight:600;color:var(--sub);font-size:12px">선택</small></h4><div class="btrng"><input id="bn_lo" type="number" inputmode="decimal" placeholder="최소" value="'+(d.lo??'')+'" oninput="betD()"><span>~</span><input id="bn_hi" type="number" inputmode="decimal" placeholder="최대" value="'+(d.hi??'')+'" oninput="betD()"></div><p class="sub tcp" style="margin:4px 0 0">범위를 벗어난 답에는 "정말요?" 확인을 한 번 더 받아요. 오타 방지용이에요.</p>'
    +'<h4>언제까지?</h4>'+field('베팅 마감','<input id="bn_dl" type="datetime-local" value="'+esc(d.dl)+'" onchange="betD()">','비우면 운영진이 직접 마감해요')
    +(et?'<button class="btn primary full" style="margin-top:6px" onclick="betSaveEdit()">수정 저장</button><button class="btn ghost full" style="margin-top:8px" onclick="BET.d=null;sheetRedraw()">수정 그만두고 새 주제 쓰기</button>':'<button class="btn primary full" style="margin-top:6px" onclick="betAdd()">주제 올리기</button>'); }
@@ -2822,7 +2832,7 @@ function noticeUnread(id){ const n=S.notices.find(x=>x.id===id); if(!n) return; 
   modal(h); }
 function noticeRemind(id){ const n=S.notices.find(x=>x.id===id); n.remind=Date.now(); n.urgent=true; save(); closeModal(); SFX.select(); toast('안 읽은 사람에게 다시 알렸어요'); }
 
-const APP_VER='11-30 15:46';
+const APP_VER='11-30 15:54';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=500;
 const KEY='sisa-ws-sticker-v4';
