@@ -458,7 +458,7 @@ h1,h2,h3,h4{font-weight:700;letter-spacing:-.3px}
 .wdvw{display:flex;background:#E9E5DC;border-radius:99px;padding:3px;margin-left:auto}.wdvw button{padding:6px 13px;border-radius:99px;font-size:12.5px;font-weight:800;color:#7A766C}.wdvw button.on{background:#1E1E1C;color:#fff}
 .wdcar{overflow:hidden;touch-action:pan-y}.wdtrack{display:flex;align-items:flex-start;will-change:transform}
 .wdslide{flex:0 0 100%;min-width:0;padding:18px 22px 4px;box-sizing:border-box;transition:opacity .3s}.wdslide:not(.cur){opacity:.4}
-.wdp{position:relative;min-height:calc((100vw - 44px)*1.53);max-width:440px;margin:0 auto;filter:drop-shadow(0 6px 10px rgba(60,40,10,.18))}
+.wdp{position:relative;min-height:calc(min(100vw - 44px, 440px)*1.53);max-width:440px;margin:0 auto;filter:drop-shadow(0 6px 10px rgba(60,40,10,.18))}
 .wdfr{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none}
 .wdpin{position:relative;padding:19% 13% 21%;text-align:center;color:#1E1E1C}
 .wdw1{font-size:40px;font-weight:900;letter-spacing:3px;line-height:1;margin:0}
@@ -2848,7 +2848,7 @@ function noticeUnread(id){ const n=S.notices.find(x=>x.id===id); if(!n) return; 
   modal(h); }
 function noticeRemind(id){ const n=S.notices.find(x=>x.id===id); n.remind=Date.now(); n.urgent=true; save(); closeModal(); SFX.select(); toast('안 읽은 사람에게 다시 알렸어요'); }
 
-const APP_VER='11-30 16:21';
+const APP_VER='11-30 16:25';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=500;
 const KEY='sisa-ws-sticker-v4';
