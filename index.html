@@ -1166,6 +1166,8 @@ p.bvv{display:flex;align-items:center;justify-content:center;border-color:#444;c
 .bt2m{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:12px;color:#8A8478;font-weight:700}.bt2m span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bt2m em{font-style:normal;color:#C0392B;font-weight:800;white-space:nowrap}
 .bt2a{display:inline-block;margin-top:7px;font-size:12px;font-weight:700;color:#8A8478;background:#F4F1EA;border-radius:8px;padding:4px 9px}
 .bt2a.mine{background:#FFF1D6;color:#7A5A10}.bt2a.go{background:#FFE6E1;color:#C0392B;font-weight:800}.bt2a.done{background:#F4F1EA;color:#5B574E}
+.bt2m .bt2c{flex:none;display:inline-flex;align-items:center;gap:3px;font-size:12px;color:#6B665C;margin-right:8px}.bt2m .bt2c i{font-style:normal;color:#B0A99C}
+.bt2m .bt2sp{flex:1}
 </style>
 </head>
 <body>
@@ -2321,7 +2323,7 @@ function betList(){ const m=me(), T=S.bet.topics;
   const card=t=>{ const s=betStat(t), my=t.g&&t.g[m.id], n=Object.keys(t.g||{}).length;
     const W=t.res&&t.res.win||[], wn=W.length?esc(person(W[0]).name)+(W.length>1?' 외 '+(W.length-1)+'명':''):'';
     return '<button class="btc2 '+s+'" onclick="BET.view=\''+t.id+'\';betDraw()"><div class="bt2h"><b>'+esc(t.q)+'</b><span class="bts '+s+'">'+BET_ST[s]+'</span></div>'
-     +'<div class="bt2m"><span>'+betModeTag(t)+' · '+n+'명</span>'+(s==='open'&&t.dl?'<em>⏰ '+betLeft(t)+'</em>':'')+'</div>'
+     +'<div class="bt2m"><span class="bt2c">'+(t.mode==='pot'?'💰 판돈 '+(t.pt==='team'?'조당 ':'1인 ')+t.stake:'🥇 '+t.prize[0]+(t.prize[1]?' <i>·</i> 🥈 '+t.prize[1]:''))+'</span><span class="bt2c">👥 '+n+'명</span><span class="bt2sp"></span>'+(s==='open'&&t.dl?'<em>⏰ '+betLeft(t)+'</em>':'')+'</div>'
      +'<div class="bt2a'+(s==='done'?' done':my?' mine':s==='open'?' go':'')+'">'+(s==='done'?'정답 <b>'+betNum(t.ans)+t.unit+'</b>'+(wn?' · 🏆 '+wn:''):my?'내 답 <b>'+betNum(my.v)+t.unit+'</b>':s==='open'?'답하러 가기 ›':'답을 내지 않았어요')+'</div></button>'; };
   let h='<section class="card flat"><h3>🎯 베팅 주제 '+(open.length?'<span class="bgnum">'+open.length+'</span>':'')+'</h3>'
    +(open.length?open.map(card).join(''):'<p class="sub">지금 열린 주제가 없어요. 운영진이 새 주제를 올리면 여기에 떠요.</p>')+'</section>';
@@ -2838,7 +2840,7 @@ function noticeUnread(id){ const n=S.notices.find(x=>x.id===id); if(!n) return; 
   modal(h); }
 function noticeRemind(id){ const n=S.notices.find(x=>x.id===id); n.remind=Date.now(); n.urgent=true; save(); closeModal(); SFX.select(); toast('안 읽은 사람에게 다시 알렸어요'); }
 
-const APP_VER='11-30 16:02';
+const APP_VER='11-30 16:09';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=500;
 const KEY='sisa-ws-sticker-v4';
