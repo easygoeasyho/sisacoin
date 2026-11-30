@@ -1147,6 +1147,7 @@ p.bvv{display:flex;align-items:center;justify-content:center;border-color:#444;c
 .bgstp .on i{background:#E5483F;box-shadow:0 0 0 4px #FDE3E1}
 .bgstp .dn i{background:#E5483F;box-shadow:none}
 .bgstp b{font-size:12px}.bgstp em{font-size:10.5px}
+.bgc:not(.pic) .bgn{position:static;margin-top:4px;font-size:9.5px}
 </style>
 </head>
 <body>
@@ -2151,7 +2152,7 @@ function bgDraw(){ const el=$('#bingo'); if(!el) return; const cellHTML=$('#bgce
      const pic=st==='done'&&wp?wp.img:(f?f.img:null), col=st==='done'&&w?team(w).color:(f?team(my).color:null);
      const vd=st==='vote'&&bgMyVote(i);
      return '<button class="bgc'+(pic?' pic':'')+(vd?' vd':'')+(st==='done'&&w?' bgW':'')+'" style="'+(col?'--tc:'+col+';':'')+(pic?'background-image:url('+pic+')':'')+'" onclick="bgOpen('+i+')">'
-      +''+(st==='done'&&w?'<span class="bgwin">'+esc(team(w).name)+'</span>':vd?'<span class="bgmine bgvd2">✓ 투표 완료</span>':f?'<span class="bgmine">우리 조 ✓</span>':'')+'<span class="bgt">'+esc(c.t)+'</span>'+(nT&&st!=='done'?'<span class="bgn">'+nT+'개 조</span>':'')+'</button>'; }).join('')+'</div>'
+      +''+(st==='done'&&w?'<span class="bgwin">'+esc(team(w).name)+'</span>':vd?'<span class="bgmine bgvd2">✓ 투표 완료</span>':f?'<span class="bgmine">우리 조 ✓</span>':'')+'<span class="bgt">'+esc(c.t)+'</span>'+(st!=='done'&&!pic?'<span class="bgn">'+(nT?nT+'개 조 출전':'아직 없음')+'</span>':'')+'</button>'; }).join('')+'</div>'
    +'<div class="bglines"><span>🏆 칸 1등 '+coinIc+bgCoin(0)+'</span><span>🎉 빙고 한 줄 '+coinIc+BG_BONUS.line+'</span></div>'
    +(winLines.length?'<div class="bgbonus">'+winLines.map(b=>'<span style="--tc:'+team(b.team).color+'">🎉 '+esc(team(b.team).name)+' · '+b.n+' 빙고! +'+b.coin+'</span>').join('')+'</div>':'')
    +'</div>';
@@ -2819,7 +2820,7 @@ function noticeUnread(id){ const n=S.notices.find(x=>x.id===id); if(!n) return; 
   modal(h); }
 function noticeRemind(id){ const n=S.notices.find(x=>x.id===id); n.remind=Date.now(); n.urgent=true; save(); closeModal(); SFX.select(); toast('안 읽은 사람에게 다시 알렸어요'); }
 
-const APP_VER='11-30 15:40';
+const APP_VER='11-30 15:42';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=500;
 const KEY='sisa-ws-sticker-v4';
