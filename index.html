@@ -2739,7 +2739,7 @@ function noticeUnread(id){ const n=S.notices.find(x=>x.id===id); if(!n) return; 
   modal(h); }
 function noticeRemind(id){ const n=S.notices.find(x=>x.id===id); n.remind=Date.now(); n.urgent=true; save(); closeModal(); SFX.select(); toast('안 읽은 사람에게 다시 알렸어요'); }
 
-const APP_VER='11-30 14:08';
+const APP_VER='11-30 14:09';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=500;
 const KEY='sisa-ws-sticker-v4';
@@ -3375,7 +3375,7 @@ function coinRules(){ const B=S.budget||BUD0, w=B.wpc||50, el=document.createEle
   const row=(e,t,d)=>'<div class="crr"><span>'+e+'</span><div><b>'+t+'</b><p>'+d+'</p></div></div>';
   el.innerHTML='<div><div class="rph2"><b>'+ic('info')+'</b><h2>시사코인 기본 규칙</h2><button class="rpx" onclick="this.closest(\'.zpop\').remove()" aria-label="닫기">'+ic('x')+'</button></div>'
    +'<div class="crw"><small>1코인 =</small><b>'+fmt(w)+'원</b><span>워크샵이 끝나면 조가 모은 코인 × '+fmt(w)+'원을 상금으로 받아요</span></div>'
-   +row('🏦','은행에서 시작해요','이번 차수 은행에 '+fmt(TOTAL)+'코인이 있고, 각 조는 '+fmt(START)+'코인을 받고 출발해요.')
+   +row('🏦','은행에서 시작해요','이번 차수 은행에 '+fmt(TOTAL)+'코인이 있어요. 게임이 진행될수록 은행 코인이 조들에게 풀려요.')
    +row('🎮','게임마다 나눠 가져요','게임에서 이기거나 미션을 해내면 은행 코인이 조로 들어와요. 순위대로 나눠 받아요.')
    +row('⚔️','은행이 바닥나면 쟁탈전','은행 코인이 다 풀리면 그때부턴 다른 조 코인을 뺏어야 해요. 돌발 게임 상품인 <b>뺏기 카드</b>로 가져오고, <b>방어 카드</b>로 막을 수 있어요.')
    +row('🏆','코인이 가장 많은 조가 우승','조 코인은 현황 탭에서 실시간으로 볼 수 있어요.')+'</div>';
