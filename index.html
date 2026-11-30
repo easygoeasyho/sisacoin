@@ -1135,6 +1135,8 @@ h3+.thh{padding-top:2px}
 .bvv{margin:10px 16px 0;height:46px;border-radius:14px;border:2px solid #E5483F;color:#fff;background:transparent;font-weight:900;font-size:15px}.bvv.on{background:#E5483F}
 p.bvv{display:flex;align-items:center;justify-content:center;border-color:#444;color:#8A8478;font-size:13px;font-weight:700}
 .bvth{display:flex;gap:6px;padding:12px 16px calc(env(safe-area-inset-bottom,0px) + 14px)}.bvth button{flex:1;max-width:64px;aspect-ratio:1/1;border-radius:8px;background-size:cover;background-position:center;border:2px solid transparent;opacity:.5}.bvth button.on{border-color:#fff;opacity:1}
+.bgsb .bgstp{padding-bottom:14px;margin-bottom:2px;border-bottom:1px solid #E2DCCF}
+.bgsb .bgmy~.bggh{border-top:1px solid #E2DCCF;padding-top:12px;margin-top:16px}
 </style>
 </head>
 <body>
@@ -2809,7 +2811,7 @@ function noticeUnread(id){ const n=S.notices.find(x=>x.id===id); if(!n) return; 
   modal(h); }
 function noticeRemind(id){ const n=S.notices.find(x=>x.id===id); n.remind=Date.now(); n.urgent=true; save(); closeModal(); SFX.select(); toast('안 읽은 사람에게 다시 알렸어요'); }
 
-const APP_VER='11-30 14:47';
+const APP_VER='11-30 14:52';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=500;
 const KEY='sisa-ws-sticker-v4';
