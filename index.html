@@ -2107,7 +2107,7 @@ const BG_CELLS=[
 const BG_LINES=(()=>{ const L=[]; for(let r=0;r<4;r++) L.push({k:'r'+r,c:[0,1,2,3].map(c=>r*4+c),n:(r+1)+'행'}); for(let c=0;c<4;c++) L.push({k:'c'+c,c:[0,1,2,3].map(r=>r*4+c),n:(c+1)+'열'});
   L.push({k:'team',c:[0,5,10,15],n:'대각선 ↘'}); L.push({k:'sisa',c:[12,9,6,3],n:'대각선 ↗'}); return L; })();
 let BG={view:'grid',cell:null,draft:null};
-function ensureBG(){ if(S.bingo) return; S.bingo={state:'live',photos:[],win:{},bonus:[],round:1}; }
+function ensureBG(){ if(S.bingo&&S.bingo.pb&&S.bingo.pb.length){ const ids=S.bingo.pb.map(x=>x.lid); S.logs.forEach(l=>{ if(ids.includes(l.id)) l.undone=true; }); S.bingo.pb=[]; } if(S.bingo) return; S.bingo={state:'live',photos:[],win:{},bonus:[],round:1}; }
 const bgOpenUp=()=>S.bingo.state==='live'&&!(S.bingo.dl&&Date.now()>S.bingo.dl);
 function bgDL(short){ const d=S.bingo.dl; if(!d) return ''; const r=d-Date.now(), t=new Date(d).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}); if(r<=0) return '업로드 마감됨 ('+t+')'; const h=Math.floor(r/3600000), m=Math.floor(r/60000)%60; return (short?'':'업로드 마감 '+t+' · ')+(h?h+'시간 ':'')+m+'분 남음'; }
 const bgLive=()=>S.bingo.state==='live', bgVote=()=>S.bingo.state==='vote', bgDone=()=>S.bingo.state==='done';
@@ -2153,7 +2153,6 @@ function bgDraw(){ const el=$('#bingo'); if(!el) return; const cellHTML=$('#bgce
      return '<button class="bgc'+(pic?' pic':'')+(vd?' vd':'')+(st==='done'&&w?' bgW':'')+'" style="'+(col?'--tc:'+col+';':'')+(pic?'background-image:url('+pic+')':'')+'" onclick="bgOpen('+i+')">'
       +''+(st==='done'&&w?'<span class="bgwin">'+esc(team(w).name)+'</span>':vd?'<span class="bgmine bgvd2">✓ 투표 완료</span>':f?'<span class="bgmine">우리 조 ✓</span>':'')+'<span class="bgt">'+esc(c.t)+'</span>'+(nT&&st!=='done'?'<span class="bgn">'+nT+'개 조</span>':'')+'</button>'; }).join('')+'</div>'
    +'<div class="bglines"><span>🏆 칸 1등 '+coinIc+bgCoin(0)+'</span><span>🎉 빙고 한 줄 '+coinIc+BG_BONUS.line+'</span></div>'
-   +(st!=='done'&&(S.bingo.pb||[]).some(x=>x.team===my)?(()=>{const L=S.bingo.pb.filter(x=>x.team===my); return '<p class="bgnote" style="margin-top:8px">📸 참여 빙고 <b>'+L.length+'줄</b> 달성 · '+coinIc+'+'+L.reduce((s,x)=>s+x.coin,0)+' 받음</p>';})():'')
    +(winLines.length?'<div class="bgbonus">'+winLines.map(b=>'<span style="--tc:'+team(b.team).color+'">🎉 '+esc(team(b.team).name)+' · '+b.n+' 빙고! +'+b.coin+'</span>').join('')+'</div>':'')
    +'</div>';
   if(!$('#bgbd')){ el.innerHTML='<div id="bgbd"></div><div id="bgcell"></div>'; } const bd=$('#bgbd'); if(bd.dataset.h!==h){ bd.dataset.h=h; bd.innerHTML=h; } if(BG.cell!==null) bgOpen(BG.cell,1); }
@@ -2201,8 +2200,6 @@ function bgPick(inp){ const f=inp.files&&inp.files[0]; if(!f) return; const rd=n
 function bgSubmit(){ if(!BG.draft||!bgLive()) return; const m=me(); const p={id:'bp'+Date.now().toString(36),cell:BG.cell,team:m.team,pid:m.id,img:BG.draft.img,cm:(BG.draft.cm||'').slice(0,200),ts:Date.now(),tl:[m.id],vl:[]};
   if(!bgOpenUp()) return toast('업로드가 마감됐어요'); S.bingo.photos.push(p); BG.draft=null; const pg=bgPartCheck(m.team); try{ save(); }catch(e){ S.bingo.photos.pop(); return toast('저장 공간이 부족해요. 사진을 몇 장 지워주세요'); } SFX.coin(); buzz([30]); if(pg.length){ SFX.fanfare(); buzz([60,40,60,40,200]); toast('🎉 참여 빙고! '+pg.join(', ')+'코인'); render(); } else toast('사진을 올렸어요! 조원들의 좋아요로 대표 컷이 정해져요'); bgDraw(); }
 function bgPartCheck(tid){ return []; }
-function bgPartCheckOld(tid){ S.bingo.pb=S.bingo.pb||[]; const got=[]; BG_LINES.forEach(L=>{ if(S.bingo.pb.some(x=>x.team===tid&&x.k===L.k)) return; if(L.c.every(i=>bgFinal(i,tid))){ const coin=L.sp?BG_PB.sp:BG_PB.line, b=balances(); if(b.bank<coin) return;
-    const lid='l'+(S.n++); S.logs.push({id:lid,ts:Date.now(),from:'bank',to:tid,amount:coin,reason:'포토 빙고 · 참여 빙고 ('+L.n+')',by:'자동',undone:false,game:BG_GID}); S.bingo.pb.push({team:tid,k:L.k,n:L.n,coin,lid}); got.push(L.n+' +'+coin); } }); return got; }
 function bgDel(id){ S.bingo.photos=S.bingo.photos.filter(p=>p.id!==id); save(); SFX.undo(); bgDraw(); }
 function bgTeamLike(id){ const p=S.bingo.photos.find(x=>x.id===id), m=me(); if(!p||p.team!==m.team||!bgLive()) return; const k=p.tl.indexOf(m.id); if(k>=0) p.tl.splice(k,1); else p.tl.push(m.id); save(); SFX.select(); buzz([15]); bgDraw(); }
 function bgVoteFor(id){ const p=S.bingo.photos.find(x=>x.id===id), m=me(); if(!p||!bgVote()||p.team===m.team) return; const old=bgMyVote(p.cell);
@@ -2822,7 +2819,7 @@ function noticeUnread(id){ const n=S.notices.find(x=>x.id===id); if(!n) return; 
   modal(h); }
 function noticeRemind(id){ const n=S.notices.find(x=>x.id===id); n.remind=Date.now(); n.urgent=true; save(); closeModal(); SFX.select(); toast('안 읽은 사람에게 다시 알렸어요'); }
 
-const APP_VER='11-30 15:38';
+const APP_VER='11-30 15:40';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=500;
 const KEY='sisa-ws-sticker-v4';
