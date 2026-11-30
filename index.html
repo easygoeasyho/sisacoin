@@ -277,7 +277,7 @@ h1,h2,h3,h4{font-weight:700;letter-spacing:-.3px}
 .bgmine{position:absolute;top:3px;right:4px;font-size:8.5px;font-weight:900;background:var(--tc);color:#fff;border-radius:6px;padding:0 4px}
 .bgc.pic{border-color:var(--tc)}.bgc.pic .bgt{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,rgba(0,0,0,.65));color:#fff;padding:12px 3px 4px;font-size:9.5px}.bgc.pic .bglvl{color:#FFD84D;text-shadow:0 1px 2px #000}.bgc.pic .bgn{display:none}
 .bgc.bgW{border-width:4px;box-shadow:inset 0 0 0 2px #fff}.bgwin{position:absolute;top:0;left:0;right:0;background:var(--tc);color:#fff;font-size:9.5px;font-weight:900;padding:2px 0;text-shadow:0 1px 1px rgba(0,0,0,.35)}.bgc.bgW .bglvl{display:none}
-.bglines{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:10px;font-size:11px;font-weight:700;color:#7A766C}.bglines span{display:inline-flex;align-items:center;gap:4px}.sw{width:9px;height:9px;border-radius:50%;background:#3E7BE0}.sw.bgT2{background:#E5483F}
+.bglines{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:10px;font-size:11px;font-weight:700;color:#7A766C}.bglines span{display:inline-flex;align-items:center;gap:4px}.bglsw{flex:none;width:9px;height:9px;border-radius:50%;background:#3E7BE0}.bglsw.bgT2{background:#E5483F}
 .bgbonus{display:flex;flex-direction:column;gap:4px;margin-top:10px}.bgbonus span{background:var(--tc);color:#fff;font-size:12.5px;font-weight:900;border-radius:10px;padding:6px 10px;border:2px solid #1E1E1C}
 .bgsh{position:fixed;inset:0;z-index:75;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;animation:fi .2s}
 .bgsb{width:100%;max-width:480px;max-height:90vh;background:#F7F5F0;border-radius:24px 24px 0 0;display:flex;flex-direction:column;animation:su .25s}
@@ -2152,7 +2152,7 @@ function bgDraw(){ const el=$('#bingo'); if(!el) return; const cellHTML=$('#bgce
      const vd=st==='vote'&&bgMyVote(i);
      return '<button class="bgc'+(pic?' pic':'')+(vd?' vd':'')+(c.sisa?' bgS':'')+(c.team?' bgT':'')+(st==='done'&&w?' bgW':'')+'" style="'+(col?'--tc:'+col+';':'')+(pic?'background-image:url('+pic+')':'')+'" onclick="bgOpen('+i+')">'
       +'<span class="bglvl">'+BG_LV[c.lv].s+'</span>'+(st==='done'&&w?'<span class="bgwin">'+esc(team(w).name)+'</span>':vd?'<span class="bgmine bgvd2">✓ 투표 완료</span>':f?'<span class="bgmine">우리 조 ✓</span>':'')+'<span class="bgt">'+esc(c.t)+'</span>'+(nT&&st!=='done'?'<span class="bgn">'+nT+'개 조</span>':'')+'</button>'; }).join('')+'</div>'
-   +'<div class="bglines"><span><i class="sw"></i>SISA 라인 +'+BG_BONUS.sisa+'</span><span><i class="sw bgT2"></i>팀워크 라인 +'+BG_BONUS.team+'</span><span>가로·세로 한 줄 +'+BG_BONUS.line+'</span><span>📸 참여 빙고 +'+BG_PB.line+' (특별 라인 +'+BG_PB.sp+')</span></div>'
+   +'<div class="bglines"><span><i class="bglsw"></i>SISA 라인 +'+BG_BONUS.sisa+'</span><span><i class="bglsw bgT2"></i>팀워크 라인 +'+BG_BONUS.team+'</span><span>가로·세로 한 줄 +'+BG_BONUS.line+'</span><span>📸 참여 빙고 +'+BG_PB.line+' (특별 라인 +'+BG_PB.sp+')</span></div>'
    +(st!=='done'&&(S.bingo.pb||[]).some(x=>x.team===my)?(()=>{const L=S.bingo.pb.filter(x=>x.team===my); return '<p class="bgnote" style="margin-top:8px">📸 참여 빙고 <b>'+L.length+'줄</b> 달성 · '+coinIc+'+'+L.reduce((s,x)=>s+x.coin,0)+' 받음</p>';})():'')
    +(winLines.length?'<div class="bgbonus">'+winLines.map(b=>'<span style="--tc:'+team(b.team).color+'">🎉 '+esc(team(b.team).name)+' · '+b.n+' 빙고! +'+b.coin+'</span>').join('')+'</div>':'')
    +'</div>';
@@ -2821,7 +2821,7 @@ function noticeUnread(id){ const n=S.notices.find(x=>x.id===id); if(!n) return; 
   modal(h); }
 function noticeRemind(id){ const n=S.notices.find(x=>x.id===id); n.remind=Date.now(); n.urgent=true; save(); closeModal(); SFX.select(); toast('안 읽은 사람에게 다시 알렸어요'); }
 
-const APP_VER='11-30 15:06';
+const APP_VER='11-30 15:10';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=500;
 const KEY='sisa-ws-sticker-v4';
