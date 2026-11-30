@@ -2165,13 +2165,13 @@ function bgOpen(i,keep){ BG.cell=i; if(!keep) BG.draft=null; const box=$('#bgcel
   const tile=(x,k,mode)=>{ const t=x.t; if(!x.p) return '<div class="bggt em" style="--tc:'+t.color+'"><i></i>'+esc(t.name)+'<small>'+(st==='live'?'아직':'미출전')+'</small></div>';
     const isMy=t.id===my, vd=voted&&voted.id===x.p.id;
     return '<button class="bggt'+(win===t.id?' win':'')+'" style="--tc:'+t.color+';background-image:url('+x.p.img+')" onclick="bgView('+i+','+k+')">'+(isMy?'<span class="bgme">우리 조</span>':'')+(win===t.id?'<span class="bgme w">👑 우승</span>':'')+(vd?'<span class="bgvd3">♥</span>':'')+(st==='done'?'<span class="bgvn">♥ '+x.p.vl.length+'</span>':'')+'<span class="bglb"><i></i>'+esc(t.name)+'</span></button>'; };
-  const gal=(lu.length?'<div class="bggal">'+lu.map((x,k)=>tile(x,k)).join('')+'</div>':'');
+  const galOf=f=>'<div class="bggal">'+lu.map((x,k)=>f(x)?tile(x,k):'').join('')+'</div>', gal=galOf(()=>true), oth=lu.filter(x=>x.t.id!==my);
   if(st==='live'){
     h+='<h4>우리 조 대표 컷 고르기 <small>좋아요 1위가 출전해요</small></h4><div class="bgmy">'+mineC.map((p,k)=>{ const u=person(p.pid), lk=p.tl.includes(m.id); return '<div class="bgcd2'+(k===0?' best':'')+'"><div class="bgimg" style="background-image:url('+p.img+')" onclick="bgZoom(\''+p.id+'\')">'+(k===0?'<span class="bgcrown">👑 출전 중</span>':'')+'</div><div class="bgcdi2"><small>'+esc(u?u.name:'')+'</small><button class="bglk'+(lk?' on':'')+'" onclick="bgTeamLike(\''+p.id+'\')">'+(lk?'♥':'♡')+' '+p.tl.length+'</button></div>'+(p.pid===m.id?'<button class="bgdel" onclick="bgDel(\''+p.id+'\')" aria-label="삭제">'+ic('x')+'</button>':'')+'</div>'; }).join('')
       +(bgOpenUp()&&!BG.draft?'<label class="bgadd"><b>＋</b>사진 올리기<input type="file" accept="image/*" hidden onchange="bgPick(this)"></label>':'')+'</div>';
     const d=BG.draft; if(d) h+='<div class="bgup"><div class="bgprev" style="background-image:url('+d.img+')"></div><textarea id="bgcm" maxlength="200" placeholder="코멘트를 남겨주세요 (선택, 200자 이내)" oninput="BG.draft.cm=this.value;$(\'#bgcnt\').textContent=this.value.length">'+esc(d.cm||'')+'</textarea><div class="bgupb"><small><span id="bgcnt">'+(d.cm||'').length+'</span>/200</small><button class="btn ghost" onclick="BG.draft=null;bgOpen('+i+',1)">취소</button><button class="btn primary" onclick="bgSubmit()">올리기</button></div></div>';
     if(!bgOpenUp()) h+='<p class="sub" style="margin-top:8px">업로드가 마감됐어요. 조원 좋아요는 계속 누를 수 있어요.</p>';
-    h+='<div class="bggh"><h4>⚔️ 출전 사진 <small>'+nIn+'/'+TEAMS.length+'개 조</small></h4><span>누르면 크게 보여요</span></div>'+gal+'<p class="bghint">3일차에 이 출전 사진들로 전원 투표해서 1등을 정해요</p>';
+    h+='<div class="bggh"><h4>⚔️ 다른 팀 출전 사진 <small>'+oth.filter(x=>x.p).length+'/'+oth.length+'개 조</small></h4><span>누르면 크게 보여요</span></div>'+galOf(x=>x.t.id!==my)+'<p class="bghint">3일차에 이 출전 사진들로 전원 투표해서 1등을 정해요</p>';
   } else if(st==='vote'){
     h+='<p class="bgnote">🗳️ 마음에 드는 <b>한 장</b>에 좋아요! 우리 조 사진엔 못 눌러요</p><div class="bggh"><h4>⚔️ 출전 사진 <small>'+nIn+'개 조</small></h4><span>'+(voted?'좋아요 완료 ♥':'누르면 크게 보고 투표해요')+'</span></div>'+gal;
   } else {
@@ -2815,7 +2815,7 @@ function noticeUnread(id){ const n=S.notices.find(x=>x.id===id); if(!n) return; 
   modal(h); }
 function noticeRemind(id){ const n=S.notices.find(x=>x.id===id); n.remind=Date.now(); n.urgent=true; save(); closeModal(); SFX.select(); toast('안 읽은 사람에게 다시 알렸어요'); }
 
-const APP_VER='11-30 14:56';
+const APP_VER='11-30 14:59';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=500;
 const KEY='sisa-ws-sticker-v4';
