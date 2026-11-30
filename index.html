@@ -1137,6 +1137,10 @@ p.bvv{display:flex;align-items:center;justify-content:center;border-color:#444;c
 .bvth{display:flex;gap:6px;padding:12px 16px calc(env(safe-area-inset-bottom,0px) + 14px)}.bvth button{flex:1;max-width:64px;aspect-ratio:1/1;border-radius:8px;background-size:cover;background-position:center;border:2px solid transparent;opacity:.5}.bvth button.on{border-color:#fff;opacity:1}
 .bgsb .bgstp{padding-bottom:14px;margin-bottom:2px;border-bottom:1px solid #E2DCCF}
 .bgsb .bgmy~.bggh{border-top:1px solid #E2DCCF;padding-top:12px;margin-top:16px}
+.bgmbox{background:#fff;border-radius:16px;padding:12px 12px 14px;margin-bottom:4px}
+.bgmbox .bgmd{padding:0;border-radius:0}
+.bgsb .bgmbox .bgstp{border-bottom:0;padding-bottom:0;margin:16px 0 0}
+.bgmbox .bgstp i{border-color:#fff}
 </style>
 </head>
 <body>
@@ -2156,8 +2160,8 @@ function bgOpen(i,keep){ BG.cell=i; if(!keep) BG.draft=null; const box=$('#bgcel
   const si=st==='live'?0:st==='vote'?1:2, steps=[['사진 모으기',si===0?bgRemain():'완료'],['전원 투표',si===1?'진행 중':si>1?'완료':'3일차'],['결과',si===2?(win?team(win).name+' 우승':'우승 조 없음'):'코인 지급']];
   let h='<div class="bgsh'+(keep?' still':'')+'" onclick="if(event.target===this)bgCloseCell()"><div class="bgsb"><div class="bgsc">'
    +'<div class="bgmh"><div class="bgmk"><span class="chip y">📸 MISSION</span><span class="chip">'+BG_LV[c.lv].s+'</span><span class="chip y">'+coinIc+bgCoin(i)+'</span></div><button class="bgmx" onclick="bgCloseCell()" aria-label="닫기">'+ic('x')+'</button></div>'
-   +'<h3 class="bgmt">'+esc(c.t)+'</h3><div class="bgmd"><span></span><p>'+esc(c.d)+'</p></div>'
-   +'<div class="bgstp">'+steps.map((x,k)=>'<div class="'+(k<si?'dn':k===si?'on':'')+'"><i></i><b>'+x[0]+'</b><em>'+esc(x[1])+'</em></div>').join('')+'</div>';
+   +'<h3 class="bgmt">'+esc(c.t)+'</h3><div class="bgmbox"><div class="bgmd"><span></span><p>'+esc(c.d)+'</p></div>'
+   +'<div class="bgstp">'+steps.map((x,k)=>'<div class="'+(k<si?'dn':k===si?'on':'')+'"><i></i><b>'+x[0]+'</b><em>'+esc(x[1])+'</em></div>').join('')+'</div></div>';
   const tile=(x,k,mode)=>{ const t=x.t; if(!x.p) return '<div class="bggt em" style="--tc:'+t.color+'"><i></i>'+esc(t.name)+'<small>'+(st==='live'?'아직':'미출전')+'</small></div>';
     const isMy=t.id===my, vd=voted&&voted.id===x.p.id;
     return '<button class="bggt'+(win===t.id?' win':'')+'" style="--tc:'+t.color+';background-image:url('+x.p.img+')" onclick="bgView('+i+','+k+')">'+(isMy?'<span class="bgme">우리 조</span>':'')+(win===t.id?'<span class="bgme w">👑 우승</span>':'')+(vd?'<span class="bgvd3">♥</span>':'')+(st==='done'?'<span class="bgvn">♥ '+x.p.vl.length+'</span>':'')+'<span class="bglb"><i></i>'+esc(t.name)+'</span></button>'; };
@@ -2811,7 +2815,7 @@ function noticeUnread(id){ const n=S.notices.find(x=>x.id===id); if(!n) return; 
   modal(h); }
 function noticeRemind(id){ const n=S.notices.find(x=>x.id===id); n.remind=Date.now(); n.urgent=true; save(); closeModal(); SFX.select(); toast('안 읽은 사람에게 다시 알렸어요'); }
 
-const APP_VER='11-30 14:52';
+const APP_VER='11-30 14:56';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=500;
 const KEY='sisa-ws-sticker-v4';
