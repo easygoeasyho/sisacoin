@@ -1679,7 +1679,7 @@ function gStatus(id){ const st=S.games[id].status; if(kindOf(id)==='bet'){ const
 /* 게임 화면 공통: 규칙 보기 · 운영진 메뉴 접기 */
 const G_RULES={
  treasure:()=>{ const C=S.th.cfg; return '<div class="bglv"><span>📍 반경 '+C.radius+'m</span><span>📡 탐지 '+C.detR+'m</span><span>🎯 발견 '+C.findR+'m</span>'+(C.goldCoin?'<span>⭐ 황금 보물 종료 '+C.goldAt+'분 전</span>':'')+'</div>'; },
- photo:()=>'<div class="bglv"><span>★ '+BG_LV[1].c+'코인</span><span>★★ '+BG_LV[2].c+'코인</span><span>★★★ '+BG_LV[3].c+'코인</span></div><p>· 칸마다 난이도(★)에 따라 상금이 달라요.<br>· 빙고 한 줄을 모두 이기면 +'+BG_BONUS.line+'코인 보너스!<br>· 득표수가 같으면 먼저 올린 사진이 이겨요.</p>',
+ photo:()=>'<div class="bglv"><span>★ '+BG_LV[1].c+'코인</span><span>★★ '+BG_LV[2].c+'코인</span><span>★★★ '+BG_LV[3].c+'코인</span></div><p>· 칸마다 투표 1등 조가 난이도(★)별 상금을 받아요.<br>· 가로·세로·대각선 한 줄을 모두 1등하면 +'+BG_BONUS.line+'코인 보너스!<br>· 득표수가 같으면 먼저 올린 사진이 이겨요.</p>',
  wanted:()=>'<p>· 미션이 올라오면 그 특징에 맞는 사람을 찾아 연회장 앞으로 데리고 나와요.<br>· 제일 먼저 데리고 나온 사람의 조가 코인을 받아요. 운영진이 직접 확인하고 줘요.<br>· <b>우리 조원은 특징이 맞아도 데려올 수 없어요.</b></p>',
  rec:()=>'<p>· 종목이 끝날 때마다 운영진이 1~3등 조와 코인을 기록해요.<br>· 종목별 순위와 전체 누적 순위를 여기서 볼 수 있어요.</p>',
  bet:()=>'<p>· 한 사람당 답 1개, 마감 전까지 몇 번이든 고칠 수 있어요.<br>· 정답에 가장 가까운 사람의 조가 이겨요. 같은 차이면 나눠 가져요.<br>· 다른 사람 답은 결과 공개 때 한꺼번에 보여요.<br>· 💰 판돈형은 지면 우리 조 코인에서 판돈이 빠져 이긴 조로 가요. (1인당 또는 조당)</p>'
@@ -2085,7 +2085,7 @@ function thCfgLive(){ if(!S.th) return; const C=S.th.cfg, rd=id=>Number(($('#'+i
 
 /* ================= 포토 빙고 빙고 ================= */
 const BG_LV={1:{s:'★',c:30},2:{s:'★★',c:60},3:{s:'★★★',c:100}};
-const BG_BONUS={line:150,sisa:300,team:300}; const BG_PB={line:50,sp:100};
+const BG_BONUS={line:200}; const BG_PB={line:50,sp:100};
 const BG_CELLS=[
  {t:'아와오도리 동상 단체 사진',lv:2,d:'아와오도리 동상 앞에서 조원 전원이 함께 단체 사진을 찍어주세요. 동상이 꼭 보여야 해요!',team:1},
  {t:'기깔나는 풍경',lv:1,d:'워크샵 중 가장 아름답다고 생각하는 장면을 찾아 사진으로 남겨주세요. 혼자 찍어도 OK!'},
@@ -2105,7 +2105,7 @@ const BG_CELLS=[
  {t:'우리 팀의 인생샷',lv:2,d:'도쿠시마 또는 고베에서 팀원 전원이 인정하는 최고의 단체 사진을 찍어주세요. 조원 전원 얼굴이 보여야 해요.',team:1}
 ];
 const BG_LINES=(()=>{ const L=[]; for(let r=0;r<4;r++) L.push({k:'r'+r,c:[0,1,2,3].map(c=>r*4+c),n:(r+1)+'행'}); for(let c=0;c<4;c++) L.push({k:'c'+c,c:[0,1,2,3].map(r=>r*4+c),n:(c+1)+'열'});
-  L.push({k:'team',c:[0,5,10,15],n:'팀워크 라인',sp:'team'}); L.push({k:'sisa',c:[12,9,6,3],n:'SISA 라인',sp:'sisa'}); return L; })();
+  L.push({k:'team',c:[0,5,10,15],n:'대각선 ↘'}); L.push({k:'sisa',c:[12,9,6,3],n:'대각선 ↗'}); return L; })();
 let BG={view:'grid',cell:null,draft:null};
 function ensureBG(){ if(S.bingo) return; S.bingo={state:'live',photos:[],win:{},bonus:[],round:1}; }
 const bgOpenUp=()=>S.bingo.state==='live'&&!(S.bingo.dl&&Date.now()>S.bingo.dl);
@@ -2150,9 +2150,9 @@ function bgDraw(){ const el=$('#bingo'); if(!el) return; const cellHTML=$('#bgce
    +'<div class="bgboard"><div class="bggrid">'+BG_CELLS.map((c,i)=>{ const f=bgFinal(i,my), w=S.bingo.win[i], wp=w?bgFinal(i,w):null, nT=bgFinals(i).length;
      const pic=st==='done'&&wp?wp.img:(f?f.img:null), col=st==='done'&&w?team(w).color:(f?team(my).color:null);
      const vd=st==='vote'&&bgMyVote(i);
-     return '<button class="bgc'+(pic?' pic':'')+(vd?' vd':'')+(c.sisa?' bgS':'')+(c.team?' bgT':'')+(st==='done'&&w?' bgW':'')+'" style="'+(col?'--tc:'+col+';':'')+(pic?'background-image:url('+pic+')':'')+'" onclick="bgOpen('+i+')">'
+     return '<button class="bgc'+(pic?' pic':'')+(vd?' vd':'')+(st==='done'&&w?' bgW':'')+'" style="'+(col?'--tc:'+col+';':'')+(pic?'background-image:url('+pic+')':'')+'" onclick="bgOpen('+i+')">'
       +'<span class="bglvl">'+BG_LV[c.lv].s+'</span>'+(st==='done'&&w?'<span class="bgwin">'+esc(team(w).name)+'</span>':vd?'<span class="bgmine bgvd2">✓ 투표 완료</span>':f?'<span class="bgmine">우리 조 ✓</span>':'')+'<span class="bgt">'+esc(c.t)+'</span>'+(nT&&st!=='done'?'<span class="bgn">'+nT+'개 조</span>':'')+'</button>'; }).join('')+'</div>'
-   +'<div class="bglines"><span><i class="bglsw"></i>SISA 라인 +'+BG_BONUS.sisa+'</span><span><i class="bglsw bgT2"></i>팀워크 라인 +'+BG_BONUS.team+'</span><span>가로·세로 한 줄 +'+BG_BONUS.line+'</span><span>📸 참여 빙고 +'+BG_PB.line+' (특별 라인 +'+BG_PB.sp+')</span></div>'
+   +'<div class="bglines"><span>🏆 칸마다 투표 1등 조가 칸 상금</span><span>🎉 한 줄(가로·세로·대각선) 모두 1등 +'+BG_BONUS.line+'</span></div>'
    +(st!=='done'&&(S.bingo.pb||[]).some(x=>x.team===my)?(()=>{const L=S.bingo.pb.filter(x=>x.team===my); return '<p class="bgnote" style="margin-top:8px">📸 참여 빙고 <b>'+L.length+'줄</b> 달성 · '+coinIc+'+'+L.reduce((s,x)=>s+x.coin,0)+' 받음</p>';})():'')
    +(winLines.length?'<div class="bgbonus">'+winLines.map(b=>'<span style="--tc:'+team(b.team).color+'">🎉 '+esc(team(b.team).name)+' · '+b.n+' 빙고! +'+b.coin+'</span>').join('')+'</div>':'')
    +'</div>';
@@ -2200,7 +2200,8 @@ function bgPick(inp){ const f=inp.files&&inp.files[0]; if(!f) return; const rd=n
   BG.draft={img:c.toDataURL('image/jpeg',.7),cm:''}; bgOpen(BG.cell,1); }; im.src=rd.result; }; rd.readAsDataURL(f); }
 function bgSubmit(){ if(!BG.draft||!bgLive()) return; const m=me(); const p={id:'bp'+Date.now().toString(36),cell:BG.cell,team:m.team,pid:m.id,img:BG.draft.img,cm:(BG.draft.cm||'').slice(0,200),ts:Date.now(),tl:[m.id],vl:[]};
   if(!bgOpenUp()) return toast('업로드가 마감됐어요'); S.bingo.photos.push(p); BG.draft=null; const pg=bgPartCheck(m.team); try{ save(); }catch(e){ S.bingo.photos.pop(); return toast('저장 공간이 부족해요. 사진을 몇 장 지워주세요'); } SFX.coin(); buzz([30]); if(pg.length){ SFX.fanfare(); buzz([60,40,60,40,200]); toast('🎉 참여 빙고! '+pg.join(', ')+'코인'); render(); } else toast('사진을 올렸어요! 조원들의 좋아요로 대표 컷이 정해져요'); bgDraw(); }
-function bgPartCheck(tid){ S.bingo.pb=S.bingo.pb||[]; const got=[]; BG_LINES.forEach(L=>{ if(S.bingo.pb.some(x=>x.team===tid&&x.k===L.k)) return; if(L.c.every(i=>bgFinal(i,tid))){ const coin=L.sp?BG_PB.sp:BG_PB.line, b=balances(); if(b.bank<coin) return;
+function bgPartCheck(tid){ return []; }
+function bgPartCheckOld(tid){ S.bingo.pb=S.bingo.pb||[]; const got=[]; BG_LINES.forEach(L=>{ if(S.bingo.pb.some(x=>x.team===tid&&x.k===L.k)) return; if(L.c.every(i=>bgFinal(i,tid))){ const coin=L.sp?BG_PB.sp:BG_PB.line, b=balances(); if(b.bank<coin) return;
     const lid='l'+(S.n++); S.logs.push({id:lid,ts:Date.now(),from:'bank',to:tid,amount:coin,reason:'포토 빙고 · 참여 빙고 ('+L.n+')',by:'자동',undone:false,game:BG_GID}); S.bingo.pb.push({team:tid,k:L.k,n:L.n,coin,lid}); got.push(L.n+' +'+coin); } }); return got; }
 function bgDel(id){ S.bingo.photos=S.bingo.photos.filter(p=>p.id!==id); save(); SFX.undo(); bgDraw(); }
 function bgTeamLike(id){ const p=S.bingo.photos.find(x=>x.id===id), m=me(); if(!p||p.team!==m.team||!bgLive()) return; const k=p.tl.indexOf(m.id); if(k>=0) p.tl.splice(k,1); else p.tl.push(m.id); save(); SFX.select(); buzz([15]); bgDraw(); }
@@ -2214,7 +2215,7 @@ function bgClose(force){ if(!force){ const has=BG_CELLS.map((c,i)=>bgFinals(i)).
     if(has.length&&nov&&!confirm('사진은 있는데 표가 하나도 없는 칸이 '+nov+'개 있어요. 이 칸들은 우승 조 없이 끝나요.\n그래도 결과를 확정할까요?')) return; }
   const win={}, b=balances(); let need=0;
   BG_CELLS.forEach((c,i)=>{ const f=bgFinals(i).filter(p=>p.vl.length>0).sort((a,b)=>b.vl.length-a.vl.length||a.ts-b.ts); if(f[0]){ win[i]=f[0].team; need+=bgCoin(i); } });
-  const bonus=[]; TEAMS.forEach(t=>BG_LINES.forEach(L=>{ if(L.c.every(i=>win[i]===t.id)) bonus.push({team:t.id,n:L.n,coin:L.sp?BG_BONUS[L.sp]:BG_BONUS.line}); })); need+=bonus.reduce((a,x)=>a+x.coin,0);
+  const bonus=[]; TEAMS.forEach(t=>BG_LINES.forEach(L=>{ if(L.c.every(i=>win[i]===t.id)) bonus.push({team:t.id,n:L.n,coin:BG_BONUS.line}); })); need+=bonus.reduce((a,x)=>a+x.coin,0);
 
   const lids=[], m=me(); Object.keys(win).forEach(i=>{ const lid='l'+(S.n++); S.logs.push({id:lid,ts:Date.now(),from:'bank',to:win[i],amount:bankCap(bgCoin(+i)),reason:'포토 빙고 · '+BG_CELLS[i].t,by:m.name,undone:false,game:BG_GID}); lids.push(lid); });
   bonus.forEach(x=>{ const lid='l'+(S.n++); S.logs.push({id:lid,ts:Date.now(),from:'bank',to:x.team,amount:bankCap(x.coin),reason:'포토 빙고 · '+x.n+' 빙고',by:m.name,undone:false,game:BG_GID}); lids.push(lid); });
@@ -2584,9 +2585,9 @@ const budRatio=(amt,n)=>{ const r=ensureBud().ratio.slice(0,n), s=r.reduce((a,x)
 function budPlan(){ const B=ensureBud(), C=budCalc(), P=C.per, o={};
   const thN=(S.th&&S.th.cfg&&S.th.cfg.count)||TH_CFG0.count, gold=budUnit(P.treasure*.25);
   o.treasure={gold,coin:budUnit((P.treasure-gold)/thN),n:thN,txt:'보물 '+thN+'개 × '+budUnit((P.treasure-gold)/thN)+' + 황금 '+gold};
-  const lvCnt={1:0,2:0,3:0}; BG_CELLS.forEach(c=>lvCnt[c.lv]++); const base0={1:30,2:60,3:100}, bon0={line:150,sisa:300,team:300}, pb0={line:50,sp:100};
-  const est=lvCnt[1]*base0[1]+lvCnt[2]*base0[2]+lvCnt[3]*base0[3]+bon0.sisa+bon0.team+2*bon0.line+TEAMS.length*pb0.line, k=P.photo/est;
-  o.photo={lv:{1:budUnit(base0[1]*k),2:budUnit(base0[2]*k),3:budUnit(base0[3]*k)},bonus:{line:budUnit(bon0.line*k),sisa:budUnit(bon0.sisa*k),team:budUnit(bon0.team*k)},pb:{line:budUnit(pb0.line*k),sp:budUnit(pb0.sp*k)}};
+  const lvCnt={1:0,2:0,3:0}; BG_CELLS.forEach(c=>lvCnt[c.lv]++); const base0={1:30,2:60,3:100}, bon0={line:200};
+  const est=lvCnt[1]*base0[1]+lvCnt[2]*base0[2]+lvCnt[3]*base0[3]+2*bon0.line, k=P.photo/est;
+  o.photo={lv:{1:budUnit(base0[1]*k),2:budUnit(base0[2]*k),3:budUnit(base0[3]*k)},bonus:{line:budUnit(bon0.line*k)},pb:{line:0,sp:0}};
   o.photo.txt='칸 ★'+o.photo.lv[1]+' ★★'+o.photo.lv[2]+' ★★★'+o.photo.lv[3]+' · 빙고 +'+o.photo.bonus.line;
   const bt=Math.floor(P.bet/Math.max(1,B.plan.bet)); o.bet={prize:[budUnit(bt*.7),budUnit(bt*.3)]}; o.bet.txt=B.plan.bet+'개 × (1등 '+o.bet.prize[0]+' · 2등 '+o.bet.prize[1]+')';
   o.wanted={coin:budUnit(P.wanted/Math.max(1,B.plan.wanted))}; o.wanted.txt=B.plan.wanted+'개 × '+o.wanted.coin;
@@ -2821,7 +2822,7 @@ function noticeUnread(id){ const n=S.notices.find(x=>x.id===id); if(!n) return; 
   modal(h); }
 function noticeRemind(id){ const n=S.notices.find(x=>x.id===id); n.remind=Date.now(); n.urgent=true; save(); closeModal(); SFX.select(); toast('안 읽은 사람에게 다시 알렸어요'); }
 
-const APP_VER='11-30 15:10';
+const APP_VER='11-30 15:35';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=500;
 const KEY='sisa-ws-sticker-v4';
