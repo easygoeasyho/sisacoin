@@ -1160,6 +1160,12 @@ p.bvv{display:flex;align-items:center;justify-content:center;border-color:#444;c
 .btcn input{width:0!important;flex:1 1 auto!important;border:0!important;background:none!important;box-shadow:none!important;padding:0!important;margin:0!important}
 .btcn .btpt{display:flex!important;flex:1 1 0!important;min-width:0;padding:3px!important}
 .btcn .btpt button{flex:1;white-space:nowrap;padding:0 4px!important;min-width:0}
+.btc2{display:block;width:100%;text-align:left;background:#fff;border:1.5px solid #EEEAE1;border-radius:14px;padding:10px 12px;margin-top:8px}
+.btc2.open{border-color:#1E1E1C}
+.bt2h{display:flex;align-items:flex-start;gap:8px}.bt2h b{flex:1;font-size:15px;line-height:1.35}.bt2h .bts{flex:none;font-size:10.5px;padding:2px 7px;margin-top:1px}
+.bt2m{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:12px;color:#8A8478;font-weight:700}.bt2m span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bt2m em{font-style:normal;color:#C0392B;font-weight:800;white-space:nowrap}
+.bt2a{display:inline-block;margin-top:7px;font-size:12px;font-weight:700;color:#8A8478;background:#F4F1EA;border-radius:8px;padding:4px 9px}
+.bt2a.mine{background:#FFF1D6;color:#7A5A10}.bt2a.go{background:#FFE6E1;color:#C0392B;font-weight:800}.bt2a.done{background:#F4F1EA;color:#5B574E}
 </style>
 </head>
 <body>
@@ -2313,10 +2319,10 @@ function betDraw(){ const el=$('#betx'); if(!el) return; const t=BET.view&&betT(
 function betList(){ const m=me(), T=S.bet.topics;
   const open=T.filter(t=>betStat(t)!=='done').sort((a,b)=>b.ts-a.ts), done=T.filter(t=>betStat(t)==='done').sort((a,b)=>b.ts-a.ts);
   const card=t=>{ const s=betStat(t), my=t.g&&t.g[m.id], n=Object.keys(t.g||{}).length;
-    return '<button class="btc '+s+'" onclick="BET.view=\''+t.id+'\';betDraw()"><div class="bth"><span class="bts '+s+'">'+BET_ST[s]+'</span>'+(s==='open'&&t.dl?'<small>⏰ '+betLeft(t)+'</small>':'')+'</div>'
-     +'<b class="btq">'+esc(t.q)+'</b><div class="btm"><span>'+betModeTag(t)+'</span><span>'+n+'명 참여</span></div>'
-     +(s==='done'?'<div class="bta">정답 <b>'+betNum(t.ans)+t.unit+'</b>'+(t.res&&t.res.win.length?' · 🏆 '+t.res.win.map(pid=>esc(person(pid).name)).join(', '):'')+'</div>'
-       :'<div class="bta'+(my?' mine':'')+'">'+(my?'내 답 <b>'+betNum(my.v)+t.unit+'</b>':s==='open'?'아직 답을 안 냈어요 · 눌러서 참여':'답을 내지 않았어요')+'</div>')+'</button>'; };
+    const W=t.res&&t.res.win||[], wn=W.length?esc(person(W[0]).name)+(W.length>1?' 외 '+(W.length-1)+'명':''):'';
+    return '<button class="btc2 '+s+'" onclick="BET.view=\''+t.id+'\';betDraw()"><div class="bt2h"><b>'+esc(t.q)+'</b><span class="bts '+s+'">'+BET_ST[s]+'</span></div>'
+     +'<div class="bt2m"><span>'+betModeTag(t)+' · '+n+'명</span>'+(s==='open'&&t.dl?'<em>⏰ '+betLeft(t)+'</em>':'')+'</div>'
+     +'<div class="bt2a'+(s==='done'?' done':my?' mine':s==='open'?' go':'')+'">'+(s==='done'?'정답 <b>'+betNum(t.ans)+t.unit+'</b>'+(wn?' · 🏆 '+wn:''):my?'내 답 <b>'+betNum(my.v)+t.unit+'</b>':s==='open'?'답하러 가기 ›':'답을 내지 않았어요')+'</div></button>'; };
   let h='<section class="card flat"><h3>🎯 베팅 주제 '+(open.length?'<span class="bgnum">'+open.length+'</span>':'')+'</h3>'
    +(open.length?open.map(card).join(''):'<p class="sub">지금 열린 주제가 없어요. 운영진이 새 주제를 올리면 여기에 떠요.</p>')+'</section>';
   if(done.length) h+='<section class="card flat"><h3>📜 지난 베팅</h3>'+done.map(card).join('')+'</section>';
@@ -2832,7 +2838,7 @@ function noticeUnread(id){ const n=S.notices.find(x=>x.id===id); if(!n) return; 
   modal(h); }
 function noticeRemind(id){ const n=S.notices.find(x=>x.id===id); n.remind=Date.now(); n.urgent=true; save(); closeModal(); SFX.select(); toast('안 읽은 사람에게 다시 알렸어요'); }
 
-const APP_VER='11-30 15:54';
+const APP_VER='11-30 16:02';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=500;
 const KEY='sisa-ws-sticker-v4';
