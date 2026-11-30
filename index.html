@@ -1095,7 +1095,7 @@ h3+.thh{padding-top:2px}
 .bgstp>div{flex:1;position:relative;text-align:center;color:#A39D92}
 .bgstp>div:before{content:'';position:absolute;top:7px;left:-50%;right:50%;height:2px;background:#E2DCCF}.bgstp>div:first-child:before{display:none}
 .bgstp>div.on:before,.bgstp>div.dn:before{background:#E5483F}
-.bgstp i{position:relative;display:block;margin:0 auto 6px;width:16px;height:16px;border-radius:50%;background:#E2DCCF;border:3px solid #F7F5F0;box-shadow:0 0 0 2px #E2DCCF}
+.bgstp i{position:relative;z-index:1;display:block;margin:0 auto 6px;width:16px;height:16px;border-radius:50%;background:#E2DCCF;border:3px solid #F7F5F0;box-shadow:0 0 0 2px #E2DCCF}
 .bgstp .dn i{background:#E5483F;box-shadow:0 0 0 2px #E5483F}
 .bgstp .on i{background:#E5483F;box-shadow:0 0 0 2px #E5483F,0 0 0 7px #FDE3E1}
 .bgstp b{display:block;font-size:12.5px;font-weight:800}.bgstp em{display:block;font-style:normal;font-size:11px;font-weight:700;margin-top:1px}
@@ -1141,6 +1141,12 @@ p.bvv{display:flex;align-items:center;justify-content:center;border-color:#444;c
 .bgmbox .bgmd{padding:0;border-radius:0}
 .bgsb .bgmbox .bgstp{border-bottom:0;padding-bottom:0;margin:16px 0 0}
 .bgmbox .bgstp i{border-color:#fff}
+.bgsb .bgmbox .bgstp{margin:12px 0 0}
+.bgstp>div:before{top:4px}
+.bgstp i{width:10px;height:10px;border:0;box-shadow:none;margin:0 auto 5px}
+.bgstp .on i{background:#E5483F;box-shadow:0 0 0 4px #FDE3E1}
+.bgstp .dn i{background:#E5483F;box-shadow:none}
+.bgstp b{font-size:12px}.bgstp em{font-size:10.5px}
 </style>
 </head>
 <body>
@@ -2815,7 +2821,7 @@ function noticeUnread(id){ const n=S.notices.find(x=>x.id===id); if(!n) return; 
   modal(h); }
 function noticeRemind(id){ const n=S.notices.find(x=>x.id===id); n.remind=Date.now(); n.urgent=true; save(); closeModal(); SFX.select(); toast('안 읽은 사람에게 다시 알렸어요'); }
 
-const APP_VER='11-30 14:59';
+const APP_VER='11-30 15:06';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=500;
 const KEY='sisa-ws-sticker-v4';
