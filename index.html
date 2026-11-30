@@ -1679,7 +1679,7 @@ function gStatus(id){ const st=S.games[id].status; if(kindOf(id)==='bet'){ const
 /* 게임 화면 공통: 규칙 보기 · 운영진 메뉴 접기 */
 const G_RULES={
  treasure:()=>{ const C=S.th.cfg; return '<div class="bglv"><span>📍 반경 '+C.radius+'m</span><span>📡 탐지 '+C.detR+'m</span><span>🎯 발견 '+C.findR+'m</span>'+(C.goldCoin?'<span>⭐ 황금 보물 종료 '+C.goldAt+'분 전</span>':'')+'</div>'; },
- photo:()=>'<div class="bglv"><span>★ '+BG_LV[1].c+'코인</span><span>★★ '+BG_LV[2].c+'코인</span><span>★★★ '+BG_LV[3].c+'코인</span></div><p>· 칸마다 투표 1등 조가 난이도(★)별 상금을 받아요.<br>· 가로·세로·대각선 한 줄을 모두 1등하면 +'+BG_BONUS.line+'코인 보너스!<br>· 득표수가 같으면 먼저 올린 사진이 이겨요.</p>',
+ photo:()=>'<p>· 칸마다 투표 1등 조에게 '+bgCoin(0)+'코인<br>· 빙고 한 줄(가로·세로·대각선)을 만든 조에게 '+BG_BONUS.line+'코인<br>· 득표수가 같으면 먼저 올린 사진이 이겨요.</p>',
  wanted:()=>'<p>· 미션이 올라오면 그 특징에 맞는 사람을 찾아 연회장 앞으로 데리고 나와요.<br>· 제일 먼저 데리고 나온 사람의 조가 코인을 받아요. 운영진이 직접 확인하고 줘요.<br>· <b>우리 조원은 특징이 맞아도 데려올 수 없어요.</b></p>',
  rec:()=>'<p>· 종목이 끝날 때마다 운영진이 1~3등 조와 코인을 기록해요.<br>· 종목별 순위와 전체 누적 순위를 여기서 볼 수 있어요.</p>',
  bet:()=>'<p>· 한 사람당 답 1개, 마감 전까지 몇 번이든 고칠 수 있어요.<br>· 정답에 가장 가까운 사람의 조가 이겨요. 같은 차이면 나눠 가져요.<br>· 다른 사람 답은 결과 공개 때 한꺼번에 보여요.<br>· 💰 판돈형은 지면 우리 조 코인에서 판돈이 빠져 이긴 조로 가요. (1인당 또는 조당)</p>'
@@ -2084,8 +2084,8 @@ function thCfgLive(){ if(!S.th) return; const C=S.th.cfg, rd=id=>Number(($('#'+i
   const b=$('#thsumbox'); if(b) b.innerHTML=thSumBody(); }
 
 /* ================= 포토 빙고 빙고 ================= */
-const BG_LV={1:{s:'★',c:30},2:{s:'★★',c:60},3:{s:'★★★',c:100}};
-const BG_BONUS={line:200}; const BG_PB={line:50,sp:100};
+const BG_LV={1:{s:'★',c:50},2:{s:'★★',c:50},3:{s:'★★★',c:50}};
+const BG_BONUS={line:150}; const BG_PB={line:50,sp:100};
 const BG_CELLS=[
  {t:'아와오도리 동상 단체 사진',lv:2,d:'아와오도리 동상 앞에서 조원 전원이 함께 단체 사진을 찍어주세요. 동상이 꼭 보여야 해요!',team:1},
  {t:'기깔나는 풍경',lv:1,d:'워크샵 중 가장 아름답다고 생각하는 장면을 찾아 사진으로 남겨주세요. 혼자 찍어도 OK!'},
@@ -2120,7 +2120,7 @@ function bgMyVote(i){ const m=me(); return S.bingo.photos.find(p=>p.cell===i&&p.
 /* ---------- 상세 화면 ---------- */
 function bgSummary(R){ ensureBG(); const st=S.bingo.state, m=me(), my=m.team;
   const mine=BG_CELLS.map((c,i)=>bgFinal(i,my)).filter(Boolean).length;
-  let h='<section class="card flat rewsec"><div class="thsum"><div><b>16칸</b><small>사진 미션</small></div><div><b>'+coinIc+'30~100</b><small>칸마다 상금</small></div><div><b>'+coinIc+'+'+BG_BONUS.line+'</b><small>빙고 한 줄</small></div></div>'+(st==='live'&&S.bingo.dl?'<p class="bgnote'+(S.bingo.dl-Date.now()<3600000?' warn':'')+'" style="margin-top:8px">⏰ '+bgDL()+'</p>':'')
+  let h='<section class="card flat rewsec"><div class="thsum"><div><b>16칸</b><small>사진 미션</small></div><div><b>'+coinIc+'+'+bgCoin(0)+'</b><small>칸 1등</small></div><div><b>'+coinIc+'+'+BG_BONUS.line+'</b><small>빙고 한 줄</small></div></div>'+(st==='live'&&S.bingo.dl?'<p class="bgnote'+(S.bingo.dl-Date.now()<3600000?' warn':'')+'" style="margin-top:8px">⏰ '+bgDL()+'</p>':'')
 
    +'<p class="thst '+(st==='live'?'ready':st==='vote'?'live':'done')+'">'+(st==='live'?'사진 모으는 중 · 우리 조 '+mine+' / 16칸 채움':st==='vote'?'🗳️ 최종 투표 진행 중!':'결과가 확정됐어요')+'</p></section>'
    +(st==='vote'?'<button class="btn primary full thjoin" onclick="bgPlay();bgSwipe()">🗳️ 빠른 투표하기'+(bgLeft()?' · '+bgLeft()+'칸 남음':' · 완료')+'</button><button class="btn ghost full" style="margin-top:8px" onclick="bgPlay()">'+ic('grid','sm')+'빙고판 보기</button>':'<button class="btn primary full thjoin" onclick="bgPlay()">'+ic('grid','sm')+(st==='done'?'결과 빙고판 보기':'게임 참여하기')+'</button>')+(R||'');
@@ -2151,8 +2151,8 @@ function bgDraw(){ const el=$('#bingo'); if(!el) return; const cellHTML=$('#bgce
      const pic=st==='done'&&wp?wp.img:(f?f.img:null), col=st==='done'&&w?team(w).color:(f?team(my).color:null);
      const vd=st==='vote'&&bgMyVote(i);
      return '<button class="bgc'+(pic?' pic':'')+(vd?' vd':'')+(st==='done'&&w?' bgW':'')+'" style="'+(col?'--tc:'+col+';':'')+(pic?'background-image:url('+pic+')':'')+'" onclick="bgOpen('+i+')">'
-      +'<span class="bglvl">'+BG_LV[c.lv].s+'</span>'+(st==='done'&&w?'<span class="bgwin">'+esc(team(w).name)+'</span>':vd?'<span class="bgmine bgvd2">✓ 투표 완료</span>':f?'<span class="bgmine">우리 조 ✓</span>':'')+'<span class="bgt">'+esc(c.t)+'</span>'+(nT&&st!=='done'?'<span class="bgn">'+nT+'개 조</span>':'')+'</button>'; }).join('')+'</div>'
-   +'<div class="bglines"><span>🏆 칸마다 투표 1등 조가 칸 상금</span><span>🎉 한 줄(가로·세로·대각선) 모두 1등 +'+BG_BONUS.line+'</span></div>'
+      +''+(st==='done'&&w?'<span class="bgwin">'+esc(team(w).name)+'</span>':vd?'<span class="bgmine bgvd2">✓ 투표 완료</span>':f?'<span class="bgmine">우리 조 ✓</span>':'')+'<span class="bgt">'+esc(c.t)+'</span>'+(nT&&st!=='done'?'<span class="bgn">'+nT+'개 조</span>':'')+'</button>'; }).join('')+'</div>'
+   +'<div class="bglines"><span>🏆 칸 1등 '+coinIc+bgCoin(0)+'</span><span>🎉 빙고 한 줄 '+coinIc+BG_BONUS.line+'</span></div>'
    +(st!=='done'&&(S.bingo.pb||[]).some(x=>x.team===my)?(()=>{const L=S.bingo.pb.filter(x=>x.team===my); return '<p class="bgnote" style="margin-top:8px">📸 참여 빙고 <b>'+L.length+'줄</b> 달성 · '+coinIc+'+'+L.reduce((s,x)=>s+x.coin,0)+' 받음</p>';})():'')
    +(winLines.length?'<div class="bgbonus">'+winLines.map(b=>'<span style="--tc:'+team(b.team).color+'">🎉 '+esc(team(b.team).name)+' · '+b.n+' 빙고! +'+b.coin+'</span>').join('')+'</div>':'')
    +'</div>';
@@ -2165,7 +2165,7 @@ function bgOpen(i,keep){ BG.cell=i; if(!keep) BG.draft=null; const box=$('#bgcel
   const mineC=bgCands(i,my), voted=bgMyVote(i), lu=bgLineup(i), nIn=lu.filter(x=>x.p).length, win=st==='done'?S.bingo.win[i]:null;
   const si=st==='live'?0:st==='vote'?1:2, steps=[['사진 모으기',si===0?bgRemain():'완료'],['전원 투표',si===1?'진행 중':si>1?'완료':'3일차'],['결과',si===2?(win?team(win).name+' 우승':'우승 조 없음'):'코인 지급']];
   let h='<div class="bgsh'+(keep?' still':'')+'" onclick="if(event.target===this)bgCloseCell()"><div class="bgsb"><div class="bgsc">'
-   +'<div class="bgmh"><div class="bgmk"><span class="chip y">📸 MISSION</span><span class="chip">'+BG_LV[c.lv].s+'</span><span class="chip y">'+coinIc+bgCoin(i)+'</span></div><button class="bgmx" onclick="bgCloseCell()" aria-label="닫기">'+ic('x')+'</button></div>'
+   +'<div class="bgmh"><div class="bgmk"><span class="chip y">📸 MISSION</span><span class="chip y">'+coinIc+bgCoin(i)+'</span></div><button class="bgmx" onclick="bgCloseCell()" aria-label="닫기">'+ic('x')+'</button></div>'
    +'<h3 class="bgmt">'+esc(c.t)+'</h3><div class="bgmbox"><div class="bgmd"><span></span><p>'+esc(c.d)+'</p></div>'
    +'<div class="bgstp">'+steps.map((x,k)=>'<div class="'+(k<si?'dn':k===si?'on':'')+'"><i></i><b>'+x[0]+'</b><em>'+esc(x[1])+'</em></div>').join('')+'</div></div>';
   const tile=(x,k,mode)=>{ const t=x.t; if(!x.p) return '<div class="bggt em" style="--tc:'+t.color+'"><i></i>'+esc(t.name)+'<small>'+(st==='live'?'아직':'미출전')+'</small></div>';
@@ -2258,7 +2258,7 @@ function bgSwDraw(fin){ const el=$('#bgsw'); if(!el) return; const E=bgEl(), don
       +(left.length?'<button class="btn primary full" onclick="bgSwipe('+left[0]+')">남은 칸 투표하기</button>':'')+'<button class="btn ghost full" style="margin-top:8px" onclick="bgSwipe('+E[0]+')">처음부터 다시 보기</button><button class="btn ghost full" style="margin-top:8px" onclick="bgSwQuit()">빙고판으로</button></div>'; return; }
   const i=BGS.i, c=BG_CELLS[i], o=bgSwOpts(i), v=bgMyVote(i), pos=E.indexOf(i);
   el.innerHTML=top
-   +'<div class="swm"><small>'+(pos+1)+'번째 칸 · '+BG_LV[c.lv].s+' · '+coinIc+bgCoin(i)+'</small><h3>'+esc(c.t)+'</h3>'+(v?'<span class="swdid">✓ 투표함</span>':'')+'</div>'
+   +'<div class="swm"><small>'+(pos+1)+'번째 칸 · '+coinIc+bgCoin(i)+'</small><h3>'+esc(c.t)+'</h3>'+(v?'<span class="swdid">✓ 투표함</span>':'')+'</div>'
    +'<div class="swgrid">'+o.map((p,k)=>{ const t=team(p.team); return '<button class="swt'+(v&&v.id===p.id?' on':'')+'" style="--tc:'+t.color+'" onclick="bgSwPv('+k+')"><span class="swti" style="background-image:url('+p.img+')">'+(v&&v.id===p.id?'<b class="swhv">♥</b>':'')+'</span><span class="swtn"><i style="background:'+t.color+'"></i>'+esc(t.name)+'</span></button>'; }).join('')+'</div>'
    +'<p class="swtip">'+o.length+'개 조 사진 · 눌러서 크게 보고 투표하세요</p>'
    +'<div class="swbar"><button class="swnav" onclick="bgSwGo(-1)" '+(pos<=0?'disabled':'')+' aria-label="이전 칸">'+ic('back')+'</button><div class="swst'+(v?' on':'')+'">'+(v?'♥ '+esc(team(v.team).name)+'에 투표함':'아직 투표 안 함')+'</div><button class="swnav swskip" onclick="bgSwGo(1)">'+(v?'다음':'건너뛰기')+'</button></div><div id="swpv"></div>'; }
@@ -2585,7 +2585,7 @@ const budRatio=(amt,n)=>{ const r=ensureBud().ratio.slice(0,n), s=r.reduce((a,x)
 function budPlan(){ const B=ensureBud(), C=budCalc(), P=C.per, o={};
   const thN=(S.th&&S.th.cfg&&S.th.cfg.count)||TH_CFG0.count, gold=budUnit(P.treasure*.25);
   o.treasure={gold,coin:budUnit((P.treasure-gold)/thN),n:thN,txt:'보물 '+thN+'개 × '+budUnit((P.treasure-gold)/thN)+' + 황금 '+gold};
-  const lvCnt={1:0,2:0,3:0}; BG_CELLS.forEach(c=>lvCnt[c.lv]++); const base0={1:30,2:60,3:100}, bon0={line:200};
+  const lvCnt={1:0,2:0,3:0}; BG_CELLS.forEach(c=>lvCnt[c.lv]++); const base0={1:50,2:50,3:50}, bon0={line:150};
   const est=lvCnt[1]*base0[1]+lvCnt[2]*base0[2]+lvCnt[3]*base0[3]+2*bon0.line, k=P.photo/est;
   o.photo={lv:{1:budUnit(base0[1]*k),2:budUnit(base0[2]*k),3:budUnit(base0[3]*k)},bonus:{line:budUnit(bon0.line*k)},pb:{line:0,sp:0}};
   o.photo.txt='칸 ★'+o.photo.lv[1]+' ★★'+o.photo.lv[2]+' ★★★'+o.photo.lv[3]+' · 빙고 +'+o.photo.bonus.line;
@@ -2822,7 +2822,7 @@ function noticeUnread(id){ const n=S.notices.find(x=>x.id===id); if(!n) return; 
   modal(h); }
 function noticeRemind(id){ const n=S.notices.find(x=>x.id===id); n.remind=Date.now(); n.urgent=true; save(); closeModal(); SFX.select(); toast('안 읽은 사람에게 다시 알렸어요'); }
 
-const APP_VER='11-30 15:35';
+const APP_VER='11-30 15:38';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=500;
 const KEY='sisa-ws-sticker-v4';
