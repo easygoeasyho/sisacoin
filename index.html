@@ -1271,6 +1271,13 @@ p.bvv{display:flex;align-items:center;justify-content:center;border-color:#444;c
 .fdh u{text-decoration:none;display:inline-flex;align-items:center;gap:3px;font-size:11.5px;font-weight:700;color:#6B665C;white-space:nowrap}
 .fdh u i{width:7px;height:7px;border-radius:50%}
 .fdcm>p:last-child{margin-bottom:0}
+.fdtw{position:relative}.fdtw .fdn{position:absolute;right:0;bottom:-2px;margin:0}
+.fdft{justify-content:space-between!important}
+.fdft .fdbar{margin:0;flex-wrap:nowrap;gap:3px;min-width:0}
+.fdft .fdtg{font-size:11px;padding:5px 7px}
+.fdft .fdph{font-size:13px;padding:3px 5px}
+.ptabs{overflow:hidden}.ptab-ink{bottom:0}
+.ptabs button,.ptabs button.on{border-radius:0!important}
 </style>
 </head>
 <body>
@@ -2949,7 +2956,7 @@ function noticeUnread(id){ const n=S.notices.find(x=>x.id===id); if(!n) return; 
   modal(h); }
 function noticeRemind(id){ const n=S.notices.find(x=>x.id===id); n.remind=Date.now(); n.urgent=true; save(); closeModal(); SFX.select(); toast('안 읽은 사람에게 다시 알렸어요'); }
 
-const APP_VER='12-01 17:21';
+const APP_VER='12-01 17:23';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=500;
 const KEY='sisa-ws-sticker-v4';
@@ -3766,10 +3773,10 @@ function ensureFeed(){ if(!S.feed) S.feed=[]; }
 function feedSeed(){ ensureFeed(); if(S.feed.length||S._feedSeeded) return; S._feedSeeded=1; const P=S.people.filter(p=>!p.role), pk=k=>P[k%P.length].id, n=Date.now();
   [['food','호텔 앞 우동집 진짜 미쳤어요… 줄 서도 먹을 가치 있음. 붓카케 강추!!',12],['view','나루토 해협 소용돌이 실물 처음 봄 🌀',31],['talk','버스에서 보물찾기 레이더 켜놨는데 계속 울려서 다들 깜짝 놀람ㅋㅋ',55],['food','스다치 사이다 생각보다 상큼해요. 편의점에 있어요',80]].forEach((x,k)=>S.feed.push({id:'f'+k,pid:pk(k*7+3),tag:x[0],text:x[1],img:null,ts:n-x[2]*60000,likes:P.slice(0,(k*5+3)%12).map(p=>p.id),cmts:[]})); save(); }
 function feedView(){ feedSeed(); const m=me(), F=ui.ftag||'all', L=S.feed.filter(x=>F==='all'||x.tag===F).sort((a,b)=>b.ts-a.ts);
-  let h='<div class="fdc">'+avatar(m,'s')+'<div class="fdcin"><textarea id="fd_t" maxlength="'+FD_MAX+'" rows="2" placeholder="지금 뭐 하고 있어요?" oninput="$(\'#fd_n\').textContent=this.value.length+\'/'+FD_MAX+'\'"></textarea>'
+  let h='<div class="fdc">'+avatar(m,'s')+'<div class="fdcin"><div class="fdtw"><textarea id="fd_t" maxlength="'+FD_MAX+'" rows="2" placeholder="지금 뭐 하고 있어요?" oninput="$(\'#fd_n\').textContent=this.value.length+\'/'+FD_MAX+'\'">'+esc(FD.draft||'')+'</textarea><span id="fd_n" class="fdn">'+(FD.draft||'').length+'/'+FD_MAX+'</span></div>'
    +(FD.img?'<div class="fdpv" style="background-image:url('+FD.img+')"><button onclick="FD.img=null;keepY(render)" aria-label="사진 빼기">'+ic('x')+'</button></div>':'')
-   +'<div class="fdbar">'+Object.keys(FD_TAG).map(k=>'<button class="fdtg'+(FD.tag===k?' on':'')+'" onclick="fdKeep();FD.tag=\''+k+'\';keepY(render)">'+FD_TAG[k][0]+' '+FD_TAG[k][1]+'</button>').join('')
-   +'<label class="fdph" aria-label="사진 추가">🖼<input type="file" accept="image/*" hidden onchange="fdPick(this)"></label></div><div class="fdft"><span id="fd_n" class="fdn">0/'+FD_MAX+'</span><button class="fdgo" onclick="fdPost()">올리기</button></div></div></div>';
+   +'<div class="fdft"><div class="fdbar">'+Object.keys(FD_TAG).map(k=>'<button class="fdtg'+(FD.tag===k?' on':'')+'" onclick="fdKeep();FD.tag=\''+k+'\';keepY(render)">'+FD_TAG[k][0]+' '+FD_TAG[k][1]+'</button>').join('')
+   +'<label class="fdph" aria-label="사진 추가">🖼<input type="file" accept="image/*" hidden onchange="fdPick(this)"></label></div><button class="fdgo" onclick="fdPost()">올리기</button></div></div></div>';
   h+='<div class="fdflt"><button class="'+(F==='all'?'on':'')+'" onclick="ui.ftag=\'all\';keepY(render)">전체</button>'+Object.keys(FD_TAG).map(k=>'<button class="'+(F===k?'on':'')+'" onclick="ui.ftag=\''+k+'\';keepY(render)">'+FD_TAG[k][0]+' '+FD_TAG[k][1]+'</button>').join('')+'</div>';
   h+='<div class="fdl">'+(L.length?L.map(x=>{ const p=person(x.pid)||{name:'?',team:TEAMS[0].id}, T=FD_TAG[x.tag], lk=x.likes.includes(m.id), op=FD.open===x.id;
     return '<div class="fdi"><button class="fdav" onclick="openProfile(\''+x.pid+'\')">'+avatar(p,'s')+'</button><div class="fdb"><div class="fdh"><b>'+esc(p.name)+'</b><u><i style="background:'+team(p.team).color+'"></i>'+esc(team(p.team).name)+'</u><span>· '+ago(x.ts)+'</span><em style="background:'+T[2]+';color:'+T[3]+'">'+T[0]+' '+T[1]+'</em></div>'
