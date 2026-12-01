@@ -1301,8 +1301,8 @@ p.bvv{display:flex;align-items:center;justify-content:center;border-color:#444;c
 .fdh{padding-right:30px}
 .fdmw{position:relative;margin-left:auto}
 .fdmw .fdmenu{top:auto;bottom:-8px;right:24px}
-.ntc2{display:flex;gap:11px;align-items:flex-start;padding:13px 14px;margin-bottom:10px}.ntc2.urg:not(.rd){background:#FFF6D6;box-shadow:inset 4px 0 0 #E8505B}
-.ntic{flex:none;width:32px;height:32px;border-radius:50%;background:#F1EEE6;color:#55514A;display:flex;align-items:center;justify-content:center}.ntc2.urg .ntic{background:#FFE1E1;color:#E8505B}
+.ntc2{display:flex;gap:11px;align-items:flex-start;padding:13px 14px;margin-bottom:10px}.ntc2.urg:not(.rd){background:#FFE9EC;box-shadow:inset 4px 0 0 #E8505B}
+.ntic{flex:none;width:32px;height:32px;border-radius:50%;background:#F1EEE6;color:#55514A;display:flex;align-items:center;justify-content:center}.ntc2.urg .ntic{background:#fff;color:#E8505B}
 .ntx{flex:1;min-width:0}.ntc2 h4{font-size:15.5px;font-weight:900;margin:5px 0 3px;line-height:1.35}.ntc2 p{font-size:13px;color:#55514A;line-height:1.45;margin:0}
 .ntf2{display:flex;align-items:center;justify-content:space-between;margin-top:8px}.ntf2 small{font-size:11.5px;color:#8A8477;font-weight:700}.ntf2 small b{color:#D63E4A}
 .nok2{background:#1E1E1C;color:#fff;border-radius:99px;padding:5px 13px;font-weight:800;font-size:12.5px}.ntc2 .nokd{font-size:12px;color:#8A8477;font-weight:700;display:inline-flex;align-items:center;gap:3px}
@@ -2985,7 +2985,7 @@ function noticeUnread(id){ const n=S.notices.find(x=>x.id===id); if(!n) return; 
   modal(h); }
 function noticeRemind(id){ const n=S.notices.find(x=>x.id===id); n.remind=Date.now(); n.urgent=true; save(); closeModal(); SFX.select(); toast('안 읽은 사람에게 다시 알렸어요'); }
 
-const APP_VER='12-01 17:52';
+const APP_VER='12-01 17:55';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=500;
 const KEY='sisa-ws-sticker-v4';
