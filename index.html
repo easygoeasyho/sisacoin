@@ -1202,6 +1202,9 @@ p.bvv{display:flex;align-items:center;justify-content:center;border-color:#444;c
 .thrk .rc{color:var(--sub);font-weight:700;font-size:12.5px;white-space:nowrap}
 .thrk .rv{display:inline-flex;align-items:center;gap:2px;font-weight:900;min-width:56px;justify-content:flex-end;white-space:nowrap}
 .gpop .ths2,.gpop .thrk{text-align:left}
+.h3row{display:flex;align-items:center;gap:6px}
+.rpplay{margin-left:auto;display:inline-flex;align-items:center;gap:3px;height:28px;padding:0 10px 0 7px;border-radius:999px;background:#1E1E1C;color:#fff;font-size:12px;font-weight:800}
+.rpplay svg{width:13px;height:13px;fill:currentColor}
 </style>
 </head>
 <body>
@@ -1842,7 +1845,7 @@ function thSummary(R){ const C=S.th.cfg, st=S.th.state, m=me();
   if(!(st==='done'&&S.th.saved)) h+='<button class="btn primary full thjoin" onclick="thPlay()" '+(st==='setup'&&!m.admin?'disabled':'')+'>'+ic('map','sm')+(st==='done'?'결과 지도 보기':st==='setup'?(m.admin?'지도 미리보기':'보물을 숨기는 중이에요'):m.admin&&st==='ready'?'숨긴 보물 확인하기':'게임 참여하기')+'</button>'+(R||'');
   if(st==='live'&&S.th.spots.length) h+='<section class="card flat"><h3>'+ic('trophy','sm')+' 보물 현황</h3>'+thStatHTML()+'</section>';
   h+=thHistHTML();
-  const rk=thRanks(); if(st==='live'&&!TH.viewing&&rk.length) h+='<section class="card flat"><h3>🏃 조별 이동 거리</h3>'+rk.map((x,k)=>'<div class="rk-row"><span class="medal m'+Math.min(k+1,4)+'">'+(k+1)+'</span><span class="tdotS" style="background:'+x.t.color+'"></span><span class="rk-n"><b>'+esc(x.t.name)+'</b></span><b class="camt">'+thFmt(x.d)+'</b></div>').join('')+'<button class="btn ghost full" style="margin-top:10px" onclick="thReplay()">🗺️ 탐험 리플레이 보기</button></section>';
+  const rk=thRanks(); if(st==='live'&&!TH.viewing&&rk.length) h+='<section class="card flat"><h3 class="h3row">🏃 조별 이동 거리<button class="rpplay" onclick="thReplay()" aria-label="탐험 리플레이 보기">'+ic('play')+'리플레이</button></h3>'+rk.map((x,k)=>'<div class="rk-row"><span class="medal m'+Math.min(k+1,4)+'">'+(k+1)+'</span><span class="tdotS" style="background:'+x.t.color+'"></span><span class="rk-n"><b>'+esc(x.t.name)+'</b></span><b class="camt">'+thFmt(x.d)+'</b></div>').join('')+'</section>';
   return h; }
 function thCtrl(){ const C=S.th.cfg, st=S.th.state, n=S.th.spots.length;
   const steps=[['setup','설정'],['ready','숨김'],['live','진행'],['done','종료']], si=steps.findIndex(x=>x[0]===st);
@@ -2880,7 +2883,7 @@ function noticeUnread(id){ const n=S.notices.find(x=>x.id===id); if(!n) return; 
   modal(h); }
 function noticeRemind(id){ const n=S.notices.find(x=>x.id===id); n.remind=Date.now(); n.urgent=true; save(); closeModal(); SFX.select(); toast('안 읽은 사람에게 다시 알렸어요'); }
 
-const APP_VER='12-01 16:38';
+const APP_VER='12-01 16:44';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=500;
 const KEY='sisa-ws-sticker-v4';
@@ -2903,6 +2906,7 @@ const ROLE_LABEL={ceo:'대표님',lead:'그룹장님',son:'대표님 아드님'}
 
 /* ================= 아이콘 (라인) ================= */
 const IC={
+ play:'<path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="none"/>',
  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/>',
  cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
  mega:'<path d="M4 10v4a1 1 0 0 0 1 1h2l5 4V5L7 9H5a1 1 0 0 0-1 1zM16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/>',
