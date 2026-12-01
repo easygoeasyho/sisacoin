@@ -2979,7 +2979,7 @@ function noticeUnread(id){ const n=S.notices.find(x=>x.id===id); if(!n) return; 
   modal(h); }
 function noticeRemind(id){ const n=S.notices.find(x=>x.id===id); n.remind=Date.now(); n.urgent=true; save(); closeModal(); SFX.select(); toast('안 읽은 사람에게 다시 알렸어요'); }
 
-const APP_VER='12-01 17:44';
+const APP_VER='12-01 17:49';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=500;
 const KEY='sisa-ws-sticker-v4';
@@ -3353,7 +3353,7 @@ function homeView(){
   const b=balances(), dist=TOTAL-b.bank, pct=Math.round(dist/TOTAL*100), left=Math.max(0,Math.round(b.bank/TOTAL*100));
   const ranked=TEAMS.map(t=>({...t,c:b[t.id]})).sort((x,y)=>y.c-x.c);
   const max=Math.max(...ranked.map(t=>t.c),1), my=me().team;
-  let h=homeNotice()+homeSplit();
+  let h=homeSplit();
   /* 조 순위 무대: 조장 캐릭터가 순위대로 도열, 크기는 등비(0.87배씩) */
   const N=ranked.length, R=.87, W1=N>7?15:17;
   const SM=ui.stageMode||'day';
