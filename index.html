@@ -1234,7 +1234,7 @@ p.bvv{display:flex;align-items:center;justify-content:center;border-color:#444;c
 .ptabs button small{font-size:12px;font-weight:700;margin-left:2px;color:inherit;opacity:.8}
 .ptabs button.on{color:#1E1E1C}
 .ptab-ink{position:absolute;bottom:-1.5px;width:50%;height:3px;display:flex;justify-content:center;transition:left .25s cubic-bezier(.3,.8,.3,1)}
-.ptab-ink:after{content:'';width:44px;height:3px;border-radius:3px;background:#1E1E1C}
+.ptab-ink:after{content:'';width:100%;height:3px;border-radius:3px 3px 0 0;background:#1E1E1C}
 .fdc{display:flex;gap:10px;background:#fff;border-radius:16px;padding:12px;margin-bottom:10px}
 .fdc>.av{flex:none}.fdcin{flex:1;min-width:0}
 .fdcin textarea{width:100%;border:0;background:none;resize:none;font-size:14.5px;line-height:1.45;padding:4px 0;outline:none;font-family:inherit}
@@ -1261,6 +1261,13 @@ p.bvv{display:flex;align-items:center;justify-content:center;border-color:#444;c
 .fdft{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid #F1EEE7}
 .fdi{align-items:flex-start}.fdav{margin-top:2px}
 .fdbar{flex-wrap:wrap}
+.ptabs{background:#fff;border-radius:14px 14px 0 0;border-bottom:1.5px solid #E2DCCF}
+.ptabs button{display:flex;align-items:center;justify-content:center;gap:5px}
+.ptabs button svg{width:17px;height:17px;opacity:.55}
+.ptabs button.on svg{opacity:1}
+.ptabs button+button{border-left:1.5px solid #EEE9DD}
+.ptabs button.on{background:linear-gradient(#fff,#FAF7F0)}
+.ptabs button:first-child{border-radius:14px 0 0 0}.ptabs button:last-child{border-radius:0 14px 0 0}
 </style>
 </head>
 <body>
@@ -2939,7 +2946,7 @@ function noticeUnread(id){ const n=S.notices.find(x=>x.id===id); if(!n) return; 
   modal(h); }
 function noticeRemind(id){ const n=S.notices.find(x=>x.id===id); n.remind=Date.now(); n.urgent=true; save(); closeModal(); SFX.select(); toast('안 읽은 사람에게 다시 알렸어요'); }
 
-const APP_VER='12-01 17:15';
+const APP_VER='12-01 17:20';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=500;
 const KEY='sisa-ws-sticker-v4';
@@ -3340,7 +3347,7 @@ function homeView(){
 /* --- 사람들 --- */
 function setFilter(id){ const f=$('.filter'), x=f?f.scrollLeft:0; ui.filter=id; SFX.select(); render(); const n=$('.filter'); if(!n) return; n.scrollLeft=x; const on=n.querySelector('.on'); if(on) n.scrollTo({left:Math.max(0,on.offsetLeft-n.clientWidth/2+on.clientWidth/2),behavior:'smooth'}); }
 function peopleView(){ feedSeed(); const PT=ui.ptab||'people';
-  const tabs='<div class="ptabs"><button class="'+(PT==='people'?'on':'')+'" onclick="ui.ptab=\'people\';render()">사람 <small>'+S.people.length+'</small></button><button class="'+(PT==='feed'?'on':'')+'" onclick="ui.ptab=\'feed\';render()">한마디 <small>'+(S.feed.length||'')+'</small></button><i class="ptab-ink" style="left:'+(PT==='feed'?'50%':'0')+'"></i></div>';
+  const tabs='<div class="ptabs"><button class="'+(PT==='people'?'on':'')+'" onclick="ui.ptab=\'people\';render()">'+ic('users','sm')+'사람 <small>'+S.people.length+'</small></button><button class="'+(PT==='feed'?'on':'')+'" onclick="ui.ptab=\'feed\';render()">'+ic('chat','sm')+'한마디 <small>'+(S.feed.length||'')+'</small></button><i class="ptab-ink" style="left:'+(PT==='feed'?'50%':'0')+'"></i></div>';
   if(PT==='feed') return tabs+feedView();
   return tabs+peopleList(); }
 function peopleList(){
