@@ -2076,12 +2076,12 @@ function thRanks(){ return TEAMS.map(t=>({t,d:thTeamDist(t.id),n:thTeamPts(t.id)
 function thReplay(){
   if(!$('#play')) thPlay(); const rk=thRanks(); if(!rk.length) return toast('아직 기록된 이동 경로가 없어요');
   document.querySelectorAll('.zpop').forEach(e=>e.remove()); thSheet(0);
-  const C=S.th.cfg, ctr=C.center||MP.c; MP.c={...ctr}; MP.z=Math.max(14,Math.min(17,Math.log2(156543*Math.cos(ctr.lat*Math.PI/180)*Math.min(innerWidth,innerHeight)*.42/Math.max(150,C.radius))));
+  const C=S.th.cfg, ctr=C.center||MP.c; MP.c={...ctr};
   TH.rep=1; $('#play').classList.add('rep'); thMapDraw();
   const pl=$('#play'); let ov=$('#prep'); if(ov) ov.remove(); ov=document.createElement('div'); ov.id='prep'; ov.className='prep';
   ov.innerHTML='<canvas id="repcv"></canvas><div class="rpbox"><div class="rph"><b>🗺️ 탐험 리플레이</b><button onclick="thRepClose()" aria-label="닫기">'+ic('x')+'</button></div><div class="rpbar"><i id="rpbar"></i></div><div class="rplist">'+rk.map((x,k)=>'<div><span class="rkm">'+(k===0?'🥇':k===1?'🥈':k===2?'🥉':(k+1))+'</span><i style="background:'+x.t.color+'"></i><b>'+esc(x.t.name)+'</b><span class="rpd" data-d="'+x.d+'">0m</span></div>').join('')+'</div>'
    +'<p class="rpwin">'+(rk[0]?'🏃 가장 많이 돌아다닌 조: <b style="color:'+rk[0].t.color+'">'+esc(rk[0].t.name)+'</b> ('+thFmt(rk[0].d)+')':'')+'</p><button class="btn ghost full" onclick="thReplay()">다시 보기</button></div>';
-  pl.appendChild(ov); const cv=ov.querySelector('#repcv'), dpr=Math.min(2,devicePixelRatio||1); cv.width=MP.W*dpr; cv.height=MP.H*dpr; const g=cv.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0);
+  pl.appendChild(ov); thRepFit(); thMapDraw(); const cv=ov.querySelector('#repcv'), dpr=Math.min(2,devicePixelRatio||1); cv.width=MP.W*dpr; cv.height=MP.H*dpr; const g=cv.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0);
   const all=[]; rk.forEach(x=>{ Object.values(S.th.trail[x.t.id]).forEach(tr=>{ if(tr.length<2) return; const cum=[0]; for(let i=1;i<tr.length;i++) cum.push(cum[i-1]+thDist(tr[i-1],tr[i])); all.push({c:x.t.color,tr,cum,len:cum[cum.length-1]}); }); });
   const D=12000, st=performance.now(), w=Math.max(4,18/thMPP()), els=[...ov.querySelectorAll('.rpd')]; SFX.open();
   const at=(a,dd)=>{ let i=1; while(i<a.cum.length&&a.cum[i]<dd) i++; if(i>=a.cum.length) return {i:a.tr.length-1,p:a.tr[a.tr.length-1]}; const p0=a.tr[i-1],p1=a.tr[i],seg=a.cum[i]-a.cum[i-1]||1,k=(dd-a.cum[i-1])/seg; return {i,p:{lat:p0.lat+(p1.lat-p0.lat)*k,lng:p0.lng+(p1.lng-p0.lng)*k}}; };
@@ -2093,6 +2093,10 @@ function thReplay(){
     if(raw<1) requestAnimationFrame(fr); else { SFX.fanfare(); ov.classList.add('fin'); } };
   requestAnimationFrame(fr);
 }
+function thRepFit(){ const pts=TEAMS.flatMap(t=>thTeamPts(t.id)); if(!pts.length) return; const v=$('#mpv'), W=v.clientWidth, H=v.clientHeight, box=$('.rpbox'), top=76, bot=box?box.offsetHeight+28:300, aw=W-56, ah=Math.max(120,H-top-bot);
+  const w0=pts.map(p=>mpW(p,0)), x0=Math.min(...w0.map(q=>q[0])), x1=Math.max(...w0.map(q=>q[0])), y0=Math.min(...w0.map(q=>q[1])), y1=Math.max(...w0.map(q=>q[1]));
+  const z=Math.max(13,Math.min(18,Math.log2(Math.min(aw/Math.max(1e-9,x1-x0),ah/Math.max(1e-9,y1-y0))))), k=Math.pow(2,z), cx=(x0+x1)/2*k, cy=(y0+y1)/2*k, sy=top+ah/2;
+  MP.z=z; MP.c=mpLL(cx,cy+(H/2-sy),z); }
 function thRepClose(){ const o=$('#prep'); if(o) o.remove(); TH.rep=0; const p=$('#play'); if(p) p.classList.remove('rep'); thMapDraw(); }
 
 /* ---------- 회차 기록 ---------- */
@@ -2848,7 +2852,7 @@ function noticeUnread(id){ const n=S.notices.find(x=>x.id===id); if(!n) return; 
   modal(h); }
 function noticeRemind(id){ const n=S.notices.find(x=>x.id===id); n.remind=Date.now(); n.urgent=true; save(); closeModal(); SFX.select(); toast('안 읽은 사람에게 다시 알렸어요'); }
 
-const APP_VER='11-30 16:33';
+const APP_VER='12-01 16:28';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=500;
 const KEY='sisa-ws-sticker-v4';
