@@ -1180,6 +1180,28 @@ p.bvv{display:flex;align-items:center;justify-content:center;border-color:#444;c
 .bgc.bgW{border:3px solid var(--tc)!important;box-shadow:none!important}
 .bgc .bgtri{position:absolute;left:0;top:0;width:56%;height:56%;background:var(--tc);clip-path:polygon(0 0,100% 0,0 100%);z-index:1;pointer-events:none}
 .bgc .bgtri b{position:absolute;left:9%;top:6%;font-size:clamp(15px,4.6vw,22px);font-weight:900;color:#fff;line-height:1.1;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+.ths2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.thk{background:#FAF8F3;border-radius:14px;padding:10px 12px}
+.thk small{display:block;font-size:11.5px;color:var(--sub);font-weight:700}
+.thk b{display:flex;align-items:center;gap:3px;font-size:22px;font-weight:900;line-height:1.2;margin-top:2px}
+.thk em{font-style:normal;font-size:12px;color:var(--sub);font-weight:700;align-self:flex-end;margin-bottom:3px}
+.thk:nth-child(2){background:#FFF1D6}
+.thsbar{display:flex;height:12px;border-radius:6px;overflow:hidden;margin:10px 0 8px;border:1.5px solid #1E1E1C;background:#E9E4D8}
+.thsbar i{display:block;min-width:0}.thsbar i+i{border-left:1.5px solid #1E1E1C}.thsbar .rest{background:#E9E4D8}
+.thtags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}
+.thtags span{font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:999px;background:#F1EEE7;color:#5B574E}
+.thtags .gold{background:#FFF1D6;color:#A86A00}
+.thrk>div{display:flex;align-items:center;gap:8px;padding:8px 6px;border-bottom:1px solid #F1EEE7;font-size:13.5px}
+.thrk>div:last-child{border-bottom:0}
+.thrk .me{background:#FFF8E6;border-radius:10px;border-bottom-color:transparent}
+.thrk .rn{flex:none;width:18px;text-align:center;font-weight:900;color:var(--sub);font-size:12.5px}
+.thrk>div:nth-child(1) .rn{color:#C98A00}
+.thrk i{flex:none;width:12px;height:12px;border-radius:50%;border:1.5px solid #1E1E1C}
+.thrk b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.thrk b small{font-size:10.5px;font-weight:800;color:#C98A00;margin-left:5px}
+.thrk .rc{color:var(--sub);font-weight:700;font-size:12.5px;white-space:nowrap}
+.thrk .rv{display:inline-flex;align-items:center;gap:2px;font-weight:900;min-width:56px;justify-content:flex-end;white-space:nowrap}
+.gpop .ths2,.gpop .thrk{text-align:left}
 </style>
 </head>
 <body>
@@ -1805,10 +1827,11 @@ function thPie(sz){ const {ss,by,rk,left}=thStats(), N=ss.length||1; let acc=0; 
   parts.push('#E9E4D8 '+acc+'deg 360deg');
   return '<div class="thpie" style="width:'+sz+'px;height:'+sz+'px;background:conic-gradient('+parts.join(',')+')"><div><b>'+left+'</b><small>남은 보물</small></div></div>'; }
 function thStatHTML(){ const {ss,by,rk,left}=thStats(), my=me().team, C=S.th.cfg, pend=C.goldCoin&&!S.th.gold&&S.th.state!=='done'?C.goldCoin:0;
-  const tot=ss.reduce((a,s)=>a+s.coin,0)+pend, rem=ss.filter(s=>!s.found).reduce((a,s)=>a+s.coin,0)+pend, cards=ss.filter(s=>s.kind==='card'&&!s.found).length; const got=ss.filter(s=>s.found).reduce((a,s)=>a+(s.found.got||0),0);
-  return '<div class="thcoins"><div><small>보물찾기 총 상금</small><b>'+coinIc+fmt(tot)+'</b></div><div><small>남은 상금</small><b>'+coinIc+fmt(rem)+'</b></div><div><small>가져간 상금</small><b>'+coinIc+fmt(got)+'</b></div></div><p class="sub thpend">'+(pend?'⭐ 아직 안 나온 황금 보물 '+fmt(pend)+'코인 포함 · ':'')+'남은 보물 속엔 카드 '+cards+'장과 꽝도 숨어 있어요</p>'
-   +'<div class="thstat">'+thPie(150)+'<div class="thleg">'+(rk.length?rk.map((t,k)=>'<div class="'+(t===my?'me':'')+'"><i style="background:'+team(t).color+'"></i><b>'+esc(team(t).name)+'</b><span>'+by[t].n+'개 · '+coinIc+by[t].c+'</span></div>').join(''):'<p class="sub">아직 아무도 못 찾았어요</p>')
-   +'<div class="left"><i></i><b>남은 보물</b><span>'+left+' / '+ss.length+'</span></div></div></div>'; }
+  const tot=ss.reduce((a,s)=>a+s.coin,0)+pend, rem=ss.filter(s=>!s.found).reduce((a,s)=>a+s.coin,0)+pend, cards=ss.filter(s=>s.kind==='card'&&!s.found).length, n=ss.length||1, top=rk.length?by[rk[0]].c||1:1;
+  return '<div class="ths2"><div class="thk"><small>남은 보물</small><b>'+left+'<em> / '+ss.length+'개</em></b></div><div class="thk"><small>남은 상금</small><b>'+coinIc+fmt(rem)+'<em> / '+fmt(tot)+'</em></b></div></div>'
+   +'<div class="thsbar">'+rk.map(t=>'<i style="flex:'+by[t].n+';background:'+team(t).color+'"></i>').join('')+'<i class="rest" style="flex:'+left+'"></i></div>'
+   +'<div class="thtags">'+(pend?'<span class="gold">⭐ 황금 보물 '+fmt(pend)+' 대기 중</span>':'')+(cards?'<span>🃏 카드 '+cards+'장</span>':'')+'<span>💨 꽝도 섞여 있어요</span></div>'
+   +'<div class="thrk">'+(rk.length?rk.map((t,k)=>'<div class="'+(t===my?'me':'')+'"><span class="rn">'+(k+1)+'</span><i style="background:'+team(t).color+'"></i><b>'+esc(team(t).name)+(t===my?'<small>우리 조</small>':'')+'</b><span class="rc">'+by[t].n+'개</span><span class="rv">'+coinIc+fmt(by[t].c)+'</span></div>').join(''):'<p class="sub">아직 아무도 못 찾았어요</p>')+'</div>'; }
 
 /* ---------- 상세 화면 ---------- */
 function thSumBody(){ const C=S.th.cfg; return '<div class="thsum"><div><b>'+(S.th.spots.length||C.count)+'개</b><small>숨긴 보물</small></div><div><b>'+coinIc+C.coin+'</b><small>보물 1개당</small></div><div><b>'+C.time+'분</b><small>제한 시간</small></div></div>'
@@ -2857,7 +2880,7 @@ function noticeUnread(id){ const n=S.notices.find(x=>x.id===id); if(!n) return; 
   modal(h); }
 function noticeRemind(id){ const n=S.notices.find(x=>x.id===id); n.remind=Date.now(); n.urgent=true; save(); closeModal(); SFX.select(); toast('안 읽은 사람에게 다시 알렸어요'); }
 
-const APP_VER='12-01 16:35';
+const APP_VER='12-01 16:38';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=500;
 const KEY='sisa-ws-sticker-v4';
