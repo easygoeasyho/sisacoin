@@ -1224,6 +1224,8 @@ p.bvv{display:flex;align-items:center;justify-content:center;border-color:#444;c
 .wddeco.siren,.wddeco.cuff{top:-3%!important;left:-5%!important}
 .wddeco.glass{bottom:-2%!important;right:-4%!important}
 .wdp .wdstamp{top:10px;width:66%}
+.wdemsil{width:120px!important;height:140px!important;margin:0 auto 10px;opacity:.55}
+.wdemsil b{font-size:40px!important}
 </style>
 </head>
 <body>
@@ -2569,7 +2571,7 @@ function wdQuit(){ const e=$('#wdx'); if(e) e.remove(); clearInterval(WD.tk); do
 function wdDraw(){ const el=$('#wdx'); if(!el) return; const L=wdOrder(), sy=el.scrollTop; WD.idx=Math.min(WD.idx||0,Math.max(0,L.length-1));
   let h='<div class="bgtop"><button class="pbk" onclick="wdQuit()" aria-label="뒤로">'+ic('back')+'</button><div class="bgtt"><b>현상 수배</b><small>'+(L.filter(x=>x.state==='open').length?'🚨 수배 중 '+L.filter(x=>x.state==='open').length+'건':'수배 중인 인물이 없어요')+'</small></div>'
    +'<div class="wdvw">'+[['card','전단'],['list','목록']].map(v=>'<button class="'+(WD.view===v[0]?'on':'')+'" onclick="WD.view=\''+v[0]+'\';wdDraw()">'+v[1]+'</button>').join('')+'</div></div>';
-  if(!L.length) h+='<div class="wdempty">'+WD_SIL+'<p>아직 수배령이 없어요<br><small>운영진이 미션을 올리면 수배지가 붙어요</small></p></div>';
+  if(!L.length) h+='<div class="wdempty"><span class="wdsil2 wdemsil"><span class="wdsh">'+charHTML({mascot:'kuducki',expr:0},{full:true})+'</span><b>?</b></span><p>아직 수배령이 없어요<br><small>운영진이 미션을 올리면 수배지가 붙어요</small></p></div>';
   else if(WD.view==='list') h+='<div class="wdlist">'+L.map((x,k)=>{ const done=x.state==='done', t=done&&team(person(x.win.pid).team), tg=done&&x.win.target&&person(x.win.target); return '<button class="wdli'+(done?' done':'')+'" onclick="WD.view=\'card\';WD.idx='+k+';wdDraw()"'+(done?' style="--ink:'+t.color+'"':'')+'><span class="wdlic"'+(tg?' style="background:'+team(tg.team).color+'44"':'')+'>'+(tg?charHTML(chO(tg)):wdSil(x))+'</span><span class="wdlq"><small><b class="wdlst">'+(done?'CAUGHT':'WANTED')+'</b>No.'+String(wdNo(x)).padStart(2,'0')+(done?' · '+esc(t.name):'')+'</small>'+esc(x.q)+'</span><em>'+coinIc+x.coin+'</em></button>'; }).join('')+'</div>';
   else h+='<div class="wdcar" id="wdcar"><div class="wdtrack" id="wdtrack">'+L.map(x=>'<div class="wdslide">'+wdPoster(x)+'</div>').join('')+'</div></div><div class="wddots">'+L.map((x,k)=>'<i class="'+(k===WD.idx?'on':'')+(x.state==='done'?' d':'')+'"></i>').join('')+'</div>'+(L.length>1?'<p class="wdhint">← 옆으로 넘겨서 다른 수배지 보기</p>':'');
   if(me().admin) h+='<button class="btn wdnew" onclick="gSet(\''+WD_GID+'\',\'wm\')">＋ 새 수배령 내리기</button>';
@@ -2903,7 +2905,7 @@ function noticeUnread(id){ const n=S.notices.find(x=>x.id===id); if(!n) return; 
   modal(h); }
 function noticeRemind(id){ const n=S.notices.find(x=>x.id===id); n.remind=Date.now(); n.urgent=true; save(); closeModal(); SFX.select(); toast('안 읽은 사람에게 다시 알렸어요'); }
 
-const APP_VER='12-01 16:59';
+const APP_VER='12-01 17:05';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=500;
 const KEY='sisa-ws-sticker-v4';
