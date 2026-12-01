@@ -912,7 +912,7 @@ html.bigtxt #app{zoom:1.1}
 .npin{font-size:10.5px;font-weight:800;background:#1E1E1C;color:#fff;border-radius:99px;padding:2px 7px}
 .ntc h4{font-size:17px;font-weight:900;margin:0 0 4px;line-height:1.35}.ntc p{font-size:13.5px;color:#55514A;line-height:1.5;margin:0}
 .ntf{display:flex;align-items:center;justify-content:space-between;margin-top:10px;font-size:12px;color:#8A8477;font-weight:700}.nok{background:#1E1E1C;color:#fff;border-radius:10px;padding:8px 12px;font-weight:800;font-size:13px}
-.nmore{display:block;margin:-4px 0 14px auto;font-size:12.5px;font-weight:700;color:#8A8477}
+.nmore{display:block;margin:-2px 0 14px auto;font-size:12.5px;font-weight:700;color:#8A8477}
 .schdays{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px}.schdays button{position:relative;background:#fff;border-radius:14px;padding:9px 0 8px;display:flex;flex-direction:column;align-items:center;gap:1px}.schdays b{font-size:14px}.schdays small{font-size:11px;color:#8A8477;font-weight:600}
 .schdays button.on{background:#1E1E1C;color:#fff}.schdays button.on small{color:#D8D3C8}.today{position:absolute;top:-7px;right:-2px;font-style:normal;font-size:10px;font-weight:900;background:#E8505B;color:#fff;border-radius:99px;padding:1px 6px}
 .schtitle{font-size:18px;font-weight:900;margin:0 2px 10px}
@@ -1301,6 +1301,12 @@ p.bvv{display:flex;align-items:center;justify-content:center;border-color:#444;c
 .fdh{padding-right:30px}
 .fdmw{position:relative;margin-left:auto}
 .fdmw .fdmenu{top:auto;bottom:-8px;right:24px}
+.ntc2{display:flex;gap:11px;align-items:flex-start;padding:13px 14px;margin-bottom:10px}.ntc2.urg:not(.rd){background:#FFF6D6;box-shadow:inset 4px 0 0 #E8505B}
+.ntic{flex:none;width:32px;height:32px;border-radius:50%;background:#F1EEE6;color:#55514A;display:flex;align-items:center;justify-content:center}.ntc2.urg .ntic{background:#FFE1E1;color:#E8505B}
+.ntx{flex:1;min-width:0}.ntc2 h4{font-size:15.5px;font-weight:900;margin:5px 0 3px;line-height:1.35}.ntc2 p{font-size:13px;color:#55514A;line-height:1.45;margin:0}
+.ntf2{display:flex;align-items:center;justify-content:space-between;margin-top:8px}.ntf2 small{font-size:11.5px;color:#8A8477;font-weight:700}.ntf2 small b{color:#D63E4A}
+.nok2{background:#1E1E1C;color:#fff;border-radius:99px;padding:5px 13px;font-weight:800;font-size:12.5px}.ntc2 .nokd{font-size:12px;color:#8A8477;font-weight:700;display:inline-flex;align-items:center;gap:3px}
+.ntc2.rd h4{font-size:15px}
 </style>
 </head>
 <body>
@@ -2866,8 +2872,8 @@ function visNotices(){ const m=me(); return (S.notices||[]).filter(n=>n.target==
 function unreadNotices(){ const id=me().id; return visNotices().filter(n=>!(n.reads||[]).includes(id)); }
 const ntTime=ts=>{ const d=new Date(ts); return (d.getMonth()+1)+'.'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); };
 function noticeCard(n){ const read=(n.reads||[]).includes(me().id);
-  return '<section class="card ntc'+(n.urgent?' urg':'')+'"><div class="ntt">'+ic('mega','sm')+'<b>'+(n.urgent?'긴급 공지':'공지')+'</b>'+(n.pin?'<span class="npin">상단 고정</span>':'')+'<small>'+ntTime(n.ts)+'</small></div><h4>'+esc(n.title)+'</h4>'+(n.body?'<p>'+esc(n.body).replace(/\n/g,'<br>')+'</p>':'')
-  +'<div class="ntf"><span>'+esc(n.by||'운영진')+'</span>'+(read?'<span class="nokd">'+ic('check','xs')+' 확인함</span>':'<button class="nok" onclick="noticeAck(\''+n.id+'\')">확인했어요</button>')+'</div></section>'; }
+  return '<section class="card ntc2'+(n.urgent?' urg':'')+(read?' rd':'')+'"><i class="ntic">'+ic('mega','sm')+'</i><div class="ntx"><h4>'+esc(n.title)+'</h4>'+(n.body?'<p>'+esc(n.body).replace(/\n/g,' ')+'</p>':'')
+  +'<div class="ntf2"><small>'+(n.urgent?'<b>긴급</b> · ':'')+ago(n.ts)+'</small>'+(read?'<span class="nokd">'+ic('check','xs')+' 확인함</span>':'<button class="nok2" onclick="noticeAck(\''+n.id+'\')">확인</button>')+'</div></div></section>'; }
 function schedView(){ ensureSched(); const N=S.sched.days.length, T=schToday(), ed=ui.schEdit&&canEditSched();
   if(ui.schDay==null||ui.schDay>=N) ui.schDay=T>=0?T:0; const di=ui.schDay, D=S.sched.days[di], d0=schDate(0), dN=schDate(N-1);
   let h='<div class="schhd"><p class="schsub">'+(d0.getMonth()+1)+'월 '+d0.getDate()+'일('+SCH_W[d0.getDay()]+') ~ '+(dN.getMonth()+1)+'월 '+dN.getDate()+'일('+SCH_W[dN.getDay()]+')</p>'+(me().admin?'<button class="schedit'+(ed?' on':'')+'" onclick="schEditTog()">'+(ed?'편집 끝내기':ic('tool','xs')+' 일정 편집')+'</button>':'')+'</div>';
@@ -2979,7 +2985,7 @@ function noticeUnread(id){ const n=S.notices.find(x=>x.id===id); if(!n) return; 
   modal(h); }
 function noticeRemind(id){ const n=S.notices.find(x=>x.id===id); n.remind=Date.now(); n.urgent=true; save(); closeModal(); SFX.select(); toast('안 읽은 사람에게 다시 알렸어요'); }
 
-const APP_VER='12-01 17:49';
+const APP_VER='12-01 17:52';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=500;
 const KEY='sisa-ws-sticker-v4';
