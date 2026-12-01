@@ -1177,6 +1177,9 @@ p.bvv{display:flex;align-items:center;justify-content:center;border-color:#444;c
 .btbars2 span i{flex:none;width:7px;height:7px;border-radius:50%}
 .btbars2 b{display:block;font-size:15px;font-weight:900;margin:2px 0 4px}.btbars2 b small{font-size:10.5px;color:#9A948A;font-weight:700}
 .btbars2 u{display:block;height:4px;border-radius:2px;background:#ECE7DC;overflow:hidden;margin:0 4px}.btbars2 u em{display:block;height:100%}
+.bgc.bgW{border:3px solid var(--tc)!important;box-shadow:none!important}
+.bgc .bgtri{position:absolute;left:0;top:0;width:56%;height:56%;background:var(--tc);clip-path:polygon(0 0,100% 0,0 100%);z-index:1;pointer-events:none}
+.bgc .bgtri b{position:absolute;left:9%;top:6%;font-size:clamp(15px,4.6vw,22px);font-weight:900;color:#fff;line-height:1.1;text-shadow:0 1px 2px rgba(0,0,0,.25)}
 </style>
 </head>
 <body>
@@ -2187,7 +2190,7 @@ function bgDraw0(){ const el=$('#bingo'); if(!el) return; const cellHTML=$('#bgc
      const pic=st==='done'&&wp?wp.img:(f?f.img:null), col=st==='done'&&w?team(w).color:(f?team(my).color:null);
      const vd=st==='vote'&&bgMyVote(i);
      return '<button class="bgc'+(pic?' pic':'')+(vd?' vd':'')+(st==='done'&&w?' bgW':'')+'" style="'+(col?'--tc:'+col+';':'')+(pic?'background-image:url('+pic+')':'')+'" onclick="bgOpen('+i+')">'
-      +''+(st==='done'&&w?'<span class="bgwin">'+esc(team(w).name)+'</span>':vd?'<span class="bgmine bgvd2">✓ 투표 완료</span>':f?'<span class="bgmine">우리 조 ✓</span>':'')+'<span class="bgt">'+esc(c.t)+'</span>'+(st!=='done'&&!pic?'<span class="bgn">'+(nT?nT+'개 조 출전':'아직 없음')+'</span>':'')+'</button>'; }).join('')+'</div>'
+      +''+(st==='done'&&w?'<span class="bgtri"><b>'+esc([...String(team(w).name).trim()][0]||'')+'</b></span>':vd?'<span class="bgmine bgvd2">✓ 투표 완료</span>':f?'<span class="bgmine">우리 조 ✓</span>':'')+'<span class="bgt">'+esc(c.t)+'</span>'+(st!=='done'&&!pic?'<span class="bgn">'+(nT?nT+'개 조 출전':'아직 없음')+'</span>':'')+'</button>'; }).join('')+'</div>'
    +'<div class="bglines"><span>🏆 칸 1등 '+coinIc+bgCoin(0)+'</span><span>🎉 빙고 한 줄 '+coinIc+BG_BONUS.line+'</span></div>'
    +(winLines.length?'<div class="bgbonus">'+winLines.map(b=>'<span style="--tc:'+team(b.team).color+'">🎉 '+esc(team(b.team).name)+' · '+b.n+' 빙고! +'+b.coin+'</span>').join('')+'</div>':'')
    +'</div>';
@@ -2854,7 +2857,7 @@ function noticeUnread(id){ const n=S.notices.find(x=>x.id===id); if(!n) return; 
   modal(h); }
 function noticeRemind(id){ const n=S.notices.find(x=>x.id===id); n.remind=Date.now(); n.urgent=true; save(); closeModal(); SFX.select(); toast('안 읽은 사람에게 다시 알렸어요'); }
 
-const APP_VER='12-01 16:31';
+const APP_VER='12-01 16:35';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=500;
 const KEY='sisa-ws-sticker-v4';
