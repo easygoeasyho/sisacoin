@@ -2979,7 +2979,7 @@ function noticeUnread(id){ const n=S.notices.find(x=>x.id===id); if(!n) return; 
   modal(h); }
 function noticeRemind(id){ const n=S.notices.find(x=>x.id===id); n.remind=Date.now(); n.urgent=true; save(); closeModal(); SFX.select(); toast('안 읽은 사람에게 다시 알렸어요'); }
 
-const APP_VER='12-01 17:39';
+const APP_VER='12-01 17:41';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=500;
 const KEY='sisa-ws-sticker-v4';
@@ -3635,7 +3635,7 @@ const BADGES={
   warm:{name:'사랑꾼',desc:'하트 30번 이상 눌러줌',ic:'heart',bg:'#FFDDE7',fg:'#B0244F',sh:'heart',c1:'#FF8FB0',c2:'#FFE6EE',rb:'#E0457A'},
   star:{name:'인기스타',desc:'하트 30개 이상 받음',ic:'sparkle',bg:'#F0E3FF',fg:'#6234B5',sh:'scallop',c1:'#B693FF',c2:'#F1E8FF',rb:'#7B4FE0'},
   cmt:{name:'댓글 왕',desc:'댓글 10개 이상 작성',ic:'chat',bg:'#DDF5E8',fg:'#146C43',sh:'hex',c1:'#6FD6A0',c2:'#E1F8EC',rb:'#2E9E68'},
-  leader:{name:'조장',desc:'우리 조의 조장',ic:'flag',bg:'#FFE3D6',fg:'#A33A12',sh:'shield',c1:'#FF9A6B',c2:'#FFE9DE',rb:'#D9542A'},
+  romantic:{name:'로맨티스트',desc:'한마디에 맛집이나 풍경 사진을 공유함',ic:'sparkle',bg:'#FFE3EC',fg:'#A3264F',sh:'shield',c1:'#FF9BB8',c2:'#FFEAF1',rb:'#D94275'},
   /* 히든 배지: 조건은 딴 사람에게만 보여요 */
   ghost:{hidden:1,name:'지박령',desc:'앱에 30번 이상 접속',hint:'앱이 집보다 편한 사람',ic:'ghost',bg:'#E6E3FB',fg:'#4A42B0',sh:'scallop',c1:'#C9C4F5',c2:'#F3F1FF',rb:'#6C63D9'},
   net:{hidden:1,name:'마당발',desc:'서로 다른 15명에게 하트를 누름',hint:'발이 아주 넓은 사람',ic:'net',bg:'#D5F4F0',fg:'#12766C',sh:'hex',c1:'#7FDCD3',c2:'#E4FAF7',rb:'#1E9C90'},
@@ -3672,7 +3672,7 @@ function commentsBy(pid){ ensureSocial(); return S.comments.filter(c=>c.from===p
 function badgesOf(p){
   ensureSocial(); const e=earned(p.id), out=[], id=p.id;
   if(e>=BADGE_RULE.champ) out.push('champ'); if(e>=BADGE_RULE.ace) out.push('ace');
-  if(p.gleader) out.push('leader');
+  if((S.feed||[]).some(f=>f.pid===id&&f.img&&(f.tag==='food'||f.tag==='view'))) out.push('romantic');
   if(heartsGiven(id)>=BADGE_RULE.warm) out.push('warm');
   if(heartsRecv(id)>=BADGE_RULE.star) out.push('star');
   if(commentsBy(id)>=BADGE_RULE.cmt) out.push('cmt');
