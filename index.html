@@ -1226,6 +1226,9 @@ p.bvv{display:flex;align-items:center;justify-content:center;border-color:#444;c
 .wdp .wdstamp{top:10px;width:66%}
 .wdemsil{width:120px!important;height:140px!important;margin:0 auto 10px;opacity:.55}
 .wdemsil b{font-size:40px!important}
+.wdph{position:relative}
+.wdnm{position:absolute;left:0;right:0;bottom:0;padding:16px 4px 5px;background:linear-gradient(transparent,rgba(30,30,28,.78));color:#fff;display:flex;flex-direction:column;align-items:center;line-height:1.15}
+.wdnm b{font-size:14px;font-weight:900}.wdnm small{font-size:10px;font-weight:700;opacity:.85}
 </style>
 </head>
 <body>
@@ -2553,8 +2556,7 @@ function wdPoster(x){ const done=x.state==='done', p=done&&person(x.win.pid), t=
   return '<article class="wdp'+(done?' caught':'')+'" data-id="'+x.id+'"><img class="wdfr" src="'+WD_IMG.frame+'" alt="">'
    +'<img class="wddeco '+(done?'cuff':'siren')+'" src="'+(done?WD_IMG.cuff:WD_IMG.siren)+'" alt=""><img class="wddeco glass" src="'+WD_IMG.glass+'" alt="">'
    +'<div class="wdpin"><p class="wdw1">WANTED</p>'
-   +'<div class="wdph">'+(tg?'<span class="wdface" style="background:'+team(tg.team).color+'44">'+charHTML(chO(tg))+'</span>':wdSil(x))+'</div>'
-   +(tg?'<p class="wdname">'+esc(tg.name)+' <small>'+esc(team(tg.team).name)+'</small></p>':'')
+   +'<div class="wdph">'+(tg?'<span class="wdface" style="background:'+team(tg.team).color+'44">'+charHTML(chO(tg))+'</span><span class="wdnm"><b>'+esc(tg.name)+'</b><small>'+esc(team(tg.team).name)+'</small></span>':wdSil(x))+'</div>'
    +'<p class="wddoa">No.'+String(wdNo(x)).padStart(2,'0')+' · DEAD OR ALIVE</p><p class="wdq3">'+esc(x.q)+'</p>'
    +'<div class="wdrw2"><span>REWARD</span><b>'+coinIc+x.coin+'</b></div>'
    +(done?'<p class="wdtime" data-ts="'+x.ts+'" data-end="'+x.dts+'">⏱ '+wdDur(x.dts-x.ts)+' 만에 검거</p>':'')
@@ -2905,7 +2907,7 @@ function noticeUnread(id){ const n=S.notices.find(x=>x.id===id); if(!n) return; 
   modal(h); }
 function noticeRemind(id){ const n=S.notices.find(x=>x.id===id); n.remind=Date.now(); n.urgent=true; save(); closeModal(); SFX.select(); toast('안 읽은 사람에게 다시 알렸어요'); }
 
-const APP_VER='12-01 17:05';
+const APP_VER='12-01 17:07';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=500;
 const KEY='sisa-ws-sticker-v4';
