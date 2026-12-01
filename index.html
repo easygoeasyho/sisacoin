@@ -1205,6 +1205,7 @@ p.bvv{display:flex;align-items:center;justify-content:center;border-color:#444;c
 .h3row{display:flex;align-items:center;gap:6px}
 .rpplay{margin-left:auto;display:inline-flex;align-items:center;gap:3px;height:28px;padding:0 10px 0 7px;border-radius:999px;background:#1E1E1C;color:#fff;font-size:12px;font-weight:800}
 .rpplay svg{width:13px;height:13px;fill:currentColor}
+.wdfine{margin:12px 8% 0;padding-top:6px;border-top:1.5px dashed rgba(60,40,10,.35);font-size:10.5px;font-weight:700;color:#6B5434;letter-spacing:-.2px}
 </style>
 </head>
 <body>
@@ -2535,8 +2536,8 @@ function wdPoster(x){ const done=x.state==='done', p=done&&person(x.win.pid), t=
    +(tg?'<p class="wdname">'+esc(tg.name)+' <small>'+esc(team(tg.team).name)+'</small></p>':'')
    +'<p class="wdlbl">특징</p><p class="wdq2">'+esc(x.q)+'</p>'
    +'<div class="wdrw"><span>현상금</span><b>'+coinIc+x.coin+'</b><span>코인</span></div>'
-   +'<p class="wdwarn">⚠ 같은 조원 연행 금지</p>'
-   +'<p class="wdtime" data-ts="'+x.ts+'"'+(done?' data-end="'+x.dts+'"':'')+'>'+(done?'⏱ '+wdDur(x.dts-x.ts)+' 만에 검거':'⏱ 수배 '+wdDur(Date.now()-x.ts)+'째')+'</p></div>'
+   +(done?'<p class="wdtime" data-ts="'+x.ts+'" data-end="'+x.dts+'">⏱ '+wdDur(x.dts-x.ts)+' 만에 검거</p>':'')
+   +'<p class="wdfine">※ 같은 조원은 연행할 수 없습니다</p></div>'
    +(done?'<div class="wdstamp" style="--ink:'+t.color+'"><i style="-webkit-mask-image:url('+WD_IMG.stamp+');mask-image:url('+WD_IMG.stamp+')"></i><small>'+esc(t.name)+' · '+esc(p.name)+'</small></div>':'')
    +'</article>'+(me().admin?wdAdm(x):''); }
 function wdAdm(x){ if(x.state==='done') return '<div class="wdadm"><button class="btn ghost" onclick="wdUndo(\''+x.id+'\')">↩ 검거 취소</button></div>';
@@ -2883,7 +2884,7 @@ function noticeUnread(id){ const n=S.notices.find(x=>x.id===id); if(!n) return; 
   modal(h); }
 function noticeRemind(id){ const n=S.notices.find(x=>x.id===id); n.remind=Date.now(); n.urgent=true; save(); closeModal(); SFX.select(); toast('안 읽은 사람에게 다시 알렸어요'); }
 
-const APP_VER='12-01 16:44';
+const APP_VER='12-01 16:48';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=500;
 const KEY='sisa-ws-sticker-v4';
