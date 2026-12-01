@@ -1293,6 +1293,14 @@ p.bvv{display:flex;align-items:center;justify-content:center;border-color:#444;c
 .fdmenu{position:absolute;right:0;top:20px;z-index:5;background:#fff;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,.15);padding:4px}
 .fdmenu button{display:block;font-size:13px;font-weight:800;color:#C0392B;padding:8px 14px;background:none;white-space:nowrap}
 .fdimg{display:block;width:100%;padding:0;aspect-ratio:1/1;border-radius:14px}
+.fdl{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.fdi{position:relative;overflow:visible;background:#fff;border-radius:16px;border-bottom:0!important;padding:12px 12px 10px!important}
+.fdtri{position:absolute;right:0;top:0;width:46px;height:46px;border-top-right-radius:16px;overflow:hidden;pointer-events:none}
+.fdtri:before{content:'';position:absolute;inset:0;background:var(--tri);clip-path:polygon(0 0,100% 0,100% 100%)}
+.fdtri b{position:absolute;right:5px;top:4px;font-size:15px;line-height:1}
+.fdh{padding-right:30px}
+.fdmw{position:relative;margin-left:auto}
+.fdmw .fdmenu{top:auto;bottom:-8px;right:24px}
 </style>
 </head>
 <body>
@@ -2971,7 +2979,7 @@ function noticeUnread(id){ const n=S.notices.find(x=>x.id===id); if(!n) return; 
   modal(h); }
 function noticeRemind(id){ const n=S.notices.find(x=>x.id===id); n.remind=Date.now(); n.urgent=true; save(); closeModal(); SFX.select(); toast('안 읽은 사람에게 다시 알렸어요'); }
 
-const APP_VER='12-01 17:29';
+const APP_VER='12-01 17:36';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=500;
 const KEY='sisa-ws-sticker-v4';
@@ -3782,7 +3790,7 @@ document.addEventListener('visibilitychange',()=>{ if(!document.hidden) trackVis
 setTimeout(trackVisit,1500);
 
 /* --- 한마디 피드 --- */
-const FD_TAG={talk:['💬','한마디','#F1EEE7','#5B574E'],food:['🍜','맛집','#FFF1D6','#A86A00'],view:['📷','풍경','#E6F2FF','#3B6FD8'],cheer:['👏','칭찬','#FFE6EE','#C2185B']}, FD_MAX=140;
+const FD_TAG={talk:['💬','한마디','#F1EEE7','#5B574E','#DDD7CA'],food:['🍜','맛집','#FFF1D6','#A86A00','#FFA48A'],view:['📷','풍경','#E6F2FF','#3B6FD8','#9CCBF5'],cheer:['👏','칭찬','#FFE6EE','#C2185B','#FFF0A8']}, FD_MAX=140;
 const FD={tag:'talk',img:null,open:null,draft:'',comp:false,tagOpen:false,menu:null};
 function ensureFeed(){ if(!S.feed) S.feed=[]; }
 function feedSeed(){ ensureFeed(); if(S.feed.length||S._feedSeeded) return; S._feedSeeded=1; const P=S.people.filter(p=>!p.role), pk=k=>P[k%P.length].id, n=Date.now(), nm=k=>P[k%P.length].name;
@@ -3798,10 +3806,10 @@ function feedView(){ feedSeed(); const m=me(), F=ui.ftag||'all', L=S.feed.filter
    +'</div>'+(FD.tagOpen?'':'<button class="fdgo" onclick="fdPost()">올리기</button>')+'</div></div></div>';
   h+='<div class="fdflt"><button class="'+(F==='all'?'on':'')+'" onclick="ui.ftag=\'all\';keepY(render)">전체</button>'+Object.keys(FD_TAG).map(k=>'<button class="'+(F===k?'on':'')+'" onclick="ui.ftag=\''+k+'\';keepY(render)">'+FD_TAG[k][0]+' '+FD_TAG[k][1]+'</button>').join('')+'</div>';
   h+='<div class="fdl">'+(L.length?L.map(x=>{ const p=person(x.pid)||{name:'?',team:TEAMS[0].id}, T=FD_TAG[x.tag]||FD_TAG.talk, lk=x.likes.includes(m.id), op=FD.open===x.id, can=x.pid===m.id||m.admin;
-    return '<div class="fdi"><button class="fdav" onclick="openProfile(\''+x.pid+'\')">'+avatar(p,'s')+'</button><div class="fdb"><div class="fdh"><b>'+esc(p.name)+'</b><u><i style="background:'+team(p.team).color+'"></i>'+esc(team(p.team).name)+'</u><span>· '+ago(x.ts)+'</span>'
-     +(can?'<button class="fdmore" onclick="FD.menu=FD.menu===\''+x.id+'\'?null:\''+x.id+'\';keepY(render)" aria-label="더보기">⋯</button>'+(FD.menu===x.id?'<div class="fdmenu"><button onclick="fdDel(\''+x.id+'\')">🗑 삭제</button></div>':''):'')+'</div>'
-     +'<p>'+(x.tag!=='talk'?'<span class="fdtk" style="background:'+T[2]+';color:'+T[3]+'">'+T[0]+' '+T[1]+'</span>':'')+fdText(x.text)+'</p>'+(x.img?'<button class="fdimg" style="background-image:url('+x.img+')" onclick="fdView(\''+x.id+'\')"></button>':'')
-     +'<div class="fda"><button class="'+(lk?'on':'')+'" onclick="fdLike(\''+x.id+'\')">'+ic('heart','xs')+(x.likes.length||'')+'</button><button onclick="FD.open=FD.open===\''+x.id+'\'?null:\''+x.id+'\';keepY(render)">'+ic('chat','xs')+(x.cmts.length||'')+'</button></div>'
+    return '<div class="fdi" style="--tri:'+T[4]+'"><span class="fdtri" title="'+T[1]+'"><b>'+T[0]+'</b></span><button class="fdav" onclick="openProfile(\''+x.pid+'\')">'+avatar(p,'s')+'</button><div class="fdb"><div class="fdh"><b>'+esc(p.name)+'</b><u><i style="background:'+team(p.team).color+'"></i>'+esc(team(p.team).name)+'</u><span>· '+ago(x.ts)+'</span>'
+     +'</div>'
+     +'<p>'+fdText(x.text)+'</p>'+(x.img?'<button class="fdimg" style="background-image:url('+x.img+')" onclick="fdView(\''+x.id+'\')"></button>':'')
+     +'<div class="fda"><button class="'+(lk?'on':'')+'" onclick="fdLike(\''+x.id+'\')">'+ic('heart','xs')+(x.likes.length||'')+'</button><button onclick="FD.open=FD.open===\''+x.id+'\'?null:\''+x.id+'\';keepY(render)">'+ic('chat','xs')+(x.cmts.length||'')+'</button>'+(can?'<span class="fdmw"><button class="fdmore" onclick="FD.menu=FD.menu===\''+x.id+'\'?null:\''+x.id+'\';keepY(render)" aria-label="더보기">⋯</button>'+(FD.menu===x.id?'<div class="fdmenu"><button onclick="fdDel(\''+x.id+'\')">🗑 삭제</button></div>':'')+'</span>':'')+'</div>'
      +(x.cmts.length||op?'<div class="fdcm">'+x.cmts.map(c=>'<p><b>'+esc((person(c.pid)||{}).name||'')+'</b> '+fdText(c.text)+'</p>').join('')+(op?'<div class="fdcmi"><input id="fdc_'+x.id+'" maxlength="80" placeholder="댓글 달기" onkeydown="if(event.key===\'Enter\')fdCmt(\''+x.id+'\')"><button onclick="fdCmt(\''+x.id+'\')">'+ic('send','xs')+'</button></div>':'')+'</div>':'')
      +'</div></div>'; }).join(''):'<p class="sub center" style="padding:30px 0">아직 글이 없어요. 첫 글을 남겨보세요!</p>')+'</div>';
   return h; }
