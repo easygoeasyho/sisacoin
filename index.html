@@ -2963,7 +2963,6 @@ function ntForm(){ const d=ui.ntd||(ui.ntd={title:'',body:'',urgent:false,pin:tr
    +field('제목','<input id="nt_t" maxlength="40" value="'+esc(d.title)+'" placeholder="예: 버스 집합 09:15 리조트 정문">')
    +field('내용 <em>(선택)</em>','<textarea id="nt_b" rows="3" maxlength="200" placeholder="예: 조별로 모여서 조장이 인원 확인해 주세요.">'+esc(d.body)+'</textarea>')
    +sw('urgent','긴급 알림','모든 사람 화면에 바로 팝업으로 떠요')+sw('pin','일정 탭 맨 위에 고정','새로 고정한 공지가 올라오기 전까지 보여요')
-   +'<div class="ntog"><div><b>보낼 대상</b><small>특정 조에게만 보낼 수도 있어요</small></div><select class="ntsel" id="nt_to" onchange="ui.ntd.target=this.value">'+'<option value="all">전체</option>'+TEAMS.map(t=>'<option value="'+t.id+'"'+(d.target===t.id?' selected':'')+'>'+esc(t.title?t.title+' 팀':t.no+'조')+'</option>').join('')+'</select></div>'
    +'<button class="btn primary full" style="margin-top:12px" onclick="noticeSend()">'+ic('mega')+' 공지 올리기</button>';
 }
 function ntRe(){ if(document.querySelector('.sheet #nt_t')) noticeCompose(1); else render(); }
@@ -2977,7 +2976,7 @@ function noticeAdmin(){ ensureSched(); const d=ui.ntd||(ui.ntd={title:'',body:''
 function ntKeep(){ if(!ui.ntd) return; const t=$('#nt_t'), b=$('#nt_b'); if(t) ui.ntd.title=t.value; if(b) ui.ntd.body=b.value; }
 function ntTpl(k){ ntKeep(); ui.ntd.title=NT_TPL[k][0]; ui.ntd.body=NT_TPL[k][1]; if(k==='집합 안내') ui.ntd.urgent=true; SFX.select(); ntRe(); }
 function noticePush(o){ ensureSched(); const n={id:'n'+Date.now().toString(36),ts:Date.now(),by:me().name?('운영진 '+me().name):'운영진',reads:[me().id],...o}; if(n.pin) S.notices.forEach(x=>x.pin=false); S.notices.push(n); return n; }
-function noticeSend(){ ntKeep(); const d=ui.ntd; if(!d.title.trim()){ SFX.error(); return toast('제목을 넣어 주세요'); } d.target=$('#nt_to').value;
+function noticeSend(){ ntKeep(); const d=ui.ntd; if(!d.title.trim()){ SFX.error(); return toast('제목을 넣어 주세요'); } d.target='all';
   noticePush({title:d.title.trim(),body:d.body.trim(),urgent:d.urgent,pin:d.pin,target:d.target}); ui.ntd=null; save(); if(document.querySelector('.sheet #nt_t')) closeModal(); render(); SFX.fanfare(); toast('공지를 올렸어요'); }
 function noticeDel(id){ if(!confirm('이 공지를 지울까요?')) return; S.notices=S.notices.filter(n=>n.id!==id); save(); render(); }
 function noticeAck(id){ const n=S.notices.find(x=>x.id===id); if(!n) return; n.reads=n.reads||[]; if(!n.reads.includes(me().id)){ n.reads.push(me().id); n.ack=n.ack||{}; n.ack[me().id]=Date.now(); ui.ntOpen=ui.ntOpen||{}; if(ui.ntOpen[id]==null) ui.ntOpen[id]=true; } save(); document.querySelectorAll('.npop').forEach(e=>e.remove()); SFX.select(); render(); }
@@ -3011,7 +3010,7 @@ function noticeUnread(id){ const n=S.notices.find(x=>x.id===id); if(!n) return; 
   modal(h); }
 function noticeRemind(id){ const n=S.notices.find(x=>x.id===id); n.remind=Date.now(); n.urgent=true; save(); closeModal(); SFX.select(); toast('안 읽은 사람에게 다시 알렸어요'); }
 
-const APP_VER='12-02 14:09';
+const APP_VER='12-02 14:10';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=500;
 const KEY='sisa-ws-sticker-v4';
