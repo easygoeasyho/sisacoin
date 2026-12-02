@@ -1307,8 +1307,8 @@ p.bvv{display:flex;align-items:center;justify-content:center;border-color:#444;c
 .ntf2{display:flex;align-items:center;justify-content:space-between;margin-top:8px}.ntf2 small{font-size:11.5px;color:#8A8477;font-weight:700}.ntf2 small b{color:#D63E4A}
 .nok2{background:#1E1E1C;color:#fff;border-radius:99px;padding:5px 13px;font-weight:800;font-size:12.5px}.ntc2 .nokd{font-size:12px;color:#8A8477;font-weight:700;display:inline-flex;align-items:center;gap:3px}
 .ntc2.rd h4{font-size:15px}
-.nth{display:flex;align-items:flex-start;gap:6px}.nth h4{flex:1;min-width:0;cursor:pointer}.ntog{flex:none;width:28px;height:28px;background:none;border:0;box-shadow:none;padding:0;margin:1px -6px 0 0;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#8A8477}.ntog .i{transition:transform .2s;transform:rotate(180deg)}
-.ntc2.fold{align-items:center;padding:9px 14px}.ntc2.fold .ntic{width:28px;height:28px}.ntc2.fold .ntog .i{transform:none}.ntc2.fold .nth{align-items:center}.ntc2.fold h4{margin:0;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nth{display:flex;align-items:flex-start;gap:6px}.nth h4{flex:1;min-width:0;cursor:pointer}.ntfold{flex:none;width:28px;height:28px;background:none;border:0;box-shadow:none;padding:0;margin:1px -6px 0 0;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#8A8477}.ntfold .i{transition:transform .2s;transform:rotate(180deg)}
+.ntc2.fold{align-items:center;padding:9px 14px}.ntc2.fold .ntic{width:28px;height:28px}.ntc2.fold .ntfold .i{transform:none}.ntc2.fold .nth{align-items:center}.ntc2.fold h4{margin:0;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 </head>
 <body>
@@ -2874,7 +2874,7 @@ function visNotices(){ const m=me(); return (S.notices||[]).filter(n=>n.target==
 function unreadNotices(){ const id=me().id; return visNotices().filter(n=>!(n.reads||[]).includes(id)); }
 const ntTime=ts=>{ const d=new Date(ts); return (d.getMonth()+1)+'.'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); };
 function noticeCard(n){ const read=(n.reads||[]).includes(me().id); ui.ntOpen=ui.ntOpen||{}; const op=ui.ntOpen[n.id]!=null?ui.ntOpen[n.id]:!read;
-  return '<section class="card ntc2'+(n.urgent?' urg':'')+(read?' rd':'')+(op?'':' fold')+'"><i class="ntic">'+ic('mega','sm')+'</i><div class="ntx"><div class="nth"><h4 onclick="ntTog(\''+n.id+'\','+(op?0:1)+')">'+esc(n.title)+'</h4><button class="ntog" aria-label="'+(op?'공지 접기':'공지 펼치기')+'" onclick="ntTog(\''+n.id+'\','+(op?0:1)+')">'+ic('chev','sm')+'</button></div>'
+  return '<section class="card ntc2'+(n.urgent?' urg':'')+(read?' rd':'')+(op?'':' fold')+'"><i class="ntic">'+ic('mega','sm')+'</i><div class="ntx"><div class="nth"><h4 onclick="ntTog(\''+n.id+'\','+(op?0:1)+')">'+esc(n.title)+'</h4><button class="ntfold" aria-label="'+(op?'공지 접기':'공지 펼치기')+'" onclick="ntTog(\''+n.id+'\','+(op?0:1)+')">'+ic('chev','sm')+'</button></div>'
   +(op?(n.body?'<p>'+esc(n.body).replace(/\n/g,' ')+'</p>':'')+'<div class="ntf2"><small>'+(n.urgent?'<b>긴급</b> · ':'')+ago(n.ts)+'</small>'+(read?'<span class="nokd">'+ic('check','xs')+' 확인함</span>':'<button class="nok2" onclick="noticeAck(\''+n.id+'\')">확인</button>')+'</div>':'')+'</div></section>'; }
 function ntTog(id,v){ ui.ntOpen=ui.ntOpen||{}; ui.ntOpen[id]=!!v; SFX.select&&SFX.select(); if(document.querySelector('.sheet .ntc2')) noticeList(1); else render(); }
 function schedView(){ ensureSched(); const N=S.sched.days.length, T=schToday(), ed=ui.schEdit&&canEditSched();
@@ -2988,7 +2988,7 @@ function noticeUnread(id){ const n=S.notices.find(x=>x.id===id); if(!n) return; 
   modal(h); }
 function noticeRemind(id){ const n=S.notices.find(x=>x.id===id); n.remind=Date.now(); n.urgent=true; save(); closeModal(); SFX.select(); toast('안 읽은 사람에게 다시 알렸어요'); }
 
-const APP_VER='12-02 13:43';
+const APP_VER='12-02 13:51';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=500;
 const KEY='sisa-ws-sticker-v4';
