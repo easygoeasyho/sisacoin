@@ -2076,7 +2076,7 @@ function thLock(id){ const s=thSpot(id); if(!s||s.found){ TH.busy=false; return;
   const iv=setInterval(()=>{ const r=lim-(Date.now()-t0); tm.textContent=(Math.max(0,r)/1000).toFixed(1)+'초'; if(r<=0) fin(false); if(s.found) { fin(false); toast('다른 조가 먼저 열었어요!'); } },100);
   el.addEventListener('pointerdown',e=>{ e.preventDefault(); if(done) return; n++; bar.style.width=Math.min(100,n/need*100)+'%'; bx.classList.remove('hit'); void bx.offsetWidth; bx.classList.add('hit'); try{ tone([[600+n*40,.03]],'square',.04); }catch(_){} if(n%3===0) buzz([15]); if(n>=need) fin(true); });
 }
-function thClaim(id){
+function thClaim(id){ if(isStaff(me())){ SFX.error(); return toast('운영진은 게임에 참여하지 않아요'); }
   const s=thSpot(id), m=me(); if(!s||s.found||!thLive()){ TH.busy=false; return; }
   const my=m.team, bst=!!(S.th.boost||{})[my]&&s.kind!=='trap'&&s.kind!=='card'; let got=s.coin*(bst?2:1);
   if(got>0){ const lf=envLeft(envOfGame(TH_GID)); if(lf<got){ got=Math.max(0,lf); toast('보물찾기 상금 주머니가 모자라 '+got+'코인만 받았어요'); } }
@@ -2383,7 +2383,7 @@ function bgOpen(i,keep){ BG.cell=i; if(!keep) BG.draft=null; const box=$('#bgcel
   const galOf=f=>'<div class="bggal">'+lu.map((x,k)=>f(x)?tile(x,k):'').join('')+'</div>', gal=galOf(()=>true), oth=lu.filter(x=>x.t.id!==my);
   if(st==='live'){
     h+='<h4>우리 조 대표 컷 고르기 <small>좋아요 1위가 출전해요</small></h4><div class="bgmy">'+mineC.map((p,k)=>{ const u=person(p.pid), lk=p.tl.includes(m.id); return '<div class="bgcd2'+(k===0?' best':'')+'"><div class="bgimg" style="background-image:url('+p.img+')" onclick="bgZoom(\''+p.id+'\')">'+(k===0?'<span class="bgcrown">👑 출전 중</span>':'')+'</div><div class="bgcdi2"><small>'+esc(u?u.name:'')+'</small><button class="bglk'+(lk?' on':'')+'" onclick="bgTeamLike(\''+p.id+'\')">'+(lk?'♥':'♡')+' '+p.tl.length+'</button></div>'+(p.pid===m.id?'<button class="bgdel" onclick="bgDel(\''+p.id+'\')" aria-label="삭제">'+ic('x')+'</button>':'')+'</div>'; }).join('')
-      +(bgOpenUp()&&!BG.draft?'<label class="bgadd"><b>＋</b>사진 올리기<input type="file" accept="image/*" hidden onchange="bgPick(this)"></label>':'')+'</div>';
+      +(bgOpenUp()&&!BG.draft&&!isStaff(me())?'<label class="bgadd"><b>＋</b>사진 올리기<input type="file" accept="image/*" hidden onchange="bgPick(this)"></label>':'')+'</div>';
     const d=BG.draft; if(d) h+='<div class="bgup"><div class="bgprev" style="background-image:url('+d.img+')"></div><textarea id="bgcm" maxlength="200" placeholder="코멘트를 남겨주세요 (선택, 200자 이내)" oninput="BG.draft.cm=this.value;$(\'#bgcnt\').textContent=this.value.length">'+esc(d.cm||'')+'</textarea><div class="bgupb"><small><span id="bgcnt">'+(d.cm||'').length+'</span>/200</small><button class="btn ghost" onclick="BG.draft=null;bgOpen('+i+',1)">취소</button><button class="btn primary" onclick="bgSubmit()">올리기</button></div></div>';
     if(!bgOpenUp()) h+='<p class="sub" style="margin-top:8px">업로드가 마감됐어요. 조원 좋아요는 계속 누를 수 있어요.</p>';
     h+='<div class="bggh"><h4>⚔️ 다른 팀 출전 사진 <small>'+oth.filter(x=>x.p).length+'/'+oth.length+'개 조</small></h4><span>누르면 크게 보여요</span></div>'+galOf(x=>x.t.id!==my)+'<p class="bghint">3일차에 이 출전 사진들로 전원 투표해서 1등을 정해요</p>';
@@ -2407,12 +2407,12 @@ function bgView(i,k){ const lu=bgLineup(i).filter(x=>x.p), all=bgLineup(i); let 
 function bgCloseCell(){ const v=$('#bgview'); if(v) v.remove(); BG.cell=null; BG.draft=null; const b=$('#bgcell'); if(b) b.innerHTML=''; }
 function bgPick(inp){ const f=inp.files&&inp.files[0]; if(!f) return; const rd=new FileReader(); rd.onload=()=>{ const im=new Image(); im.onload=()=>{ const M=720, s=Math.min(1,M/Math.max(im.width,im.height)), c=document.createElement('canvas'); c.width=Math.round(im.width*s); c.height=Math.round(im.height*s); c.getContext('2d').drawImage(im,0,0,c.width,c.height);
   BG.draft={img:c.toDataURL('image/jpeg',.7),cm:''}; bgOpen(BG.cell,1); }; im.src=rd.result; }; rd.readAsDataURL(f); }
-function bgSubmit(){ if(!BG.draft||!bgLive()) return; const m=me(); const p={id:'bp'+Date.now().toString(36),cell:BG.cell,team:m.team,pid:m.id,img:BG.draft.img,cm:(BG.draft.cm||'').slice(0,200),ts:Date.now(),tl:[m.id],vl:[]};
+function bgSubmit(){ if(!BG.draft||!bgLive()) return; if(isStaff(me())){ SFX.error(); return toast('운영진은 게임에 참여하지 않아요'); } const m=me(); const p={id:'bp'+Date.now().toString(36),cell:BG.cell,team:m.team,pid:m.id,img:BG.draft.img,cm:(BG.draft.cm||'').slice(0,200),ts:Date.now(),tl:[m.id],vl:[]};
   if(!bgOpenUp()) return toast('업로드가 마감됐어요'); S.bingo.photos.push(p); BG.draft=null; const pg=bgPartCheck(m.team); try{ save(); }catch(e){ S.bingo.photos.pop(); return toast('저장 공간이 부족해요. 사진을 몇 장 지워주세요'); } SFX.coin(); buzz([30]); if(pg.length){ SFX.fanfare(); buzz([60,40,60,40,200]); toast('🎉 참여 빙고! '+pg.join(', ')+'코인'); render(); } else toast('사진을 올렸어요! 조원들의 좋아요로 대표 컷이 정해져요'); bgDraw(); }
 function bgPartCheck(tid){ return []; }
 function bgDel(id){ S.bingo.photos=S.bingo.photos.filter(p=>p.id!==id); save(); SFX.undo(); bgDraw(); }
 function bgTeamLike(id){ const p=S.bingo.photos.find(x=>x.id===id), m=me(); if(!p||p.team!==m.team||!bgLive()) return; const k=p.tl.indexOf(m.id); if(k>=0) p.tl.splice(k,1); else { let moved=false; S.bingo.photos.forEach(q=>{ if(q!==p&&q.cell===p.cell&&q.team===p.team){ const j=q.tl.indexOf(m.id); if(j>=0){ q.tl.splice(j,1); moved=true; } } }); p.tl.push(m.id); if(moved) toast('하트를 이 사진으로 옮겼어요'); } save(); SFX.select(); buzz([15]); bgDraw(); }
-function bgVoteFor(id){ const p=S.bingo.photos.find(x=>x.id===id), m=me(); if(!p||!bgVote()||p.team===m.team) return; const old=bgMyVote(p.cell);
+function bgVoteFor(id){ if(isStaff(me())){ SFX.error(); return toast('운영진은 게임에 참여하지 않아요'); } const p=S.bingo.photos.find(x=>x.id===id), m=me(); if(!p||!bgVote()||p.team===m.team) return; const old=bgMyVote(p.cell);
   if(old) old.vl.splice(old.vl.indexOf(m.id),1); if(!old||old.id!==id){ p.vl.push(m.id); SFX.coin(); buzz([20]); } else SFX.select(); save(); bgOpen(p.cell,1); }
 function bgZoom(id){ const p=S.bingo.photos.find(x=>x.id===id); if(!p) return; const el=document.createElement('div'); el.className='bgzoom'; el.onclick=()=>el.remove(); el.innerHTML='<img src="'+p.img+'" alt=""><p><b>'+esc(team(p.team).name)+'</b> '+esc((person(p.pid)||{}).name||'')+(p.cm?'<br>'+esc(p.cm):'')+'</p>'; document.body.appendChild(el); }
 
@@ -2550,7 +2550,7 @@ function betResult(t){ const G=betGs(t).map(x=>({...x,d:Math.abs(x.v-t.ans)})).s
   const mine=G.find(x=>x.pid===me_.id); if(mine) h+='<p class="bgnote" style="margin-top:8px">내 답 <b>'+betNum(mine.v)+t.unit+'</b> · '+(G.indexOf(mine)+1)+'위 / '+G.length+'명</p>';
   if(t.res.pay&&t.res.pay.length) h+='<div class="btpay"><small>코인 이동</small><div>'+t.res.pay.map(p=>'<span class="'+(p.amt>0?'up':'dn')+'"><i style="background:'+team(p.team).color+'"></i>'+esc(team(p.team).name)+' <b>'+(p.amt>0?'+':'')+p.amt+'</b></span>').join('')+'</div></div>';
   return h; }
-function betGuess(id){ const t=betT(id), m=me(); if(!t||!betOpen(t)) return toast('베팅이 마감됐어요');
+function betGuess(id){ const t=betT(id), m=me(); if(isStaff(me())){ SFX.error(); return toast('운영진은 게임에 참여하지 않아요'); } if(!t||!betOpen(t)) return toast('베팅이 마감됐어요');
   const raw=($('#bet_v').value||'').replace(/[,\s]/g,''), v=Number(raw); if(raw===''||!isFinite(v)){ SFX.error(); return toast('숫자로 입력해주세요'); }
   if((t.lo!=null&&v<t.lo||t.hi!=null&&v>t.hi)&&!(BET.warn&&BET.warn.id===id&&BET.warn.v===v)){ BET.warn={id,v}; SFX.error(); buzz([40,30,40]); BET.keepY=1; return betRefresh(); } BET.warn=null;
   if(t.mode==='pot'&&!(t.g&&t.g[m.id])){ const n=t.pt==='team'?1:Object.keys(t.g||{}).filter(pid=>person(pid)&&person(pid).team===m.team).length+1; if(balances()[m.team]<n*t.stake){ SFX.error(); return toast('우리 조 코인이 부족해서 걸 수 없어요'); } }
@@ -2616,7 +2616,7 @@ function betSaveEdit(){ betD(); const d=BET.d, t=betT(d.edit); if(!t) return; co
 function betReopen(id){ const t=betT(id); t.state='open'; if(t.dl&&t.dl<=Date.now()) t.dl=null; save(); SFX.select(); toast('베팅을 다시 열었어요. 필요하면 ✏️ 주제 수정에서 새 마감 시각을 정하세요'); betRefresh(); }
 
 /* ---------- 알림 ---------- */
-function betTodo(){ const m=me(); if(!m||!S.bet) return []; return S.bet.topics.filter(t=>betOpen(t)&&!(t.g&&t.g[m.id])).sort((a,b)=>(a.dl||9e15)-(b.dl||9e15)); }
+function betTodo(){ const m=me(); if(!m||!S.bet||isStaff(m)) return []; return S.bet.topics.filter(t=>betOpen(t)&&!(t.g&&t.g[m.id])).sort((a,b)=>(a.dl||9e15)-(b.dl||9e15)); }
 function betBanner(){ const L=betTodo(); if(!L.length) return ''; const t=L[0], urg=t.dl&&t.dl-Date.now()<1800000;
   return '<button class="betbn'+(urg?' urg':'')+'" onclick="betPlay(\''+t.id+'\')"><span class="bbi">🎯</span><span class="bbt"><small>'+(urg?'⏰ 마감 임박 · '+betLeft(t):'예측 베팅 · 아직 답을 안 냈어요')+(L.length>1?' 외 '+(L.length-1)+'개':'')+'</small><b>'+esc(t.q)+'</b></span><span class="bbg">참여</span></button>'; }
 
@@ -2641,7 +2641,7 @@ function betHist(t,ans){ const G=betGs(t); if(G.length<2) return ''; const vals=
 const WD={open:null,d:null}, RC={d:null};
 function ensureWD(){ if(!S.wanted) S.wanted={ms:[]}; return S.wanted; }
 function ensureRC(){ if(!S.rec) S.rec={ev:[]}; return S.rec; }
-const pplOpts=(sel,ph)=>'<option value="">'+ph+'</option>'+S.people.slice().sort((a,b)=>a.team.localeCompare(b.team)||a.name.localeCompare(b.name,'ko')).map(p=>'<option value="'+p.id+'"'+(sel===p.id?' selected':'')+'>'+esc(p.name)+' · '+esc(team(p.team).name)+'</option>').join('');
+const pplOpts=(sel,ph)=>'<option value="">'+ph+'</option>'+S.people.filter(p=>!isStaff(p)).sort((a,b)=>a.team.localeCompare(b.team)||a.name.localeCompare(b.name,'ko')).map(p=>'<option value="'+p.id+'"'+(sel===p.id?' selected':'')+'>'+esc(p.name)+' · '+esc(team(p.team).name)+'</option>').join('');
 const teamOpts=(sel,ph)=>'<option value="">'+ph+'</option>'+TEAMS.map(t=>'<option value="'+t.id+'"'+(sel===t.id?' selected':'')+'>'+esc(t.name)+'</option>').join('');
 /* 게임별 조 합계 (취소 안 된 기록만) */
 function gameTotals(id){ const tot={}; S.logs.filter(l=>l.game===id&&!l.undone&&l.from==='bank').forEach(l=>{ tot[l.to]=(tot[l.to]||0)+l.amount; }); return tot; }
@@ -3044,7 +3044,7 @@ function noticeUnread(id){ const n=S.notices.find(x=>x.id===id); if(!n) return; 
   modal(h); }
 function noticeRemind(id){ const n=S.notices.find(x=>x.id===id); n.remind=Date.now(); n.urgent=true; save(); closeModal(); SFX.select(); toast('안 읽은 사람에게 다시 알렸어요'); }
 
-const APP_VER='12-02 15:28';
+const APP_VER='12-02 15:36';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=0;
 const KEY='sisa-ws-sticker-v4';
@@ -3153,8 +3153,8 @@ function seed(){
   const people=[];
   const mk=(o)=>people.push(Object.assign({expr:0,accHead:'none',accFace:'none',accBody:'none',accEtc:'none',intro:'',like:'',food:'',mbti:'',admin:false,done:true,role:'',title:''},o));
   mk({id:'p0',dept:'콘텐츠제작실',mascot:'lanket',name:'이다빈',title:'대리',team:'t3',expr:1,accHead:'ribbon',accBody:'redbag',intro:'워크샵 게임 담당이에요. 시사코인 많이 모아주세요!',like:'게임',food:'라멘',mbti:'ENFP',admin:true});
-  mk({id:'ceo',dept:'대표님',mascot:'ceo',name:'박성호',title:'대표',role:'ceo',team:'t1',intro:'모두 즐거운 워크샵 됩시다! 우리 조 화이팅!',like:'골프',food:'고베규',mbti:'ISTJ',admin:true});
-  mk({id:'lead',dept:'그룹장님',mascot:'lead',name:'정태호',title:'그룹장',role:'lead',team:'t2',expr:1,intro:'만보기 1등은 제가 가져갑니다.',like:'등산',food:'우동',mbti:'ESFP',admin:true});
+  mk({id:'ceo',dept:'대표님',mascot:'ceo',name:'박성호',title:'대표',role:'ceo',team:'t1',intro:'모두 즐거운 워크샵 됩시다! 우리 조 화이팅!',like:'골프',food:'고베규',mbti:'ISTJ',admin:false});
+  mk({id:'lead',dept:'그룹장님',mascot:'lead',name:'정태호',title:'그룹장',role:'lead',team:'t2',expr:1,intro:'만보기 1등은 제가 가져갑니다.',like:'등산',food:'우동',mbti:'ESFP',admin:false});
   const used=new Set(people.map(p=>p.name));
   while(people.length<46){
     const nm=pick(sur)+pick(gn); if(used.has(nm)) continue; used.add(nm);
@@ -3170,6 +3170,7 @@ function seed(){
   const ts=Date.now()-1000*60*90;
   const logs=demo.map((d,k)=>({id:'l'+k,ts:ts+k*900000,from:d[0],to:d[1],amount:d[2],reason:d[3],by:'운영진',undone:false}));
   logs.forEach(l=>{ if(l.to!=='bank'){ const mem=people.filter(p=>p.team===l.to&&!p.role); if(mem.length) l.pid=mem[Math.floor(r()*mem.length)].id; } });
+  people.filter(p=>p.id!=='p0'&&!p.role&&!p.gleader).sort((a,b)=>(b.dept==='콘텐츠제작실')-(a.dept==='콘텐츠제작실')).slice(0,4).forEach(p=>p.admin=true); people.forEach(p=>{ if(p.admin){ p.prevTeam=p.team; p.team='staff'; p.gleader=false; } });
   const star=people.find(p=>p.team==='t2'&&!p.role&&!p.admin); if(star){ logs.push({id:'l9',ts:ts+5*900000,from:'bank',to:'t2',amount:200,reason:'현상수배 3연속 성공',by:'운영진',undone:false,pid:star.id}); }
   const hearts={}, comments=[], msgs=['오늘 사진 너무 잘 나왔어요!','길 안내 감사합니다 :)','텐션 최고예요 ㅋㅋ','다음 게임도 같이 이겨요!','덕분에 즐거웠어요','간식 나눠주셔서 감사해요'];
   for(let k=0;k<140;k++){ const a=pick(people), b=pick(people); if(a.id===b.id) continue; const key=a.id+'>'+b.id; hearts[key]=(hearts[key]||0)+1; }
@@ -3187,11 +3188,15 @@ try{ S.me=localStorage.getItem(KEY+'-me')||null; }catch(e){ S.me=null; }
 /* ================= 유틸 ================= */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const team=id=>TEAMS.find(t=>t.id===id)||TEAMS[0];
+const STAFF={id:'staff',no:0,color:'#BDB7AA',title:'운영진',motto:'게임 진행은 저희가!',name:'운영진',staff:true};
+const team=id=>id==='staff'?STAFF:(TEAMS.find(t=>t.id===id)||TEAMS[0]);
+const isStaff=p=>!!p&&p.team==='staff';
+function staffSync(){ (S.people||[]).forEach(p=>{ if(p.admin&&p.team!=='staff'){ p.prevTeam=p.team; p.team='staff'; p.gleader=false; } }); }
+const smallestTeam=()=>TEAMS.slice().sort((a,b)=>S.people.filter(p=>p.team===a.id).length-S.people.filter(p=>p.team===b.id).length)[0].id;
 const tIdx=id=>Math.max(0,TEAMS.findIndex(t=>t.id===id));
 const person=id=>S.people.find(p=>p.id===id);
 const me=()=>S.me?person(S.me):null;
-const fmt=n=>n.toLocaleString('ko-KR');
+const fmt=n=>(+n||0).toLocaleString('ko-KR');
 const dn=p=>esc(p.name)+(p.title?' '+esc(p.title)+(p.role?'님':''):'');
 IC.clock='<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'; IC.coin='<circle cx="12" cy="12" r="8.5"/><path d="M14.6 9.3c-.6-.8-1.5-1.3-2.6-1.3-1.6 0-2.7.8-2.7 2s1.1 1.6 2.7 2 2.8.9 2.8 2.1-1.2 2-2.8 2c-1.2 0-2.2-.5-2.8-1.3M12 6.5v11"/>';
 function leftTxt(ts,short){ const r=ts-Date.now(); if(r<=0) return '마감'; if(r<3600e3) return Math.max(1,Math.ceil(r/60000))+'분'+(short?'':' 남음'); const d=new Date(ts), n=new Date(), hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'), dd=Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5); const day=dd===0?(short?'':'오늘 '):dd===1?'내일 ':(d.getMonth()+1)+'/'+d.getDate()+' '; return day+hm+(short?'':'까지'); }
@@ -3200,7 +3205,7 @@ function ago(ts){ const m=Math.round((Date.now()-ts)/60000); if(m<1) return '방
 const chO=p=>({mascot:p.mascot,expr:p.expr,accHead:p.accHead,accFace:p.accFace,accBody:p.accBody,accEtc:p.accEtc,adj:p.adj,teamColor:team(p.team).color});
 function avatar(p,cls){ const t=team(p.team); return '<span class="av '+(cls||'')+'">'+stickerBG(tIdx(p.team)%4,t.color)+'<span class="stk">'+charHTML(chO(p))+'</span></span>'; }
 function fullChar(o,teamId,cls){ return '<div class="fullc '+(cls||'')+'">'+stickerBG(tIdx(teamId)%4,team(teamId).color)+'<div class="stk big">'+charHTML(o,{full:true})+'</div></div>'; }
-function balances(){ const b={bank:TOTAL-START*TEAMS.length}; TEAMS.forEach(t=>b[t.id]=START); S.logs.forEach(l=>{ if(!l.undone){ b[l.from]-=l.amount; b[l.to]+=l.amount; } }); return b; }
+function balances(){ const b={bank:TOTAL-START*TEAMS.length,staff:0}; TEAMS.forEach(t=>b[t.id]=START); S.logs.forEach(l=>{ if(!l.undone){ b[l.from]-=l.amount; b[l.to]+=l.amount; } }); return b; }
 const label=id=>id==='bank'?'운영진':team(id).name;
 let ui={tab:'home',filter:null,q:'',reg:null,adminTab:'home',act:'grant',flash:{}};
 function toast(msg){ document.querySelectorAll('.toast').forEach(t=>t.remove()); const el=document.createElement('div'); el.className='toast'; el.innerHTML=msg; const pt=document.querySelector('#play .ptop'); if(pt){ el.style.top=(pt.getBoundingClientRect().bottom+8)+'px'; el.classList.add('inplay'); } document.body.appendChild(el); setTimeout(()=>el.classList.add('out'),2400); setTimeout(()=>el.remove(),2800); }
@@ -3238,6 +3243,7 @@ function logIcon(l){ const k=l.from==='bank'?'gift':l.to==='bank'?'down':'sword'
 function render(){
   const app=$('#app'); if(typeof syncSlots==='function') syncSlots(); if(typeof syncTotal==='function'){ syncTotal(); applyCoinCfg(); }
   if(S.th&&S.th.state==='live'&&S.th.endAt&&Date.now()>=S.th.endAt&&typeof thArchive==='function'){ S.th.state='done'; ensureGames(); S.games.treasure.status='done'; thArchive(); save(); }
+  staffSync();
   if(!S.me||!me()){ app.innerHTML=loginView(); return; }
   let body='';
   if(ui.tab==='home') body=homeView();
@@ -3268,9 +3274,9 @@ function topView(){
     const rk=TEAMS.map(x=>({id:x.id,c:b[x.id]})).sort((x,y)=>y.c-x.c), ri=rk.findIndex(x=>x.id===m.team), mc=b[m.team]||0, gap=ri>0?rk[0].c-mc:(rk[1]?mc-rk[1].c:0);
     const L=stampList(), SN=ST_PARTS.length, sd=!!S.finalStamp;
     return '<header class="hb"><div class="hbcard"><div class="hbtop" style="background:'+t.color+'">'
-     +'<div class="hbinfo"><div class="hbchips"><span class="hbteam" style="color:'+dk+'">'+esc(nm)+'</span><span class="hbteam hbrk" style="color:'+dk+'">'+(ri+1)+'위</span></div>'
-     +'<p class="hbnum" style="color:'+shade(t.color,.3)+'"><img src="'+COIN3D+'" alt="">'+fmt(mc)+'</p>'
-     +'<p class="hbgap" style="color:'+dk+'">'+(z?'은행이 바닥났어요 · 순위를 지켜내요!':ri===0?(gap>0?'2위와 '+fmt(gap)+'코인 차이 · 지켜내요!':'공동 1위예요!'):'1위와 '+fmt(gap)+'코인 차이')+'</p></div></div>'
+     +'<div class="hbinfo"><div class="hbchips"><span class="hbteam" style="color:'+dk+'">'+esc(nm)+'</span><span class="hbteam hbrk" style="color:'+dk+'">'+(isStaff(m)?'STAFF':(ri+1)+'위')+'</span></div>'
+     +'<p class="hbnum" style="color:'+shade(t.color,.3)+'"><img src="'+COIN3D+'" alt="">'+fmt(isStaff(m)?rk[0].c:mc)+'</p>'
+     +'<p class="hbgap" style="color:'+dk+'">'+(isStaff(m)?'1위 '+esc(team(rk[0].id).name)+' · 운영진은 게임에 참여하지 않아요':z?'은행이 바닥났어요 · 순위를 지켜내요!':ri===0?(gap>0?'2위와 '+fmt(gap)+'코인 차이 · 지켜내요!':'공동 1위예요!'):'1위와 '+fmt(gap)+'코인 차이')+'</p></div></div>'
      +'<div class="hbpic"><div class="hbw" style="width:'+Math.round(100/((MASCOT_ANCHORS[m.mascot]||{}).bar||1.2))+'px"><button class="hbfull" onclick="openProfile(\''+m.id+'\')" aria-label="내 프로필">'+charHTML(chO(m),{full:true})+'</button>'
      +'<button class="hbstamp" onclick="openStamp()" aria-label="50주년 스탬프"><span class="stp">'+stampPic(L.length,sd,'mini')+'<b>'+(sd?'완성':L.length+'/'+SN)+'</b></span></button></div></div></div>'
      +'<div class="hbcoin'+(z?' zero':'')+'"><div class="hbbank"><span>'+(z?ic('swords','sm')+' 은행 코인이 모두 풀렸어요':'은행 남은 코인 <b>'+fmt(b.bank)+'</b> / '+fmt(TOTAL))+'<button class="hbi" onclick="coinRules()" aria-label="시사코인 규칙">'+ic('info')+'</button></span>'+(z?'':'<em>'+left+'%</em>')+'</div>'
@@ -3316,9 +3322,10 @@ function regInfo(R){
    +field('직급 <em class="opt">선택</em>','<input id="r_title" maxlength="10" placeholder="대리" value="'+esc(R.title)+'" oninput="ui.reg.title=this.value">',"'님'은 빼고 써주세요. 예: 대리, 팀장, 실장, 사원. 직급이 없으면 비워두세요.")
    +field('이름','<input id="r_name" maxlength="10" placeholder="홍길동" value="'+esc(R.name)+'" oninput="ui.reg.name=this.value">')
    +'</section><section class="card"><h3>워크샵 조</h3>'
-   +field('역할','<div class="seg2"><button class="'+(R.pos==='member'?'on':'')+'" onclick="setPos(\'member\')">조원</button><button class="'+(R.pos==='leader'?'on':'')+'" onclick="setPos(\'leader\')">조장</button><button class="'+(R.pos==='admin'?'on':'')+'" onclick="setPos(\'admin\')">운영진</button></div>',R.pos==='admin'?'운영진 메뉴(코인 지급·공지·일정 편집 등)가 열려요. 운영진도 소속 조를 골라 주세요.':'')
-   +field('소속 조','<div class="tpills">'+TEAMS.map(g=>'<button class="tpill'+(R.team===g.id?' on':'')+'" style="--tc:'+g.color+'" onclick="setTeamReg(\''+g.id+'\')"><i></i>'+g.no+'조'+(g.title?' <small>'+esc(g.title)+'</small>':'')+'</button>').join('')+'</div>');
-  if(R.pos==='leader'){
+   +field('역할','<div class="seg2"><button class="'+(R.pos==='member'?'on':'')+'" onclick="setPos(\'member\')">조원</button><button class="'+(R.pos==='leader'?'on':'')+'" onclick="setPos(\'leader\')">조장</button><button class="'+(R.pos==='admin'?'on':'')+'" onclick="setPos(\'admin\')">운영진</button></div>',R.pos==='admin'?'운영진 메뉴(코인 지급·공지·일정 편집 등)가 열려요. 운영진은 운영진 조에 모이고 게임에는 참여하지 않아요.':'')
+   +(R.pos==='admin'?'<p class="note">'+ic('tool','sm')+' 운영진 조 · STAFF 조끼를 입고 있어요</p>':field('소속 조','<div class="tpills">'+TEAMS.map(g=>'<button class="tpill'+(R.team===g.id?' on':'')+'" style="--tc:'+g.color+'" onclick="setTeamReg(\''+g.id+'\')"><i></i>'+g.no+'조'+(g.title?' <small>'+esc(g.title)+'</small>':'')+'</button>').join('')+'</div>'));
+  if(R.pos==='admin'){}
+  else if(R.pos==='leader'){
     h+= ld?'<p class="note warn">'+t.no+'조에는 이미 조장('+dn(ld)+')이 있어요. 다른 조를 골라주세요.</p>'
       :field('조 이름','<input id="r_gtitle" maxlength="10" placeholder="나루토" value="'+esc(R.gtitle)+'" oninput="ui.reg.gtitle=this.value">',"'팀'은 빼고 써주세요. '나루토'라고 쓰면 앱에서 '나루토 팀'으로 보여요.")+field('조 구호','<input id="r_gmotto" maxlength="30" placeholder="소용돌이처럼 다 쓸어간다!" value="'+esc(R.gmotto)+'" oninput="ui.reg.gmotto=this.value">')+'<div class="f"><span>조 색깔</span>'+colorPicker(R.team,R.gcolor&&!colorOwner(R.gcolor,R.team)?R.gcolor:t.color,'reg')+'<small>다른 조장이 먼저 고른 색은 고를 수 없어요.</small></div>';
   } else h+='<p class="note">'+(ld?ic('flag','sm')+' 조장 '+dn(ld)+(t.motto?' · “'+esc(t.motto)+'”':''):'아직 조장이 등록하지 않았어요. 조 이름은 조장이 정해요.')+'</p>';
@@ -3354,7 +3361,7 @@ function regMaker(R){ CUR=R; return makerUI(R)+'<div class="actions"><button cla
 function regIntro(R){ return '<section class="card intro-card"><h3>자기소개</h3><p class="sub">지금 안 써도 돼요. 나중에 [내 정보]에서 쓸 수 있어요.</p>'+introFields(R)+'</section><div class="actions"><button class="btn ghost" onclick="regBack()">'+ic('back')+'이전</button><button class="btn primary" onclick="regDone()">게임 시작!</button></div>'; }
 function regDone(){
   const R=ui.reg; keepIntro(R);
-  const p={id:'u'+Date.now(),dept:R.dept,mascot:R.mascot||mascotFor(R.dept),name:R.name.trim(),title:R.title.trim().replace(/\s*님$/,''),role:R.role||'',team:R.team,pin:R.pin,
+  const p={id:'u'+Date.now(),dept:R.dept,mascot:R.mascot||mascotFor(R.dept),name:R.name.trim(),title:R.title.trim().replace(/\s*님$/,''),role:R.role||'',team:R.pos==='admin'?'staff':R.team,pin:R.pin,
     expr:R.expr,accHead:R.accHead,accFace:R.accFace,accBody:R.accBody,accEtc:R.accEtc||'none',adj:R.adj||{},intro:R.intro.trim(),like:R.like.trim(),food:R.food.trim(),mbti:(R.mbti||'').trim().toUpperCase(),admin:R.pos==='admin',done:true};
   if(R.pos==='leader'){ p.gleader=true; const g=team(R.team); g.title=cleanTeam(R.gtitle); g.motto=R.gmotto.trim(); applyGroupColor(R.team,R.gcolor); refreshGroups(); }
   S.people.push(p); S.me=p.id; ui.reg=null; ui.tab='home'; save(); render(); window.scrollTo(0,0); SFX.fanfare(); toast('입장 완료! <b>'+esc(team(p.team).name)+'</b> 화이팅!');
@@ -3453,14 +3460,14 @@ function peopleView(){ feedSeed(); const PT=ui.ptab||'people';
   if(PT==='feed') return tabs+feedView();
   return tabs+peopleList(); }
 function peopleList(){
-  let ps=S.people.slice(); if(ui.filter==null) ui.filter=me().team; const myT=me().team, tOrd=t=>t===myT?-1:TEAMS.findIndex(x=>x.id===t);
+  let ps=S.people.slice(); if(ui.filter==null) ui.filter=me().team; const myT=me().team, tOrd=t=>t===myT?-1:t==='staff'?99:TEAMS.findIndex(x=>x.id===t);
   if(ui.filter!=='all') ps=ps.filter(p=>p.team===ui.filter);
   if(ui.q) ps=ps.filter(p=>(p.name+p.title+p.dept+p.like+p.food+p.intro+MASCOTS[p.mascot].name+team(p.team).name).toLowerCase().includes(ui.q.trim().toLowerCase()));
   const SO=ui.sort||'name', met={heart:p=>heartsRecv(p.id),badge:p=>badgesOf(p).length,coin:p=>earned(p.id)}[SO];
   if(met){ const v={}; ps.forEach(p=>v[p.id]=met(p)); ps.sort((a,b)=>v[b.id]-v[a.id]||a.name.localeCompare(b.name,'ko')); let r=0,prev=null; ps.forEach((p,k)=>{ if(v[p.id]!==prev){ r=k+1; prev=v[p.id]; } p._rk=v[p.id]>0?r:0; }); }
   else { ps.sort((a,b)=>(ui.filter==='all'&&!ui.q?tOrd(a.team)-tOrd(b.team):0)||(b.role?1:0)-(a.role?1:0)||a.name.localeCompare(b.name,'ko')); ps.forEach(p=>p._rk=0); }
   let h='<div class="search">'+ic('search')+'<input placeholder="이름·부서·취향으로 찾기" value="'+esc(ui.q)+'" oninput="ui.q=this.value;reSearch()"></div>';
-  h+='<div class="filter"><button class="fchip '+(ui.filter===myT?'on':'')+'" onclick="setFilter(\''+myT+'\')"><i style="background:'+team(myT).color+'"></i>우리 조</button><button class="fchip '+(ui.filter==='all'?'on':'')+'" onclick="setFilter(\'all\')">전체 '+S.people.length+'</button>'+TEAMS.filter(t=>t.id!==myT).map(t=>'<button class="fchip '+(ui.filter===t.id?'on':'')+'" onclick="setFilter(\''+t.id+'\')"><i style="background:'+t.color+'"></i>'+esc(t.name)+'</button>').join('')+'</div>';
+  h+='<div class="filter"><button class="fchip '+(ui.filter===myT?'on':'')+'" onclick="setFilter(\''+myT+'\')"><i style="background:'+team(myT).color+'"></i>우리 조</button><button class="fchip '+(ui.filter==='all'?'on':'')+'" onclick="setFilter(\'all\')">전체 '+S.people.length+'</button>'+TEAMS.concat(myT==='staff'?[]:[STAFF]).filter(t=>t.id!==myT).map(t=>'<button class="fchip '+(ui.filter===t.id?'on':'')+'" onclick="setFilter(\''+t.id+'\')"><i style="background:'+t.color+'"></i>'+esc(t.name)+'</button>').join('')+'</div>';
   const SL={name:['이름순',''],heart:['하트순',ic('heart','sm')],badge:['배지순','🏅'],coin:['코인순','<img src="'+COIN3D+'" alt="">']};
   h=h.replace('<div class="search">','<div class="srow"><div class="search">').replace('reSearch()"></div>','reSearch()"></div><div class="psort"><button class="pso'+(met?' on':'')+'" onclick="event.stopPropagation();ui.sortOpen=!ui.sortOpen;render()">'+SL[SO][1]+'<b>'+SL[SO][0]+'</b>▾</button>'+(ui.sortOpen?'<div class="psm">'+Object.keys(SL).map(k=>'<button class="'+(SO===k?'on':'')+'" onclick="ui.sort=\''+k+'\';ui.sortOpen=0;SFX.select();render()">'+SL[k][1]+SL[k][0]+'</button>').join('')+'</div>':'')+'</div></div>');
   let lastT=null; const grp=!met&&ui.filter==='all'&&!ui.q;
@@ -3476,7 +3483,7 @@ let searchT; function reSearch(){ clearTimeout(searchT); searchT=setTimeout(()=>
 let draft=null;
 function mineView(){
   const m=me(); if(!draft||draft.id!==m.id) draft={...m}; CUR=draft; const b=balances(), t=team(m.team);
-  return '<section class="card mehead"><button class="meav" onclick="keepIntro(draft);openMaker()" aria-label="캐릭터 꾸미기">'+avatar(m,'l')+'<i>'+ic('edit')+'</i></button><div><p class="nm">'+dn(m)+' <small>'+(SPECIAL[m.dept]?'':esc(m.dept))+(m.admin?(SPECIAL[m.dept]?'':' · ')+'운영진':'')+'</small></p><span class="pill" style="background:'+t.color+'33">'+esc(t.name)+' · '+coinIc+fmt(b[m.team])+'</span></div></section>'
+  return '<section class="card mehead"><button class="meav" onclick="keepIntro(draft);openMaker()" aria-label="캐릭터 꾸미기">'+avatar(m,'l')+'<i>'+ic('edit')+'</i></button><div><p class="nm">'+dn(m)+' <small>'+(SPECIAL[m.dept]?'':esc(m.dept))+''+'</small></p><span class="pill" style="background:'+t.color+'33">'+esc(t.name)+(isStaff(m)?' · STAFF':' · '+coinIc+fmt(b[m.team]))+'</span></div></section>'
    +'<section class="card adm intro-card" onchange="introAuto()"><h3>자기소개 <small class="svd" id="svd">'+ic('check','xs')+'저장됨</small></h3>'+introFields(draft)+'</section>'
    +'<section class="card"><h3>'+ic('trophy','sm')+' 내 기록</h3><div class="mystat"><div><b>'+fmt(earned(m.id))+'</b><small>딴 코인</small></div><div><b>'+fmt(heartsRecv(m.id))+'</b><small>받은 하트</small></div><div><b>'+fmt(heartsGiven(m.id))+'</b><small>준 하트</small></div><div><b>'+fmt(commentsBy(m.id))+'</b><small>쓴 댓글</small></div></div>'
    +(()=>{ const ls=myLogs(m.id); return '<details class="pf2log mylog"'+(ui.mlogOpen?' open':'')+' ontoggle="ui.mlogOpen=this.open"><summary>'+ic('list','sm')+' 개인 기록 <em>'+ls.length+'</em></summary>'+(ls.length?ls.map(l=>'<div class="feed">'+logIcon(l)+'<div><p>'+esc(l.reason)+'</p><small>'+ago(l.ts)+' · '+esc(label(l.to))+'</small></div><b class="plus">+'+fmt(l.amount)+'</b></div>').join(''):emptyBox('trophy','아직 기록이 없어요','게임에서 활약하면 여기에 쌓여요'))+'</details>'; })()
@@ -3549,7 +3556,7 @@ function personAdmin(pid){ const p=person(pid);
    +field('조','<select onchange="setTeam(\''+p.id+'\',this.value);personAdmin(\''+p.id+'\')">'+TEAMS.map(t=>'<option value="'+t.id+'" '+(t.id===p.team?'selected':'')+'>'+esc(t.name)+'</option>').join('')+'</select>')
    +'<div class="ntog" onclick="'+(p.id===S.me?'toast(\'내 운영진 권한은 여기서 해제할 수 없어요\')':'setAdmin(\''+p.id+'\','+(!p.admin)+');personAdmin(\''+p.id+'\')')+'"><div><b>운영진</b><small>운영진 탭과 일정 편집을 쓸 수 있어요</small></div><i class="sw'+(p.admin?' on':'')+'"></i></div>'
    +'<div class="ntog"><div><b>확인번호</b><small>'+(p.pin?'설정돼 있어요. 잊어버렸으면 초기화하세요.':'초기화됐어요. 다음에 들어올 때 새 번호를 정해요.')+'</small></div>'+(p.pin?'<button class="mini" onclick="pinReset(\''+p.id+'\')">초기화</button>':'<span class="mini ghost">대기 중</span>')+'</div></div>',true); }
-function setAdmin(pid,v){ const p=person(pid); if(p.id===S.me&&!v) return toast('내 운영진 권한은 해제할 수 없어요'); p.admin=!!v; save(); SFX.select(); toast(dn(p)+(v?' 님을 운영진으로 지정했어요':' 님의 운영진 권한을 해제했어요')); if(!$('.sheet')) keepY(render); else render(); }
+function setAdmin(pid,v){ const p=person(pid); if(p.id===S.me&&!v) return toast('내 운영진 권한은 해제할 수 없어요'); p.admin=!!v; if(v){ if(p.team!=='staff') p.prevTeam=p.team; p.team='staff'; p.gleader=false; } else if(p.team==='staff'){ p.team=p.prevTeam&&TEAMS.some(t=>t.id===p.prevTeam)?p.prevTeam:smallestTeam(); } save(); SFX.select(); toast(dn(p)+(v?' 님을 운영진으로 지정했어요':' 님의 운영진 권한을 해제했어요')); if(!$('.sheet')) keepY(render); else render(); }
 function pinReset(pid){ const p=person(pid); if(!confirm(dn(p)+' 님의 확인번호를 초기화할까요?\n다음에 들어올 때 새 번호 4자리를 정하게 돼요.')) return; delete p.pin; save(); SFX.select(); toast('확인번호를 초기화했어요'); personAdmin(pid); }
 function setTeam(pid,t){ const pp=person(pid); if(pp.gleader){ pp.gleader=false; toast(dn(pp)+' 님은 조를 옮겨서 조장에서 해제됐어요'); } pp.team=t; save(); keepY(render); SFX.open(); }
 function toolView(){
@@ -3614,7 +3621,7 @@ window.addEventListener('storage',e=>{
 
 
 /* 지금 할 일 */
-function todoItems(){ const m=me(), out=[]; const W=(id,f)=>typeof withSlot==='function'?withSlot(id,f):f();
+function todoItems(){ const m=me(), out=[]; if(isStaff(m)) return out; const W=(id,f)=>typeof withSlot==='function'?withSlot(id,f):f();
   if(typeof betTodo==='function') W('bet',()=>betTodo()).forEach(t=>{ const r=t.dl?t.dl-Date.now():null; out.push({art:gdef('bet').art,g:'예측 베팅',v:'답하기',t:t.q,s:r!=null?leftTxt(t.dl,1):'',urg:r!=null&&r<1800000,go:"openGame('bet');betPlay('"+t.id+"')"}); });
   ensureGames(); W('photo',()=>{ if(typeof ensureBG==='function') ensureBG();
   if(S.bingo&&gStatus('photo')==='live'){ if(bgOpenUp()){ const empty=BG_CELLS.filter((c,i)=>!bgFinal(i,m.team)).length; if(empty) out.push({art:gdef('photo').art,g:'포토 빙고',v:'사진 올리기',t:'빈칸 '+empty+'개',s:S.bingo.dl?leftTxt(S.bingo.dl,1):'',urg:S.bingo.dl&&S.bingo.dl-Date.now()<3600000,go:"openGame('photo');bgPlay()"}); } else if(bgVote()&&bgLeft()) out.push({art:gdef('photo').art,g:'포토 빙고',v:'투표하기',t:'투표 '+bgLeft()+'칸 남음',s:bgLeft()+'칸',urg:false,go:"openGame('photo');bgPlay();bgSwipe()"}); }
