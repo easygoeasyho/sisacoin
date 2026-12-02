@@ -1326,6 +1326,7 @@ p.bvv{display:flex;align-items:center;justify-content:center;border-color:#444;c
 .ahtd span small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ntplh{font-size:12px;font-weight:800;color:#55514A;margin:2px 2px 7px}.ntplh em{font-style:normal;font-weight:600;color:#8A8477}
 .ntpl button{background:#fff;border:1.5px dashed #D8D1C3;color:#55514A}
+.sheet>.close{position:sticky;top:12px;margin:-37px 0 3px auto;right:auto;box-shadow:0 2px 8px rgba(0,0,0,.12);z-index:5}
 </style>
 </head>
 <body>
@@ -3010,7 +3011,7 @@ function noticeUnread(id){ const n=S.notices.find(x=>x.id===id); if(!n) return; 
   modal(h); }
 function noticeRemind(id){ const n=S.notices.find(x=>x.id===id); n.remind=Date.now(); n.urgent=true; save(); closeModal(); SFX.select(); toast('안 읽은 사람에게 다시 알렸어요'); }
 
-const APP_VER='12-02 14:19';
+const APP_VER='12-02 14:21';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=500;
 const KEY='sisa-ws-sticker-v4';
