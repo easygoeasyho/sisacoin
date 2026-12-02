@@ -1349,6 +1349,7 @@ p.bvv{display:flex;align-items:center;justify-content:center;border-color:#444;c
 .gpsbar{position:absolute;left:12px;right:12px;top:calc(66px + env(safe-area-inset-top));z-index:30;background:#1E1E1C;color:#fff;border-radius:14px;padding:10px 14px;box-shadow:0 6px 18px rgba(0,0,0,.2)}.gpsbar b{display:block;font-size:14px}.gpsbar small{display:block;font-size:12px;opacity:.85;margin-top:2px}
 .rdcard{padding:14px}.rdh{display:flex;align-items:center;gap:10px}.rdb{flex:none;width:44px;height:44px;border-radius:12px;background:#1E1E1C;color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:14px}.rdh b{display:block;font-size:15px}.rdh small{display:block;font-size:12px;color:#8A8477;font-weight:600;margin-top:2px}.rdact{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px}.rdact .btn{min-height:40px;font-size:13px;padding:0 6px}
 .bdclose{margin-top:6px}
+.bthint{font-size:12px;color:#8A8477;font-weight:600;margin:6px 2px 0;line-height:1.45}
 </style>
 </head>
 <body>
@@ -2589,7 +2590,7 @@ function betNewBody(){ const d=BET.d=BET.d||{q:'',unit:'초',cu:'',mode:'prize',
    +field('단위','<div class="btun">'+u+'</div><input id="bn_cu" maxlength="6" placeholder="직접 입력 (예: 그릇, km)" value="'+esc(d.cu)+'" oninput="betD()" style="margin-top:8px">','답 옆에 붙어서 보여요')
    +'<h4>코인은 어떻게?</h4><div class="seg2 btmode"><button'+dis+' class="'+(d.mode==='prize'?'on':'')+'" onclick="betD();BET.d.mode=\'prize\';sheetRedraw()">🎁 상금형</button><button'+dis+' class="'+(d.mode==='pot'?'on':'')+'" onclick="betD();BET.d.mode=\'pot\';sheetRedraw()">💰 판돈형</button></div>'
    +(d.mode==='prize'?'<div class="btcn"><label><span>🥇 1등</span><input id="bn_p1" type="number" inputmode="numeric" value="'+d.p1+'" oninput="betD()"'+dis+'></label><label><span>🥈 2등</span><input id="bn_p2" type="number" inputmode="numeric" value="'+d.p2+'" placeholder="0" oninput="betD()"'+dis+'></label></div>'
-     :'<div class="btcn"><div class="seg2 btpt"><button'+dis+' class="'+(d.pt==='team'?'on':'')+'" onclick="betD();BET.d.pt=\'team\';sheetRedraw()">조당</button><button'+dis+' class="'+(d.pt!=='team'?'on':'')+'" onclick="betD();BET.d.pt=\'person\';sheetRedraw()">1인당</button></div><label><span>판돈</span><input id="bn_st" type="number" inputmode="numeric" value="'+d.stake+'" oninput="betD()"'+dis+'></label></div>')
+     :'<div class="btcn"><div class="seg2 btpt"><button'+dis+' class="'+(d.pt==='team'?'on':'')+'" onclick="betD();BET.d.pt=\'team\';sheetRedraw()">조당</button><button'+dis+' class="'+(d.pt!=='team'?'on':'')+'" onclick="betD();BET.d.pt=\'person\';sheetRedraw()">1인당</button></div><label><span>판돈</span><input id="bn_st" type="number" inputmode="numeric" value="'+d.stake+'" oninput="betD()"'+dis+'></label></div><p class="bthint">'+(d.pt==='team'?'조원이 몇 명 답하든 조마다 판돈을 한 번만 걸어요':'답한 사람 수만큼 걸어요 · 조원 3명이 답하면 그 조는 판돈 ×3')+'</p>')
    +'<h4>예상 범위 <small style="font-weight:600;color:var(--sub);font-size:12px">선택</small></h4><div class="btrng"><input id="bn_lo" type="number" inputmode="decimal" placeholder="최소" value="'+(d.lo??'')+'" oninput="betD()"><span>~</span><input id="bn_hi" type="number" inputmode="decimal" placeholder="최대" value="'+(d.hi??'')+'" oninput="betD()"></div><p class="sub tcp" style="margin:4px 0 0">범위를 벗어난 답에는 "정말요?" 확인을 한 번 더 받아요. 오타 방지용이에요.</p>'
    +'<h4>언제까지?</h4>'+field('베팅 마감','<input id="bn_dl" type="datetime-local" value="'+esc(d.dl)+'" onchange="betD()">','비우면 운영진이 직접 마감해요')
    +(et?'<button class="btn primary full" style="margin-top:6px" onclick="betSaveEdit()">수정 저장</button><button class="btn ghost full" style="margin-top:8px" onclick="BET.d=null;sheetRedraw()">수정 그만두고 새 주제 쓰기</button>':'<button class="btn primary full" style="margin-top:6px" onclick="betAdd()">주제 올리기</button>'); }
@@ -3057,7 +3058,7 @@ function noticeUnread(id){ const n=S.notices.find(x=>x.id===id); if(!n) return; 
   modal(h); }
 function noticeRemind(id){ const n=S.notices.find(x=>x.id===id); n.remind=Date.now(); n.urgent=true; save(); closeModal(); SFX.select(); toast('안 읽은 사람에게 다시 알렸어요'); }
 
-const APP_VER='12-02 16:03';
+const APP_VER='12-02 16:09';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=0;
 const KEY='sisa-ws-sticker-v4';
