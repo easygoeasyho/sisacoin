@@ -1345,6 +1345,10 @@ p.bvv{display:flex;align-items:center;justify-content:center;border-color:#444;c
 .ahsub{margin:6px 4px 0;font-size:12px;color:#8A8477;font-weight:700;text-align:right}.bdp{width:84px}.bdp input{text-align:right}.bddone{font-style:normal;font-size:10.5px;background:#EEE9DF;color:#8A8477;border-radius:99px;padding:1px 6px;margin-left:4px}.bdg.barn{background:#FFF8E6;border-radius:12px;padding:10px 12px;margin-top:8px}.potg{background:#FFF3C4!important;color:#8A5A00!important}
 .ggsrc{padding:10px 0;border-top:1px solid #EEE9DF}.ggsrc>p{font-size:13px;font-weight:800;margin:0 0 8px}.ggsrc .seg2{margin-bottom:6px}.ggsrc .seg2 button{font-size:12.5px;padding:0 4px}.ggsrc small{display:block;font-size:12px;color:#8A8477;line-height:1.45}
 .stfhat .pa{visibility:hidden}.stfhat small{display:block;font-size:12px;color:#8A8477;margin:-2px 4px 4px}
+#netbar{position:fixed;left:50%;transform:translateX(-50%);top:8px;z-index:95;width:calc(100% - 24px);max-width:456px;border-radius:14px;padding:10px 14px;box-shadow:0 6px 18px rgba(0,0,0,.18);background:#1E1E1C;color:#fff}#netbar.slow{background:#FFF1D6;color:#5A3D00}#netbar b{display:block;font-size:14px}#netbar small{display:block;font-size:12px;opacity:.85;margin-top:2px}
+.gpsbar{position:absolute;left:12px;right:12px;top:calc(66px + env(safe-area-inset-top));z-index:30;background:#1E1E1C;color:#fff;border-radius:14px;padding:10px 14px;box-shadow:0 6px 18px rgba(0,0,0,.2)}.gpsbar b{display:block;font-size:14px}.gpsbar small{display:block;font-size:12px;opacity:.85;margin-top:2px}
+.rdcard{padding:14px}.rdh{display:flex;align-items:center;gap:10px}.rdb{flex:none;width:44px;height:44px;border-radius:12px;background:#1E1E1C;color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:14px}.rdh b{display:block;font-size:15px}.rdh small{display:block;font-size:12px;color:#8A8477;font-weight:600;margin-top:2px}.rdact{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px}.rdact .btn{min-height:40px;font-size:13px;padding:0 6px}
+.bdclose{margin-top:6px}
 </style>
 </head>
 <body>
@@ -1874,7 +1878,7 @@ function gSetDraw(){ const id=GS.id, g=gdef(id), T=GSET_TABS[kindOf(id)]||[['inf
   let el=$('#thset'); if(!el){ el=document.createElement('div'); el.id='thset'; el.className='thset adm'; document.body.appendChild(el); } el.dataset.g=id;
   const prevH=(el.querySelector('.tsb')||{}).offsetHeight||0; el.innerHTML='<div class="tsb"><div class="tsh"><b>⚙️ '+esc(g.name)+' 설정</b><button onclick="gSetClose()" aria-label="닫기">'+ic('x')+'</button></div>'+(T.length>1?'<div class="ttab">'+T.map(t=>'<button class="'+(GS.tab===t[0]?'on':'')+'" onclick="GS.tab=\''+t[0]+'\';gSetDraw()">'+t[1]+'</button>').join('')+'</div>':'')+'<div class="tsc">'+body+'</div></div>'; sheetKeep(el,prevH); }
 
-function gStatus(id){ const st=S.games[id].status; if(kindOf(id)==='bet'){ const T=withSlot(id,()=>(S.bet&&S.bet.topics)||[]); if(T.some(t=>betStat(t)!=='done')) return 'live'; if(T.length&&st==='soon') return 'done'; } return st; }
+function gStatus(id){ const st=S.games[id].status; if(kindOf(id)==='bet'){ if(st==='done') return 'done'; const T=withSlot(id,()=>(S.bet&&S.bet.topics)||[]); if(T.some(t=>betStat(t)!=='done')) return 'live'; if(T.length&&st==='soon') return 'done'; } return st; }
 
 /* 게임 화면 공통: 규칙 보기 · 운영진 메뉴 접기 */
 const G_RULES={
@@ -1926,7 +1930,7 @@ function thStart(){
   if(TH.watch!==null) navigator.geolocation.clearWatch(TH.watch);
   TH.sim=false; TH.err='위치를 찾는 중이에요…'; thPaint();
   TH.watch=navigator.geolocation.watchPosition(p=>{ if(TH.sim) return; const first=!TH.pos; TH.pos={lat:p.coords.latitude,lng:p.coords.longitude}; TH.acc=p.coords.accuracy; TH.err=''; if(first&&$('#play')){ MP.c={...TH.pos}; } thPaint(); },
-    e=>{ TH.err=e.code===1?'위치 권한이 꺼져 있어요. 설정에서 허용해 주세요':'위치를 가져오지 못했어요'; thPaint(); },{enableHighAccuracy:true,maximumAge:2000,timeout:15000});
+    e=>{ TH.err=e.code===1?'위치 권한이 꺼져 있어요|휴대폰 설정 → 사용 중인 브라우저(사파리·크롬) → 위치를 \'허용\'으로 바꿔 주세요':e.code===3?'위치를 찾는 데 오래 걸려요|잠시 기다리거나 와이파이를 켜면 더 빨라져요':'GPS 신호를 못 잡고 있어요|건물 밖, 하늘이 잘 보이는 곳으로 이동해 보세요'; thPaint(); },{enableHighAccuracy:true,maximumAge:2000,timeout:15000});
 }
 function thArrows(){ const n=Date.now(); if(n-(TH.arT||0)<200) return; TH.arT=n; if($('#pradar')&&S.th&&S.th.state==='live') thDet(); }
 const thSpot=id=>S.th.spots.find(s=>s.id===id);
@@ -2294,6 +2298,13 @@ function thCfgLive(){ if(!S.th) return; const C=S.th.cfg, rd=id=>Number(($('#'+i
   Object.keys(map).forEach(id=>{ if(!$('#'+id)) return; const v=rd(id); if(v>=0&&!isNaN(v)) C[map[id]]=v; }); const ce=$('#tc_ctr'); if(ce) C.ctrText=ce.value; if(S.th.state==='ready') S.th.spots.forEach(s=>{ if(s.kind==='coin') s.coin=C.coin; else if(s.kind==='jack') s.coin=Math.round(C.coin*2.5); }); save();
   const b=$('#thsumbox'); if(b) b.innerHTML=thSumBody(); }
 
+/* GPS 상태 안내 바 */
+function thGpsBar(){ const pl=document.getElementById('play'); if(!pl) return; let el=pl.querySelector('.gpsbar'); let t=TH.err||'';
+  if(!t&&!TH.sim&&TH.acc&&TH.acc>60) t='위치가 정확하지 않아요 (±'+Math.round(TH.acc)+'m)|하늘이 잘 보이는 곳으로 가면 정확해져요';
+  if(!t&&navigator.onLine===false) t='인터넷 연결이 끊겼어요|지도가 안 보일 수 있어요. 보물을 주운 기록은 연결되면 다시 보내요';
+  if(!t){ if(el) el.remove(); return; } if(!el){ el=document.createElement('div'); el.className='gpsbar'; pl.appendChild(el); } const [a,b]=t.split('|'); el.innerHTML='<b>'+esc(a)+'</b>'+(b?'<small>'+esc(b)+'</small>':''); }
+{ const _thp=thPaint; thPaint=function(){ const r=_thp.apply(this,arguments); try{ thGpsBar(); }catch(e){} return r; }; }
+
 /* ================= 포토 빙고 빙고 ================= */
 const BG_LV={1:{s:'★',c:50},2:{s:'★★',c:50},3:{s:'★★★',c:50}};
 const BG_BONUS={line:150}; const BG_PB={line:50,sp:100};
@@ -2488,7 +2499,7 @@ const BET_UNITS=['초','분','보','명','개','잔','번','cm','원'];
 let BET={view:null,d:null};
 function ensureBet(){ if(!S.bet) S.bet={topics:[]}; return S.bet; }
 function betT(id){ return ensureBet().topics.find(t=>t.id===id); }
-function betOpen(t){ return t.state==='open'&&!(t.dl&&Date.now()>t.dl); }
+function betOpen(t){ return t.state==='open'&&!(t.dl&&Date.now()>t.dl)&&!(S.games&&S.games[BET_GID]&&S.games[BET_GID].status==='done'); }
 function betStat(t){ return t.state==='done'?'done':betOpen(t)?'open':'closed'; }
 const BET_ST={open:'🟢 베팅 중',closed:'⏸ 마감',done:'✅ 결과 공개'};
 function betLeft(t){ if(!t.dl) return ''; return t.dl<=Date.now()?'마감 시각 지남':leftTxt(t.dl); }
@@ -2841,7 +2852,7 @@ function budView(){ const B=ensureBud(), st=envStat(), o=budPlan();
    +'<div class="bdrow"><span>1코인 가치</span>'+num('wpc',B.wpc,'원')+'</div>'
    +'<div class="bdsum"><div><small>차수당 발행</small><b>'+coinIc+fmt(budBase())+'</b></div><div><small>시작 코인</small><b>0</b></div><div><small>은행 지금</small><b>'+fmt(balances().bank)+'</b></div></div></section>';
   h+='<section class="card"><h3>② 봉투 · 게임별 상금 주머니</h3><p class="sub">게임은 자기 봉투에서만 상금을 줘요. 게임이 끝나고 남은 코인은 곳간으로 가요.</p>'
-   +BUD_GAMES.concat('guer').map(k=>'<div class="bdg'+(k==='guer'?' res':'')+'"><div class="bdgh"><b>'+ic(ENV_IC[k],'sm')+' '+ENV_NAME[k]+(envDone(k)?' <em class="bddone">끝남</em>':'')+'</b>'+pctIn(k)+'<em>'+coinIc+fmt(st.A[k])+'</em></div>'+bar(k)+'</div>').join('')
+   +BUD_GAMES.concat('guer').map(k=>'<div class="bdg'+(k==='guer'?' res':'')+'"><div class="bdgh"><b>'+ic(ENV_IC[k],'sm')+' '+ENV_NAME[k]+(envDone(k)?' <em class="bddone">끝남</em>':'')+'</b>'+pctIn(k)+'<em>'+coinIc+fmt(st.A[k])+'</em></div>'+bar(k)+(k!=='guer'&&!envDone(k)&&S.games&&S.games[k]?'<button class="mini bdclose" onclick="gClose(\''+k+'\')">마감 → 곳간</button>':'')+'</div>').join('')
    +'<div class="bdg barn"><div class="bdgh"><b>'+ic('gift','sm')+' 곳간</b><em>'+coinIc+fmt(st.barn)+'</em></div><small class="bdu">차감 '+fmt(st.ded)+' + 끝난 봉투 남은 코인 '+fmt(st.leftover)+' − 지급 '+fmt(st.U.barn)+' − 돌발 예산으로 '+fmt(budMoved())+'</small></div></section>';
   h+='<section class="card"><h3>③ 게임 안 등수별 상금 <small class="hhint">자동 계산</small></h3><div class="bdrow"><span>1·2·3등 비율</span><span class="bdin r3">'+[0,1,2].map(k=>'<input type="number" inputmode="numeric" value="'+B.ratio[k]+'" onchange="S.budget.ratio['+k+']=+this.value;budAuto();save();keepY(render)">').join('<i>:</i>')+'</span></div>'
    +[['rec','레크레이션 예정 종목'],['bet','예측 베팅 예정 주제'],['wanted','현상 수배 예정 건수'],['guer','돌발 게임 예정']].map(([k,l])=>'<div class="bdrow"><span>'+l+'</span>'+num('plan',B.plan[k],'개',k)+'</div>').join('')
@@ -2861,7 +2872,7 @@ function budApply(){ budAuto(); save(); render(); }
 /* ================= 체험: 모든 게임이 중반 이상 진행된 상태 만들기 ================= */
 function midDemo(btn){
   if(btn&&btn.dataset.sure!=='1'){ btn.dataset.sure='1'; btn.textContent='한 번 더 누르면 지금 데이터를 지우고 만들어요'; btn.classList.add('danger'); SFX.error(); return; }
-  const keep=S.me; S=seed(); refreshGroups(); syncSlots(); S.me=keep; if(!me()) S.me='p0'; ensureGames();
+  const keep=S.me, kr=S.round; S=seed(); S.round=kr; if(S.sched) S.sched.start=ROUNDS[kr||'A'].start; refreshGroups(); syncSlots(); S.me=keep; if(!me()) S.me='p0'; ensureGames();
   const now=Date.now(), rnd=a=>a[Math.floor(Math.random()*a.length)], ago=m=>now-m*60000, by=me().name;
   const ppl=t=>S.people.filter(p=>p.team===t), tid=TEAMS.map(t=>t.id);
   syncTotal(); budAuto(); const pay=(to,amt,reason,game,pid,ts)=>{ amt=envCap(amt,envOfGame(game)); if(amt<=0) return null; const lid='l'+(S.n++); S.logs.push({id:lid,ts:ts||now,from:'bank',to,amount:amt,reason,by,undone:false,game,pid}); return lid; };
@@ -2895,7 +2906,7 @@ function midDemo(btn){
   /* 4. 현상 수배: 5건 중 3건 검거 */
   ensureWD(); S.wanted.ms=[];
   ['좋아하는 음식이 떡볶이인 사람','오늘 흰 양말 신은 사람','생일이 3월인 사람','MBTI가 E로 시작하는 사람','입사 10년 차 이상인 사람'].forEach((q,i)=>{ const x={id:'w'+now.toString(36)+i,q,coin:30,ts:ago(40-i*7),state:'open'};
-    if(i<3){ const p=rnd(S.people), tg=rnd(S.people.filter(o=>o.team!==p.team)); x.state='done'; x.dts=x.ts+(60+Math.random()*200)*1000; x.win={pid:p.id,target:tg.id}; x.lid=pay(p.team,30,'현상 수배 · '+q+' ('+p.name+')','wanted',p.id,x.dts); }
+    if(i<3){ const p=rnd(S.people.filter(o=>o.team!=='staff')), tg=rnd(S.people.filter(o=>o.team!==p.team&&o.team!=='staff')); x.state='done'; x.dts=x.ts+(60+Math.random()*200)*1000; x.win={pid:p.id,target:tg.id}; x.lid=pay(p.team,30,'현상 수배 · '+q+' ('+p.name+')','wanted',p.id,x.dts); }
     S.wanted.ms.push(x); });
   S.games.wanted.status='live';
   /* 5. 레크레이션: 3종목 기록 */
@@ -2916,7 +2927,7 @@ const SCH_SEED=()=>({start:'2027-03-21',days:[
  {title:'고베',items:[['09:00','버스 집합 · 고베 이동','리조트 정문','','',1],['18:30','포토 빙고 투표','','','photo',0]]},
  {title:'귀국',items:[['10:00','공항 이동','','','',0]]}
 ].map(d=>({title:d.title,items:d.items.map(x=>({id:'s'+Math.random().toString(36).slice(2,8),t:x[0],title:x[1],place:x[2],memo:x[3],game:x[4],meet:!!x[5],old:'',link:x[6]||'',linkName:x[7]||''}))}))});
-function ensureSched(){ if(!S.sched) S.sched=SCH_SEED(); if(!S.notices) S.notices=[]; S.sched.days.forEach(d=>d.items.forEach(it=>{ if(it.link===undefined){ it.link=it.title==='오츠카 국제미술관'?'https://o-museum.or.jp/':''; it.linkName=it.link?'홈페이지':''; } if(it.memoHot===undefined) it.memoHot=/여권/.test(it.memo||''); })); }
+function ensureSched(){ if(!S.sched){ S.sched=SCH_SEED(); if(typeof ROUNDS!=='undefined') S.sched.start=ROUNDS[S.round||'A'].start; } if(!S.notices) S.notices=[]; S.sched.days.forEach(d=>d.items.forEach(it=>{ if(it.link===undefined){ it.link=it.title==='오츠카 국제미술관'?'https://o-museum.or.jp/':''; it.linkName=it.link?'홈페이지':''; } if(it.memoHot===undefined) it.memoHot=/여권/.test(it.memo||''); })); }
 const SCH_W='일월화수목금토';
 function schDate(i){ const d=new Date(S.sched.start+'T00:00:00'); d.setDate(d.getDate()+i); return d; }
 function schToday(){ const d0=new Date(S.sched.start+'T00:00:00'), n=new Date(); const i=Math.floor((new Date(n.getFullYear(),n.getMonth(),n.getDate())-d0)/864e5); return i>=0&&i<S.sched.days.length?i:-1; }
@@ -3046,7 +3057,7 @@ function noticeUnread(id){ const n=S.notices.find(x=>x.id===id); if(!n) return; 
   modal(h); }
 function noticeRemind(id){ const n=S.notices.find(x=>x.id===id); n.remind=Date.now(); n.urgent=true; save(); closeModal(); SFX.select(); toast('안 읽은 사람에게 다시 알렸어요'); }
 
-const APP_VER='12-02 15:42';
+const APP_VER='12-02 16:01';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=0;
 const KEY='sisa-ws-sticker-v4';
@@ -3184,6 +3195,7 @@ let S;
 function load(){ try{ const s=localStorage.getItem(KEY); return s?JSON.parse(s):null; }catch(e){ return null; } }
 function save(){ if(typeof checkBadges==='function') checkBadges(); try{ const {me,...rest}=S; localStorage.setItem(KEY,JSON.stringify(rest)); localStorage.setItem(KEY+'-me',me||''); }catch(e){} }
 S=load()||seed(); refreshGroups();
+if(!S.round){ S.round='A'; if(S.sched&&S.sched.start==='2027-03-21') S.sched.start='2027-03-14'; }
 (S.people||[]).forEach((p,i)=>{ if(p.mbti===undefined&&p.color){ const M=['ENFP','INFP','ESTJ','ISTJ','ENTP','INTJ','ESFJ','ISFJ','ENFJ','INTP','ESFP','ISTP']; p.mbti=M[[...p.id].reduce((a,c)=>a+c.charCodeAt(0),i)%M.length]; delete p.color; } });
 try{ S.me=localStorage.getItem(KEY+'-me')||null; }catch(e){ S.me=null; }
 
@@ -3577,7 +3589,7 @@ function randomEvent(){
 }
 function resetAll(btn){
   if(btn.dataset.sure!=='1'){ btn.dataset.sure='1'; btn.textContent='한 번 더 누르면 초기화돼요'; btn.classList.add('danger'); SFX.error(); return; }
-  const keep=S.me; S=seed(); refreshGroups(); initBadges(); S.me=keep; if(!me()) S.me='p0'; ui.adminTab='home'; save(); render(); SFX.undo(); toast('초기화했어요');
+  const keep=S.me, kr=S.round; S=seed(); S.round=kr; if(S.sched) S.sched.start=ROUNDS[kr||'A'].start; refreshGroups(); initBadges(); S.me=keep; if(!me()) S.me='p0'; ui.adminTab='home'; save(); render(); SFX.undo(); toast('초기화했어요');
 }
 
 /* --- 모달 --- */
@@ -3710,6 +3722,32 @@ function coinRules(){ const B=S.budget||BUD0, w=B.wpc||50, el=document.createEle
    +row('🏆','코인이 가장 많은 조가 우승','조 코인은 현황 탭에서 실시간으로 볼 수 있어요.')+'</div>';
   document.body.appendChild(el); SFX.open(); }
 
+/* --- 차수 (A조 · B조) : 차수마다 기록을 따로 보관, 지우지 않음 --- */
+const ROUNDS={A:{label:'A조',start:'2027-03-14',range:'3/14 ~ 3/17'},B:{label:'B조',start:'2027-03-21',range:'3/21 ~ 3/24'}};
+const RKEY=r=>KEY+'-round-'+r;
+const roundSnap=()=>{ const {me,...rest}=S; return rest; };
+const roundStored=r=>{ try{ const x=localStorage.getItem(RKEY(r)); return x?JSON.parse(x):null; }catch(e){ return null; } };
+function roundFresh(to,prev){ const n=seed(); n.round=to; n.logs=[]; n.badgeEvents=[]; n.notices=[]; n.feed=[]; n.comments=[]; n.hearts={}; n.adminPin=prev.adminPin; if(prev.budget){ n.budget=JSON.parse(JSON.stringify(prev.budget)); n.budget.moves=[]; n.budget.topups=[]; } n.coinCfg=null; if(prev.sched){ n.sched=JSON.parse(JSON.stringify(prev.sched)); n.sched.start=ROUNDS[to].start; } return n; }
+function roundSwitch(to){ if(to===S.round) return; const has=!!roundStored(to), L=ROUNDS[to].label, C=ROUNDS[S.round].label;
+  if(!confirm(has?L+' 기록으로 전환할까요?\n'+C+' 기록은 그대로 보관돼요.':L+'를 새로 시작할까요?\n'+C+' 기록(코인·사진·한마디·공지)은 지우지 않고 그대로 보관돼요.\n'+L+'는 0코인, 빈 기록에서 시작해요.')) return;
+  try{ localStorage.setItem(RKEY(S.round),JSON.stringify(roundSnap())); }catch(e){ SFX.error(); return toast('저장 공간이 부족해서 전환할 수 없어요. 먼저 기록을 내보내 주세요'); }
+  const keep=S.me, prev=S, st0=roundStored(to); S=st0||roundFresh(to,prev); S.round=to; if(!st0&&typeof checkBadges==='function'){ checkBadges(true); S.badgeEvents=[]; } refreshGroups(); if(typeof syncSlots==='function') syncSlots(); syncTotal(); S.me=(S.people||[]).some(p=>p.id===keep)?keep:((S.people||[]).find(p=>p.admin)||{}).id||null; ui.adminTab='home'; save(); SFX.fanfare(); render(); toast('<b>'+L+'</b>로 전환했어요'); }
+function exportAll(){ const out={app:'시사코인 대항전',exportedAt:new Date().toISOString(),rounds:{}}; Object.keys(ROUNDS).forEach(r=>{ const x=r===S.round?roundSnap():roundStored(r); if(x) out.rounds[r]=x; });
+  const blob=new Blob([JSON.stringify(out)],{type:'application/json'}), a=document.createElement('a'), dt=new Date(); a.href=URL.createObjectURL(blob); a.download='시사코인_워크샵기록_'+dt.getFullYear()+String(dt.getMonth()+1).padStart(2,'0')+String(dt.getDate()).padStart(2,'0')+'.json'; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },500);
+  toast('A조·B조 기록을 파일로 내보냈어요 (사진 포함)'); }
+function roundCard(){ const cur=S.round||'A', oth=cur==='A'?'B':'A', R0=ROUNDS[cur], has=!!roundStored(oth);
+  return '<section class="card rdcard"><div class="rdh"><span class="rdb">'+R0.label+'</span><div><b>지금 '+R0.label+' 진행 중</b><small>'+R0.range+' · 코인·사진·기록은 차수마다 따로 보관돼요</small></div></div>'
+   +'<div class="rdact"><button class="btn ghost" onclick="roundSwitch(\''+oth+'\')">'+(has?ROUNDS[oth].label+' 기록으로 전환':ROUNDS[oth].label+' 시작하기')+'</button><button class="btn ghost" onclick="exportAll()">'+ic('down','sm')+' 전체 기록 내보내기</button></div></section>'; }
+/* 게임 마감: 남은 상금은 곳간으로 */
+function gClose(k){ ensureGames(); const g=gdef(k), st=S.games[k]; if(!st||gStatus(k)==='done') return; const left=envLeft(k);
+  let warn=''; if(k==='bet'){ const n=((S.bet&&S.bet.topics)||[]).filter(t=>betStat(t)!=='done').length; if(n) warn='\n아직 정답을 안 낸 주제 '+n+'개는 정산 없이 닫혀요.'; }
+  if(k==='photo'&&S.bingo&&S.bingo.state!=='done') warn='\n빙고 결과를 확정하지 않아서 빙고 상금은 나가지 않아요.';
+  if(k==='treasure'&&S.th&&S.th.state==='live') warn='\n진행 중인 보물찾기가 바로 끝나요.';
+  if(!confirm(g.name+' 게임을 마감할까요?\n남은 상금 '+fmt(left)+'코인은 곳간으로 가요.'+warn)) return;
+  if(k==='treasure'&&S.th&&S.th.state==='live'){ S.th.state='done'; if(typeof thArchive==='function') thArchive(); }
+  if((k==='wanted'||k==='rec')&&typeof mScore==='function'&&mScore(k).L.length){ const {tot,L}=mScore(k); st.results=[{id:'r'+Date.now(),ts:Date.now(),by:'누적 코인 집계',ranks:L.slice(0,3).map(t=>({team:t,coin:tot[t]||0})),logIds:[],auto:1}]; }
+  st.status='done'; save(); SFX.fanfare(); toast('<b>'+esc(g.name)+'</b> 마감 · '+fmt(left)+'코인이 곳간으로 갔어요'); render(); }
+
 /* --- 운영진 · 한눈에 --- */
 function admHome(){ ensureGames(); ensureSched(); const b=balances(), T=schToday();
   const live=allGames().filter(g=>S.games[g.id]&&gStatus(g.id)==='live'&&kindOf(g.id)!=='bet');
@@ -3719,8 +3757,11 @@ function admHome(){ ensureGames(); ensureSched(); const b=balances(), T=schToday
   const td=[];
   (S.notices||[]).slice().sort((x,y)=>y.ts-x.ts).filter(n=>Date.now()-n.ts<48*3600e3).forEach(n=>{ const tg=n.target==='all'?S.people:S.people.filter(p=>p.team===n.target), un=tg.filter(p=>!(n.reads||[]).includes(p.id)).length;
     if(un) td.push(['mega','<b onclick="noticeUnread(\''+n.id+'\')">공지 안 읽음 '+un+'명 ›</b>',esc(n.title)+' · '+(n.urgent?'긴급 · ':'')+ago(n.ts),'다시 알리기','noticeRemind(\''+n.id+'\');render()',1]); });
+  { const TT=schToday(), N=S.sched.days.length, n0=new Date(), endD=Math.round((new Date(n0.getFullYear(),n0.getMonth(),n0.getDate())-schDate(N-1))/864e5); if(TT===N-1||endD>0){ BUD_GAMES.filter(k=>S.games[k]&&gStatus(k)!=='done').forEach(k=>td.push(['flag',esc(ENV_NAME[k])+' 아직 안 닫힘','남은 상금 '+fmt(envLeft(k))+'코인 → 마감하면 곳간으로','마감','gClose(\''+k+'\')',1])); }
+    if(es.barn>0) td.push(['gift','곳간 '+fmt(es.barn)+'코인','마지막 돌발 게임 상금으로 나눠 줄 수 있어요','나눠 주기',"ui.gg=null;ui.adminTab='guer';render();setTimeout(()=>ggSrc('barn'),0)",0]); }
   live.forEach(g=>td.push(['dice',esc(g.name)+' 진행 중',esc(g.place||''),'바로가기 ›','go(\'games\');openGame(\''+g.id+'\')',0]));
   allGames().filter(g=>kindOf(g.id)==='bet').forEach(g=>{ const k=withSlot(g.id,()=>((S.bet&&S.bet.topics)||[]).filter(t=>betStat(t)==='closed').length); if(k) td.push(['flag',esc(g.name)+' 정답 입력 '+k+'개','마감됐어요 · 정답을 넣어야 정산돼요','정산 ›','go(\'games\');openGame(\''+g.id+'\')',0]); });
+  h+=roundCard();
   h+='<p class="ahh">지금 챙길 일</p><div class="ahtd">'+(td.length?td.map(x=>'<div><i>'+ic(x[0])+'</i><span>'+x[1]+'<small>'+x[2]+'</small></span><button class="'+(x[5]?'':'l')+'" onclick="'+x[4]+'">'+x[3]+'</button></div>').join(''):'<p class="ahnone">지금 챙길 일이 없어요 👍</p>')+'</div>';
   const G=[['mega','공지','보낸 공지 '+(S.notices||[]).length+'개 · 확인 현황',"ui.adminTab='ntc';render()"],['coin','코인','지급 · 차감 · 뺏기',"ui.adminTab='coin';render()"],['cal','일정 편집','일정 탭에서 바로 고쳐요',"ui.schEdit=true;go('sched')"],['bolt','돌발 게임','현장 미션 열기',"ui.adminTab='guer';render()"],['chart','예산','봉투 · 곳간 · 충전',"ui.adminTab='bud';render()"],['list','기록','코인 내역 · 되돌리기',"ui.adminTab='log';render()"],['users','사람','조 배정 · 운영진 지정',"ui.adminTab='team';render()"],['tool','체험','테스트 도구',"ui.adminTab='tool';render()"]];
   h+='<p class="ahh">관리</p><div class="ahgr">'+G.map(x=>'<button onclick="'+x[3]+';window.scrollTo(0,0)"><em>'+ic(x[0])+'</em>'+x[1]+'<small>'+x[2]+'</small></button>').join('')+'</div>';
@@ -3750,6 +3791,13 @@ function qcGo(skip){ if(!skip) qcKeep(); const q=ui.qc; if(!q.team){ SFX.error()
   closeModal(); transfer(q.team,'bank',q.amt,r); }
 
 function badgeNews(){ const BE=(S.badgeEvents||[]).filter(e=>person(e.pid)&&BADGES[e.badge]).sort((x,y)=>y.ts-x.ts); modal('<h2>배지 소식 <span class="cnt2">'+BE.length+'</span></h2><div class="feedsec bnl">'+BE.map(badgeFeed).join('')+'</div>'); }
+
+/* 통신 상태 안내 */
+function netBar(){ let el=document.getElementById('netbar'); const off=navigator.onLine===false, c=navigator.connection, slow=!off&&c&&/2g/.test(c.effectiveType||'');
+  if(!off&&!slow){ if(el) el.remove(); return; } if(!el){ el=document.createElement('div'); el.id='netbar'; document.body.appendChild(el); }
+  el.className=off?'off':'slow'; el.innerHTML=off?'<b>인터넷 연결이 끊겼어요</b><small>와이파이나 데이터를 확인해 주세요. 다시 연결되면 자동으로 이어져요</small>':'<b>인터넷이 느려요</b><small>사진 올리기가 오래 걸릴 수 있어요. 가능하면 와이파이를 켜 주세요</small>'; }
+window.addEventListener('online',()=>{ netBar(); toast('인터넷이 다시 연결됐어요'); }); window.addEventListener('offline',netBar);
+try{ navigator.connection&&navigator.connection.addEventListener('change',netBar); }catch(e){} setTimeout(netBar,500);
 
 /* ================= 개인 코인 · 하트 · 댓글 · 배지 ================= */
 const BADGE_RULE={champ:300,ace:100,warm:30,cmt:10,star:30};
