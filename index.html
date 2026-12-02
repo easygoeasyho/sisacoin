@@ -1723,7 +1723,7 @@ function useSlot(id){ const kind=kindOf(id), key=SLOT_KEYS[kind]; if(!key) retur
 function withSlot(id,fn){ const kind=kindOf(id), prev=(S.slotOwner||{})[kind]||kind; useSlot(id); try{ return fn(); } finally{ useSlot(gdef(prev)?prev:kind); } }
 const allGames=()=>GAME_DEFS.concat(S.custom||[]);
 const gdef=id=>allGames().find(x=>x.id===id);
-const isCardGame=g=>!!g.prize&&g.prize!=='coin';
+const isCardGame=g=>false;
 const ST_LABEL={soon:'예정',live:'진행 중',done:'종료'};
 function ensureGames(){ if(!S.games){ S.games={}; } allGames().forEach(g=>{ if(!S.games[g.id]) S.games[g.id]={status:g.custom&&!g.type?'live':'soon',results:[]}; }); if(!S.th&&typeof ensureTH==='function') ensureTH(); }
 let gameFilter='all', gameUnit='all';
@@ -1930,7 +1930,7 @@ async function thHide(){
   const out=[]; let tries=0; const gap=Math.max(50,Math.min(120,R*1.6/Math.sqrt(N)));
   while(out.length<N&&tries<N*400){ tries++; const p=segs?thPickOnSegs(segs,C.center,R):thRandIn(C.center,R);
     if(thDist(C.center,p)>R) continue; if(out.some(q=>thDist(q,p)<gap*(tries>N*200?.6:1))) continue; out.push(p); }
-  S.th.spots=out.map((p,i)=>{ const r=Math.random(), k=r<.6?'coin':r<.75?'jack':r<.85?'trap':'card';
+  S.th.spots=out.map((p,i)=>{ const r=Math.random(), k=r<.75?'coin':r<.9?'jack':'trap';
     return {id:'t'+Date.now().toString(36)+i,lat:p.lat,lng:p.lng,kind:k,coin:k==='coin'?C.coin:k==='jack'?Math.round(C.coin*2.5):0,card:k==='card'?(Math.random()<.5?'steal':'shield'):null,found:null}; });
   S.th.saved=null; S.th.news=[]; S.th.skills={}; S.th.jam={}; S.th.boost={}; S.th.pulse={}; S.th.trail={};
   S.th.state='ready'; S.th.gold=null; S.th.endAt=0; S.games[TH_GID].status='soon'; save(); SFX.coin();
@@ -2831,7 +2831,7 @@ function midDemo(btn){
   const pay=(to,amt,reason,game,pid,ts)=>{ if(amt<=0) return null; const lid='l'+(S.n++); S.logs.push({id:lid,ts:ts||now,from:'bank',to,amount:amt,reason,by,undone:false,game,pid}); return lid; };
   /* 1. 보물찾기: 40분 중 22분 지남, 보물 절반 이상 발견 */
   ensureTH(); const C=S.th.cfg; C.center={lat:34.07035,lng:134.5465};
-  S.th.spots=Array.from({length:C.count},(_,i)=>{ const p=thRandIn(C.center,C.radius*.9), r=Math.random(), k=r<.6?'coin':r<.75?'jack':r<.85?'trap':'card';
+  S.th.spots=Array.from({length:C.count},(_,i)=>{ const p=thRandIn(C.center,C.radius*.9), r=Math.random(), k=r<.75?'coin':r<.9?'jack':'trap';
     return {id:'t'+now.toString(36)+i,lat:p.lat,lng:p.lng,kind:k,coin:k==='coin'?C.coin:k==='jack'?Math.round(C.coin*2.5):0,card:k==='card'?(Math.random()<.5?'steal':'shield'):null,found:null}; });
   S.th.spots.forEach((s,i)=>{ if(Math.random()>.6) return; const t=rnd(tid), p=rnd(ppl(t)); if(!p) return; const ts=ago(2+Math.random()*20);
     const lid=pay(t,s.coin,'보물찾기 · '+(s.kind==='jack'?'대박 보물':'보물'),'treasure',p.id,ts); s.found={team:t,pid:p.id,ts,lid,got:s.coin};
@@ -3010,7 +3010,7 @@ function noticeUnread(id){ const n=S.notices.find(x=>x.id===id); if(!n) return; 
   modal(h); }
 function noticeRemind(id){ const n=S.notices.find(x=>x.id===id); n.remind=Date.now(); n.urgent=true; save(); closeModal(); SFX.select(); toast('안 읽은 사람에게 다시 알렸어요'); }
 
-const APP_VER='12-02 14:10';
+const APP_VER='12-02 14:19';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=500;
 const KEY='sisa-ws-sticker-v4';
@@ -3132,7 +3132,7 @@ function seed(){
   const groups=defaultGroups();
   [['스다치','상큼하게 이긴다!'],['나루토','소용돌이처럼 다 쓸어간다'],['아와오도리','춤추듯 즐겁게, 코인은 진지하게'],['고베규','최고급만 모은다']].forEach(([t,m],k)=>{ groups[k].title=t; groups[k].motto=m; groups[k].name=t+' 팀';
     const ld=people.find(p=>p.team===groups[k].id&&!p.admin&&!p.role); if(ld) ld.gleader=true; });
-  const demo=[['bank','t2',120,'보물찾기 1등 (연습 라운드)'],['bank','t5',80,'보물찾기 2등 (연습 라운드)'],['t1','t3',50,'뺏기 카드'],['bank','t4',60,'현상수배 성공'],['t4','bank',30,'집합 시간 지각']];
+  const demo=[['bank','t2',120,'보물찾기 1등 (연습 라운드)'],['bank','t5',80,'보물찾기 2등 (연습 라운드)'],['bank','t3',50,'일본어 퀴즈 1등'],['bank','t4',60,'현상수배 성공'],['t4','bank',30,'집합 시간 지각']];
   const ts=Date.now()-1000*60*90;
   const logs=demo.map((d,k)=>({id:'l'+k,ts:ts+k*900000,from:d[0],to:d[1],amount:d[2],reason:d[3],by:'운영진',undone:false}));
   logs.forEach(l=>{ if(l.to!=='bank'){ const mem=people.filter(p=>p.team===l.to&&!p.role); if(mem.length) l.pid=mem[Math.floor(r()*mem.length)].id; } });
@@ -3222,7 +3222,7 @@ function cheer(){ const b=balances(), rk=TEAMS.map(t=>({id:t.id,c:b[t.id]})).sor
   return set[(ui.msgSeed||0)%set.length]; }
 function shade(hex,f){ const n=parseInt(hex.slice(1),16); return 'rgb('+[n>>16,(n>>8)&255,n&255].map(c=>Math.round(c*f)).join(',')+')'; }
 function checkBankZero(z){ if(!z){ if(S.zeroShown){ S.zeroShown=0; save(); } return; } if(S.zeroShown) return; S.zeroShown=1; save();
-  setTimeout(()=>{ const el=document.createElement('div'); el.className='zpop'; el.innerHTML='<div><b>'+ic('swords')+'</b><h2>시사코인이 모두 풀렸어요!</h2><p>지금부터 쟁탈전이에요.<br>게임과 뺏기 카드로 코인을 뺏어오세요.</p><button onclick="this.closest(\'.zpop\').remove()">좋아요</button></div>'; document.body.appendChild(el); SFX.fanfare(); buzz&&buzz([80,60,120]); },300); }
+  setTimeout(()=>{ const el=document.createElement('div'); el.className='zpop'; el.innerHTML='<div><b>'+ic('swords')+'</b><h2>시사코인이 모두 풀렸어요!</h2><p>은행 코인이 바닥났어요.<br>지금 순위를 끝까지 지켜내요!</p><button onclick="this.closest(\'.zpop\').remove()">좋아요</button></div>'; document.body.appendChild(el); SFX.fanfare(); buzz&&buzz([80,60,120]); },300); }
 function topView(){
   const m=me(), t={home:'',sched:'일정',games:'게임',people:'사람들',mine:'내 정보',admin:'운영진'}[ui.tab];
   if(ui.tab==='home'){ const b=balances(), dist=TOTAL-b.bank, pct=Math.round(dist/TOTAL*100), left=Math.max(0,Math.round(b.bank/TOTAL*100)), t=team(m.team), z=b.bank<=0, nm=t.title||t.no+'조', dk=shade(t.color,.42);
@@ -3232,10 +3232,10 @@ function topView(){
     return '<header class="hb"><div class="hbcard"><div class="hbtop" style="background:'+t.color+'">'
      +'<div class="hbinfo"><div class="hbchips"><span class="hbteam" style="color:'+dk+'">'+esc(nm)+'</span><span class="hbteam hbrk" style="color:'+dk+'">'+(ri+1)+'위</span></div>'
      +'<p class="hbnum" style="color:'+shade(t.color,.3)+'"><img src="'+COIN3D+'" alt="">'+fmt(mc)+'</p>'
-     +'<p class="hbgap" style="color:'+dk+'">'+(z?'이제부턴 뺏는 수밖에!':ri===0?(gap>0?'2위와 '+fmt(gap)+'코인 차이 · 지켜내요!':'공동 1위예요!'):'1위와 '+fmt(gap)+'코인 차이')+'</p></div></div>'
+     +'<p class="hbgap" style="color:'+dk+'">'+(z?'은행이 바닥났어요 · 순위를 지켜내요!':ri===0?(gap>0?'2위와 '+fmt(gap)+'코인 차이 · 지켜내요!':'공동 1위예요!'):'1위와 '+fmt(gap)+'코인 차이')+'</p></div></div>'
      +'<div class="hbpic"><div class="hbw" style="width:'+Math.round(100/((MASCOT_ANCHORS[m.mascot]||{}).bar||1.2))+'px"><button class="hbfull" onclick="openProfile(\''+m.id+'\')" aria-label="내 프로필">'+charHTML(chO(m),{full:true})+'</button>'
      +'<button class="hbstamp" onclick="openStamp()" aria-label="50주년 스탬프"><span class="stp">'+stampPic(L.length,sd,'mini')+'<b>'+(sd?'완성':L.length+'/'+SN)+'</b></span></button></div></div></div>'
-     +'<div class="hbcoin'+(z?' zero':'')+'"><div class="hbbank"><span>'+(z?ic('swords','sm')+' 쟁탈전 중 · 은행 코인이 모두 풀렸어요':'은행 남은 코인 <b>'+fmt(b.bank)+'</b> / '+fmt(TOTAL))+'<button class="hbi" onclick="coinRules()" aria-label="시사코인 규칙">'+ic('info')+'</button></span>'+(z?'':'<em>'+left+'%</em>')+'</div>'
+     +'<div class="hbcoin'+(z?' zero':'')+'"><div class="hbbank"><span>'+(z?ic('swords','sm')+' 은행 코인이 모두 풀렸어요':'은행 남은 코인 <b>'+fmt(b.bank)+'</b> / '+fmt(TOTAL))+'<button class="hbi" onclick="coinRules()" aria-label="시사코인 규칙">'+ic('info')+'</button></span>'+(z?'':'<em>'+left+'%</em>')+'</div>'
      +'<div class="meter"><i style="width:'+(z?0:left)+'%"></i></div></div></header>'; }
   return '<header class="bar"><h2>'+t+'</h2><button class="sndb fsb'+(BIG()?' on':'')+'" onclick="fontToggle()" aria-label="글자 '+(BIG()?'보통으로':'크게')+'">가</button><button class="sndb'+(muted?' off':'')+'" onclick="toggleMute();toast(muted?\'효과음을 껐어요\':\'효과음을 켰어요\')" aria-label="효과음 '+(muted?'켜기':'끄기')+'">'+ic(muted?'mute':'sound')+'</button><button class="me" onclick="openProfile(\''+m.id+'\')">'+avatar(m,'s')+'</button></header>';
 }
@@ -3400,7 +3400,7 @@ function homeView(){
   });
   h+='</div></section>';
   h+='<section class="feedsec"><p class="fhd">최근 소식</p>';
-  const items=S.logs.map(l=>({ts:l.ts,html:'<div class="feed '+(l.undone?'undone':'')+'">'+logIcon(l)+'<div><p>'+logText(l)+'</p><small>'+ago(l.ts)+'</small></div></div>'})).concat((S.badgeEvents||[]).map(e=>({ts:e.ts,html:badgeFeed(e)}))).concat((S.cardLogs||[]).map(e=>({ts:e.ts,html:cardFeed(e)})));
+  const items=S.logs.map(l=>({ts:l.ts,html:'<div class="feed '+(l.undone?'undone':'')+'">'+logIcon(l)+'<div><p>'+logText(l)+'</p><small>'+ago(l.ts)+'</small></div></div>'})).concat((S.badgeEvents||[]).map(e=>({ts:e.ts,html:badgeFeed(e)})));
   const FN=ui.feedN||5, recent=items.sort((x,y)=>y.ts-x.ts).slice(0,FN);
   h+=recent.length?recent.map(x=>x.html).join(''):'<p class="sub">아직 소식이 없어요</p>';
   const mb=items.length>FN?'<button class="btn ghost more" onclick="ui.feedN='+(FN+10)+';SFX.select();keepY(render)">더 보기 <small>'+(items.length-FN)+'개 남음</small></button>':'', fb=FN>5?'<button class="btn ghost more" onclick="ui.feedN=5;SFX.select();render();const f=document.querySelector(\'.feedsec\');if(f)f.scrollIntoView({block:\'start\',behavior:\'smooth\'})">접기 ▴</button>':'';
@@ -3491,7 +3491,7 @@ function logList(){
   const ls=S.logs.slice().reverse();
   return '<section class="card"><h3>코인 기록</h3><p class="sub">누가, 언제, 왜 줬는지 모두 남아요. 잘못 넣었으면 수정하고, 아예 없던 일로 하려면 되돌리세요.</p>'
    +(ls.length?ls.map(l=>'<div class="feed">'+logIcon(l)+'<div class="'+(l.undone?'undone':'')+'"><p>'+logText(l)+'</p><small>'+ago(l.ts)+' · '+esc(l.by)+(l.edited?' · <em class="edtag">수정됨</em>':'')+'</small></div><div class="lgbtn">'+(!l.undone&&!l.card?'<button class="mini" onclick="logEdit(\''+l.id+'\')">수정</button>':'')+'<button class="mini ghost" onclick="undo(\''+l.id+'\')">'+(l.undone?'다시 적용':'되돌리기')+'</button></div></div>').join(''):'<p class="sub">기록이 없어요</p>')+'</section>'
-   +'<section class="card"><h3>카드 기록</h3><p class="sub">카드를 받고, 막고, 회수한 기록이에요. 뺏기 카드로 코인을 가져간 건 위 코인 기록에 있어요.</p>'+((S.cardLogs||[]).length?S.cardLogs.slice().reverse().map(cardFeed).join(''):'<p class="sub">기록이 없어요</p>')+'</section>';
+  ;
 }
 function teamAssign(){
   const ad=S.people.filter(p=>p.admin), q=(ui.pq||'').trim();
@@ -3557,7 +3557,7 @@ function openTeam(id){
   const t=team(id), b=balances(), mem=S.people.filter(p=>p.team===id), ld=leaderOf(id);
   const ls=S.logs.filter(l=>l.from===id||l.to===id).reverse();
   modal('<div class="thead"><h2>'+esc(t.name)+'</h2>'+(t.motto?'<p class="bubble">'+esc(t.motto)+'</p>':'')+(ld?'':'<p class="sub">조장 미정</p>')+'<p class="big">'+coinIc+fmt(b[id])+'</p></div>'
-   +lineupHTML(id)+teamCards(id)
+   +lineupHTML(id)
    +'<section class="card flat"><h3>'+(me().team===id?'우리 조':esc(t.name))+' 코인 기록</h3>'+(ls.length?ls.map(l=>{ const plus=l.to===id; return '<div class="feed '+(l.undone?'undone':'')+'"><div><p>'+esc(l.reason)+'</p><small>'+ago(l.ts)+' · '+(plus?(l.from==='bank'?'운영진 지급':esc(label(l.from))+'에서'):(l.to==='bank'?'운영진 차감':esc(label(l.to))+'(으)로'))+'</small></div><b class="camt '+(plus?'plus':'minus')+'">'+coinIc+(plus?'+':'−')+fmt(l.amount)+'</b></div>'; }).join(''):'<p class="sub">아직 기록이 없어요</p>')+'</section>');
 }
 
@@ -3655,7 +3655,6 @@ function coinRules(){ const B=S.budget||BUD0, w=B.wpc||50, el=document.createEle
    +'<div class="crw"><small>1코인 =</small><b>'+fmt(w)+'원</b><span>워크샵이 끝나면 조가 모은 코인 × '+fmt(w)+'원을 상금으로 받아요</span></div>'
    +row('🏦','은행에서 시작해요','이번 차수 은행에 '+fmt(TOTAL)+'코인이 있어요. 게임이 진행될수록 은행 코인이 조들에게 풀려요.')
    +row('🎮','게임마다 나눠 가져요','게임에서 이기거나 미션을 해내면 은행 코인이 조로 들어와요. 순위대로 나눠 받아요.')
-   +row('⚔️','은행이 바닥나면 쟁탈전','은행 코인이 다 풀리면 그때부턴 다른 조 코인을 뺏어야 해요. 돌발 게임 상품인 <b>뺏기 카드</b>로 가져오고, <b>방어 카드</b>로 막을 수 있어요.')
    +row('🏆','코인이 가장 많은 조가 우승','조 코인은 현황 탭에서 실시간으로 볼 수 있어요.')+'</div>';
   document.body.appendChild(el); SFX.open(); }
 
@@ -3938,20 +3937,17 @@ function doSteal(tid,target,btn){ ensureCards(); const b=balances(), m=me();
 function ggKeep(){ const G=ui.gg; ['name','desc','c0','c1','c2','place'].forEach(k=>{ const el=$('#gg_'+k); if(el) G[k]=el.value; }); const d=$('#gg_day'); if(d) G.day=+d.value; }
 function ggSet(k,v){ ggKeep(); ui.gg[k]=v; SFX.select(); keepY(render); }
 const GG_TYPES=[['record','기록형','오프라인 게임 결과(1~3등)만 기록해요.'],['treasure','보물찾기','보물찾기를 한 번 더! 구역·보물·시간은 게임 안 ⚙️ 설정에서 정해요.'],['photo','포토 빙고','새 빙고판으로 사진 미션을 해요. 상금은 정규 포토 빙고와 같아요.'],['bet','예측 베팅','따로 모아 보는 베팅 주제판이에요. 주제마다 상금을 정해요.'],['wanted','현상 수배','새 수배지 묶음이에요. 수배령마다 현상금을 정해요.'],['rec','레크레이션','새 레크레이션 종목 기록판이에요. 종목마다 1~3등 코인을 정해요.']];
-function guerrillaView(){ ensureCards(); const G=ui.gg=ui.gg||{type:'record',name:'',desc:'',unit:'team',prize:'coin',n:1,c0:'50',c1:'',c2:'',ct:TEAMS[0].id,ck:'steal'}; if(!G.type) G.type='record'; if(G.day==null){ const T=typeof schToday==='function'?schToday():-1; G.day=T>=0?T+1:1; G.place=G.place||''; }
+function guerrillaView(){ ensureCards(); if(typeof ensureSched==='function') ensureSched(); const G=ui.gg=ui.gg||{type:'record',name:'',desc:'',unit:'team',prize:'coin',n:1,c0:'50',c1:'',c2:'',ct:TEAMS[0].id,ck:'steal'}; if(!G.type) G.type='record'; if(G.day==null){ const T=typeof schToday==='function'?schToday():-1; G.day=T>=0?T+1:1; G.place=G.place||''; }
   const seg=(k,opts)=>'<div class="seg2 wide">'+opts.map(o=>'<button class="'+(G[k]===o[0]?'on':'')+'" onclick="ggSet(\''+k+'\','+(typeof o[0]==='number'?o[0]:'\''+o[0]+'\'')+')">'+o[1]+'</button>').join('')+'</div>';
   let h='<section class="card"><h3>'+ic('bolt','sm')+' 돌발 게임 만들기</h3><p class="sub">게임 유형을 고르면 게임 탭에 바로 생겨요. 돌발 게임은 50주년 스탬프에 반영되지 않아요.</p>'
    +'<div class="ggtype">'+GG_TYPES.map(t=>{ const d=GAME_DEFS.find(x=>x.id===t[0]); return '<button class="'+(G.type===t[0]?'on':'')+'" onclick="ggSet(\'type\',\''+t[0]+'\')">'+(d&&d.art?'<img src="'+d.art+'" alt="">':'<span class="ggrec">'+ic('bolt')+'</span>')+'<b>'+t[1]+'</b></button>'; }).join('')+'</div>'
    +field('게임 이름','<input id="gg_name" maxlength="20" placeholder="'+({record:"버스 가위바위보",treasure:"보물찾기 2회차",photo:"포토 빙고 앵콜",bet:"깜짝 예측 베팅",wanted:"2차 현상 수배",rec:"레크레이션 2부"}[G.type]||"")+'" value="'+esc(G.name)+'">')
    +field('일차','<select id="gg_day">'+dayOpts(G.day)+'</select>')+field('장소 <em>(선택)</em>','<input id="gg_place" maxlength="20" placeholder="예) 버스 안" value="'+esc(G.place||'')+'">')
    +field('설명 (선택)','<input id="gg_desc" maxlength="60" placeholder="진행자와 가위바위보! 끝까지 남는 사람이 승리" value="'+esc(G.desc)+'">')
-   +(G.type!=='record'?'<p class="note" style="margin:4px 0 12px">'+esc(GG_TYPES.find(t=>t[0]===G.type)[2])+'</p>':field('상품',seg('prize',[['coin','코인'],['steal','뺏기 카드'],['shield','방어 카드']]),G.prize==='coin'?'':CARD[G.prize].desc+'.'));
-  if(G.type!=='record'){} else if(G.prize==='coin') h+=field('등수별 코인','<div class="gg3">'+[0,1,2].map(k=>'<label><small>'+(k+1)+'등</small><input id="gg_c'+k+'" type="number" inputmode="numeric" placeholder="없음" value="'+esc(G['c'+k])+'"></label>').join('')+'</div>','비워 둔 등수는 상품이 없어요.');
-  else h+=field('몇 등까지 줄까요',seg('n',[[1,'1등만'],[2,'2등까지'],[3,'3등까지']]),'등수마다 카드 1장씩 받아요.');
+   +(G.type!=='record'?'<p class="note" style="margin:4px 0 12px">'+esc(GG_TYPES.find(t=>t[0]===G.type)[2])+'</p>':'');
+  G.prize='coin'; if(G.type==='record') h+=field('등수별 코인','<div class="gg3">'+[0,1,2].map(k=>'<label><small>'+(k+1)+'등</small><input id="gg_c'+k+'" type="number" inputmode="numeric" placeholder="없음" value="'+esc(G['c'+k])+'"></label>').join('')+'</div>','비워 둔 등수는 상품이 없어요.');
   h+='<button class="btn primary full" onclick="createGuerrilla()">게임 만들기</button></section>';
   if(S.custom.length) h+='<section class="card"><h3>만든 돌발 게임</h3>'+S.custom.slice().reverse().map(g=>{ const st=(S.games||{})[g.id]||{status:'live',results:[]}; return '<div class="arow" onclick="go(\'games\');openGame(\''+g.id+'\')"><span class="lic" style="background:#FFF1CC;color:var(--gold-d)">'+ic('bolt')+'</span><div class="an"><p>'+esc(g.name)+'</p><small>'+(g.unit==='person'?'개인전':'팀전')+' · '+prizeLabel(g)+' · '+ST_LABEL[st.status]+'</small></div>'+ic('next')+'</div>'; }).join('')+'</section>';
-  h+='<section class="card"><h3>카드 직접 조정</h3><p class="sub">잘못 지급했을 때만 쓰세요.</p>'+field('조',teamPicker('ggKeep();ui.gg.ct',G.ct))+field('카드',seg('ck',[['steal','뺏기 카드'],['shield','방어 카드']]))
-   +'<div class="actions"><button class="btn ghost" onclick="adjCard(-1)">1장 회수</button><button class="btn primary" onclick="adjCard(1)">1장 지급</button></div><p class="sub" style="margin-top:8px">'+esc(team(G.ct).name)+' 보유: 뺏기 '+S.cards[G.ct].steal+'장 · 방어 '+S.cards[G.ct].shield+'장</p></section>';
   return h; }
 function createGuerrilla(){ ensureCards(); ggKeep(); const G=ui.gg, name=G.name.trim(); if(!name){ SFX.error(); return toast('게임 이름을 입력해주세요'); }
   if(G.type&&G.type!=='record'){ const d=GAME_DEFS.find(x=>x.id===G.type), id='g'+Date.now().toString(36);
