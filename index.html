@@ -1324,6 +1324,8 @@ p.bvv{display:flex;align-items:center;justify-content:center;border-color:#444;c
 .qcbtn{width:100%;height:52px;border-radius:14px;background:#1E1E1C;color:#fff;font-weight:900;font-size:16px;margin-top:16px}.qcnote{font-size:12px;color:#8A8477;text-align:center;margin:8px 0 0}
 .wrap.hasfab{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
 .ahtd span small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ntplh{font-size:12px;font-weight:800;color:#55514A;margin:2px 2px 7px}.ntplh em{font-style:normal;font-weight:600;color:#8A8477}
+.ntpl button{background:#fff;border:1.5px dashed #D8D1C3;color:#55514A}
 </style>
 </head>
 <body>
@@ -2957,7 +2959,7 @@ function schDayTitle(){ const D=S.sched.days[ui.schDay], t=prompt((ui.schDay+1)+
 const NT_TPL={'집합 안내':['집합 안내: 00:00 · 장소','조별로 모여서 조장이 인원 확인해 주세요.'],'일정 변경':['일정 변경 안내','바뀐 일정은 일정 탭에서 확인해 주세요.'],'준비물':['준비물 안내','내일 일정에 필요한 준비물이에요.'],'분실물':['분실물 안내','주인을 찾고 있어요. 운영진에게 와 주세요.']};
 function ntForm(){ const d=ui.ntd||(ui.ntd={title:'',body:'',urgent:false,pin:true,target:'all'});
   const sw=(k,lab,sub)=>'<div class="ntog" onclick="ui.ntd.'+k+'=!ui.ntd.'+k+';ntKeep();ntRe()"><div><b>'+lab+'</b><small>'+sub+'</small></div><i class="sw'+(d[k]?' on':'')+'"></i></div>';
-  return '<h3>'+ic('mega','sm')+' 공지 보내기</h3><div class="ntpl">'+Object.keys(NT_TPL).map(t=>'<button onclick="ntTpl(\''+t+'\')">'+t+'</button>').join('')+'</div>'
+  return '<h3>'+ic('mega','sm')+' 공지 보내기</h3><p class="ntplh">빠른 작성 <em>(선택) · 누르면 제목과 내용이 채워져요</em></p><div class="ntpl">'+Object.keys(NT_TPL).map(t=>'<button onclick="ntTpl(\''+t+'\')">＋ '+t+'</button>').join('')+'</div>'
    +field('제목','<input id="nt_t" maxlength="40" value="'+esc(d.title)+'" placeholder="예: 버스 집합 09:15 리조트 정문">')
    +field('내용 <em>(선택)</em>','<textarea id="nt_b" rows="3" maxlength="200" placeholder="예: 조별로 모여서 조장이 인원 확인해 주세요.">'+esc(d.body)+'</textarea>')
    +sw('urgent','긴급 알림','모든 사람 화면에 바로 팝업으로 떠요')+sw('pin','일정 탭 맨 위에 고정','새로 고정한 공지가 올라오기 전까지 보여요')
@@ -3009,7 +3011,7 @@ function noticeUnread(id){ const n=S.notices.find(x=>x.id===id); if(!n) return; 
   modal(h); }
 function noticeRemind(id){ const n=S.notices.find(x=>x.id===id); n.remind=Date.now(); n.urgent=true; save(); closeModal(); SFX.select(); toast('안 읽은 사람에게 다시 알렸어요'); }
 
-const APP_VER='12-02 14:04';
+const APP_VER='12-02 14:09';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=500;
 const KEY='sisa-ws-sticker-v4';
