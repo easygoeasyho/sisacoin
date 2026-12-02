@@ -1309,6 +1309,21 @@ p.bvv{display:flex;align-items:center;justify-content:center;border-color:#444;c
 .ntc2.rd h4{font-size:15px}
 .nth{display:flex;align-items:flex-start;gap:6px}.nth h4{flex:1;min-width:0;cursor:pointer}.ntfold{flex:none;width:28px;height:28px;background:none;border:0;box-shadow:none;padding:0;margin:1px -6px 0 0;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#8A8477}.ntfold .i{transition:transform .2s;transform:rotate(180deg)}
 .ntc2.fold{align-items:center;padding:9px 14px}.ntc2.fold .ntic{width:28px;height:28px}.ntc2.fold .ntfold .i{transform:none}.ntc2.fold .nth{align-items:center}.ntc2.fold h4{margin:0;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.ahk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:4px}.ahk div{background:#fff;border-radius:16px;padding:12px 10px}.ahk small{display:block;font-size:11.5px;color:#8A8477;font-weight:700}.ahk b{font-size:20px;font-weight:900}
+.ahh{font-size:13px;font-weight:900;color:#8A8477;margin:16px 4px 8px}
+.ahtd{background:#fff;border-radius:16px;padding:2px 14px}.ahtd>div{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #EEE9DF}.ahtd>div:last-child{border:0}.ahtd i{font-style:normal;font-size:20px;flex:none}.ahtd span{flex:1;min-width:0;font-size:14px;font-weight:800;line-height:1.35}.ahtd span b{text-decoration:underline;text-decoration-color:#D8D1C3;text-underline-offset:3px;cursor:pointer}.ahtd span small{display:block;font-size:12px;color:#8A8477;font-weight:600}.ahtd button{flex:none;background:#1E1E1C;color:#fff;border-radius:99px;padding:6px 12px;font-size:12.5px;font-weight:800}.ahtd button.l{background:#F1EEE6;color:#1E1E1C}.ahnone{margin:0;padding:16px 0;text-align:center;color:#8A8477;font-size:13.5px;font-weight:700}
+.ahgr{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:8px}.ahgr button{background:#fff;border-radius:16px;padding:14px;font-weight:900;font-size:14.5px;text-align:left;color:#1E1E1C}.ahgr small{display:block;font-size:11.5px;color:#8A8477;font-weight:600;margin-top:3px}.ahgr em{font-style:normal;font-size:20px;display:block;margin-bottom:6px}
+.nadd{display:flex;align-items:center;justify-content:space-between;margin:0 2px 8px}.nadd b{font-size:13px;color:#8A8477;font-weight:900}.nadd button{background:#1E1E1C;color:#fff;border-radius:99px;padding:6px 12px 6px 10px;font-size:12.5px;font-weight:800}
+.ntrd{font-size:11.5px;font-weight:800;color:#3B6FD8;background:#fff;border-radius:99px;padding:4px 10px}.ntc2:not(.urg) .ntrd{background:#EEF4FF}
+.cfab{position:fixed;right:max(16px,calc(50vw - 224px));bottom:calc(84px + env(safe-area-inset-bottom));z-index:25;display:flex;align-items:center;gap:6px;height:46px;padding:0 16px 0 10px;border-radius:99px;background:#1E1E1C;color:#fff;font-weight:900;font-size:14.5px;box-shadow:0 6px 18px rgba(0,0,0,.25)}.cfab img{width:26px;height:26px}
+.qcs h2{margin:4px 0 12px;font-size:20px}.qcl{font-size:12.5px;font-weight:900;color:#8A8477;margin:14px 2px 7px}
+.qcc{display:flex;gap:6px;flex-wrap:wrap}.qcc button{height:36px;padding:0 14px;border-radius:99px;background:#fff;border:1.5px solid #E5DCCD;font-weight:800;font-size:13.5px;color:#1E1E1C}.qcc button.on{border-color:#1E1E1C;background:#FFF3C4}
+.qcin{width:84px;height:36px;border-radius:99px;border:1.5px solid #E5DCCD;background:#fff;padding:0 12px;font-size:13.5px;font-weight:800;text-align:center}.qcin.on{border-color:#1E1E1C;background:#FFF3C4}
+.qcm{width:100%;height:44px;border-radius:12px;border:1.5px solid #E5DCCD;background:#fff;padding:0 12px;font-size:14px;margin-top:8px}
+.qcbtn{width:100%;height:52px;border-radius:14px;background:#1E1E1C;color:#fff;font-weight:900;font-size:16px;margin-top:16px}.qcnote{font-size:12px;color:#8A8477;text-align:center;margin:8px 0 0}
+.wrap.hasfab{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+.ahtd span small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 </head>
 <body>
@@ -2875,7 +2890,7 @@ function unreadNotices(){ const id=me().id; return visNotices().filter(n=>!(n.re
 const ntTime=ts=>{ const d=new Date(ts); return (d.getMonth()+1)+'.'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); };
 function noticeCard(n){ const read=(n.reads||[]).includes(me().id); ui.ntOpen=ui.ntOpen||{}; const op=ui.ntOpen[n.id]!=null?ui.ntOpen[n.id]:!read;
   return '<section class="card ntc2'+(n.urgent?' urg':'')+(read?' rd':'')+(op?'':' fold')+'"><i class="ntic">'+ic('mega','sm')+'</i><div class="ntx"><div class="nth"><h4 onclick="ntTog(\''+n.id+'\','+(op?0:1)+')">'+esc(n.title)+'</h4><button class="ntfold" aria-label="'+(op?'공지 접기':'공지 펼치기')+'" onclick="ntTog(\''+n.id+'\','+(op?0:1)+')">'+ic('chev','sm')+'</button></div>'
-  +(op?(n.body?'<p>'+esc(n.body).replace(/\n/g,' ')+'</p>':'')+'<div class="ntf2"><small>'+(n.urgent?'<b>긴급</b> · ':'')+ago(n.ts)+'</small>'+(read?'<span class="nokd">'+ic('check','xs')+' 확인함</span>':'<button class="nok2" onclick="noticeAck(\''+n.id+'\')">확인</button>')+'</div>':'')+'</div></section>'; }
+  +(op?(n.body?'<p>'+esc(n.body).replace(/\n/g,' ')+'</p>':'')+'<div class="ntf2"><small>'+(n.urgent?'<b>긴급</b> · ':'')+ago(n.ts)+'</small>'+(read&&me().admin?(()=>{ const tg=n.target==='all'?S.people:S.people.filter(p=>p.team===n.target); return '<button class="ntrd" onclick="noticeUnread(\''+n.id+'\')">확인 '+tg.filter(p=>(n.reads||[]).includes(p.id)).length+'/'+tg.length+' ›</button>'; })():read?'<span class="nokd">'+ic('check','xs')+' 확인함</span>':'<button class="nok2" onclick="noticeAck(\''+n.id+'\')">확인</button>')+'</div>':'')+'</div></section>'; }
 function ntTog(id,v){ ui.ntOpen=ui.ntOpen||{}; ui.ntOpen[id]=!!v; SFX.select&&SFX.select(); if(document.querySelector('.sheet .ntc2')) noticeList(1); else render(); }
 function schedView(){ ensureSched(); const N=S.sched.days.length, T=schToday(), ed=ui.schEdit&&canEditSched();
   if(ui.schDay==null||ui.schDay>=N) ui.schDay=T>=0?T:0; const di=ui.schDay, D=S.sched.days[di], d0=schDate(0), dN=schDate(N-1);
@@ -2883,6 +2898,7 @@ function schedView(){ ensureSched(); const N=S.sched.days.length, T=schToday(), 
   const V=visNotices(), pin=V.find(n=>n.pin)||null;
   if(ed) h+='<section class="card schset"><div class="fsrow2"><span>1일차 날짜</span><input type="date" value="'+S.sched.start+'" onchange="S.sched.start=this.value;save();render()"></div></section>';
   h+='<div class="schdays" style="grid-template-columns:repeat('+N+',1fr)">'+S.sched.days.map((x,i)=>{ const d=schDate(i); return '<button class="cal'+(i===di?' on':'')+'" onclick="ui.schDay='+i+';SFX.select();render()" aria-label="'+(i+1)+'일차 '+(d.getMonth()+1)+'월 '+d.getDate()+'일'+(i===T?' 오늘':'')+'"><div class="calp"><i class="ring l"></i><i class="ring r"></i><div class="hd">'+(i+1)+'일차</div><div class="dt"><span'+(i===T?' class="td"':'')+'>'+d.getDate()+'</span></div><div class="wd">'+(d.getMonth()+1)+'월 · '+SCH_W[d.getDay()]+'</div></div></button>'; }).join('')+'</div>';
+  if(me().admin) h+='<div class="nadd"><b>공지</b><button onclick="noticeCompose()">＋ 공지 올리기</button></div>';
   if(pin) h+=noticeCard(pin);
   if(V.length>(pin?1:0)) h+='<button class="nmore" onclick="noticeList()">'+(pin?'지난 ':'')+'공지 '+(V.length-(pin?1:0))+'개 보기 ›</button>';
   h+='<p class="schtitle">'+esc(D.title||'')+(ed?' <button class="schpen" onclick="schDayTitle()">'+ic('tool','xs')+'</button>':'')+'</p><div class="tlx">';
@@ -2939,23 +2955,28 @@ function schDel(id){ if(!confirm('이 일정을 지울까요? 지우면 되돌�
 function schDayTitle(){ const D=S.sched.days[ui.schDay], t=prompt((ui.schDay+1)+'일차 제목',D.title||''); if(t==null) return; D.title=t.trim().slice(0,20); save(); render(); }
 /* --- 공지 --- */
 const NT_TPL={'집합 안내':['집합 안내: 00:00 · 장소','조별로 모여서 조장이 인원 확인해 주세요.'],'일정 변경':['일정 변경 안내','바뀐 일정은 일정 탭에서 확인해 주세요.'],'준비물':['준비물 안내','내일 일정에 필요한 준비물이에요.'],'분실물':['분실물 안내','주인을 찾고 있어요. 운영진에게 와 주세요.']};
-function noticeAdmin(){ ensureSched(); const d=ui.ntd||(ui.ntd={title:'',body:'',urgent:false,pin:true,target:'all'});
-  const sw=(k,lab,sub)=>'<div class="ntog" onclick="ui.ntd.'+k+'=!ui.ntd.'+k+';ntKeep();render()"><div><b>'+lab+'</b><small>'+sub+'</small></div><i class="sw'+(d[k]?' on':'')+'"></i></div>';
-  let h='<section class="card"><h3>'+ic('mega','sm')+' 공지 보내기</h3><div class="ntpl">'+Object.keys(NT_TPL).map(t=>'<button onclick="ntTpl(\''+t+'\')">'+t+'</button>').join('')+'</div>'
+function ntForm(){ const d=ui.ntd||(ui.ntd={title:'',body:'',urgent:false,pin:true,target:'all'});
+  const sw=(k,lab,sub)=>'<div class="ntog" onclick="ui.ntd.'+k+'=!ui.ntd.'+k+';ntKeep();ntRe()"><div><b>'+lab+'</b><small>'+sub+'</small></div><i class="sw'+(d[k]?' on':'')+'"></i></div>';
+  return '<h3>'+ic('mega','sm')+' 공지 보내기</h3><div class="ntpl">'+Object.keys(NT_TPL).map(t=>'<button onclick="ntTpl(\''+t+'\')">'+t+'</button>').join('')+'</div>'
    +field('제목','<input id="nt_t" maxlength="40" value="'+esc(d.title)+'" placeholder="예: 버스 집합 09:15 리조트 정문">')
    +field('내용 <em>(선택)</em>','<textarea id="nt_b" rows="3" maxlength="200" placeholder="예: 조별로 모여서 조장이 인원 확인해 주세요.">'+esc(d.body)+'</textarea>')
    +sw('urgent','긴급 알림','모든 사람 화면에 바로 팝업으로 떠요')+sw('pin','일정 탭 맨 위에 고정','새로 고정한 공지가 올라오기 전까지 보여요')
    +'<div class="ntog"><div><b>보낼 대상</b><small>특정 조에게만 보낼 수도 있어요</small></div><select class="ntsel" id="nt_to" onchange="ui.ntd.target=this.value">'+'<option value="all">전체</option>'+TEAMS.map(t=>'<option value="'+t.id+'"'+(d.target===t.id?' selected':'')+'>'+esc(t.title?t.title+' 팀':t.no+'조')+'</option>').join('')+'</select></div>'
-   +'<button class="btn primary full" style="margin-top:12px" onclick="noticeSend()">'+ic('mega')+' 공지 올리기</button></section>';
+   +'<button class="btn primary full" style="margin-top:12px" onclick="noticeSend()">'+ic('mega')+' 공지 올리기</button>';
+}
+function ntRe(){ if(document.querySelector('.sheet #nt_t')) noticeCompose(1); else render(); }
+function noticeCompose(q){ ensureSched(); modal('<div class="ntcomp">'+ntForm()+'</div>',q); }
+function noticeAdmin(){ ensureSched(); const d=ui.ntd||(ui.ntd={title:'',body:'',urgent:false,pin:true,target:'all'});
+  let h='<section class="card">'+ntForm()+'</section>';
   const L=(S.notices||[]).slice().sort((a,b)=>b.ts-a.ts);
   h+='<section class="card"><h3>보낸 공지</h3>'+(L.length?L.map(n=>{ const tot=n.target==='all'?S.people.length:S.people.filter(p=>p.team===n.target).length;
     return '<div class="nrow"><div><b>'+(n.urgent?'<em>긴급</em>':'')+(n.pin?'<em class="pn">고정</em>':'')+esc(n.title)+'</b><small>'+ntTime(n.ts)+' · '+(n.target==='all'?'전체':esc(gName(n.target)))+'</small></div><div class="nrr"><button class="nread" onclick="noticeUnread(\''+n.id+'\')">확인 '+(n.reads||[]).length+'/'+tot+' ›</button><button onclick="noticeDel(\''+n.id+'\')">삭제</button></div></div>'; }).join(''):'<p class="schempty">아직 보낸 공지가 없어요</p>')+'</section>';
   return h; }
 function ntKeep(){ if(!ui.ntd) return; const t=$('#nt_t'), b=$('#nt_b'); if(t) ui.ntd.title=t.value; if(b) ui.ntd.body=b.value; }
-function ntTpl(k){ ntKeep(); ui.ntd.title=NT_TPL[k][0]; ui.ntd.body=NT_TPL[k][1]; if(k==='집합 안내') ui.ntd.urgent=true; SFX.select(); render(); }
+function ntTpl(k){ ntKeep(); ui.ntd.title=NT_TPL[k][0]; ui.ntd.body=NT_TPL[k][1]; if(k==='집합 안내') ui.ntd.urgent=true; SFX.select(); ntRe(); }
 function noticePush(o){ ensureSched(); const n={id:'n'+Date.now().toString(36),ts:Date.now(),by:me().name?('운영진 '+me().name):'운영진',reads:[me().id],...o}; if(n.pin) S.notices.forEach(x=>x.pin=false); S.notices.push(n); return n; }
 function noticeSend(){ ntKeep(); const d=ui.ntd; if(!d.title.trim()){ SFX.error(); return toast('제목을 넣어 주세요'); } d.target=$('#nt_to').value;
-  noticePush({title:d.title.trim(),body:d.body.trim(),urgent:d.urgent,pin:d.pin,target:d.target}); ui.ntd=null; save(); render(); SFX.fanfare(); toast('공지를 올렸어요'); }
+  noticePush({title:d.title.trim(),body:d.body.trim(),urgent:d.urgent,pin:d.pin,target:d.target}); ui.ntd=null; save(); if(document.querySelector('.sheet #nt_t')) closeModal(); render(); SFX.fanfare(); toast('공지를 올렸어요'); }
 function noticeDel(id){ if(!confirm('이 공지를 지울까요?')) return; S.notices=S.notices.filter(n=>n.id!==id); save(); render(); }
 function noticeAck(id){ const n=S.notices.find(x=>x.id===id); if(!n) return; n.reads=n.reads||[]; if(!n.reads.includes(me().id)){ n.reads.push(me().id); n.ack=n.ack||{}; n.ack[me().id]=Date.now(); ui.ntOpen=ui.ntOpen||{}; if(ui.ntOpen[id]==null) ui.ntOpen[id]=true; } save(); document.querySelectorAll('.npop').forEach(e=>e.remove()); SFX.select(); render(); }
 function noticeList(q){ modal('<h2>공지</h2>'+visNotices().map(noticeCard).join(''),q); }
@@ -2988,7 +3009,7 @@ function noticeUnread(id){ const n=S.notices.find(x=>x.id===id); if(!n) return; 
   modal(h); }
 function noticeRemind(id){ const n=S.notices.find(x=>x.id===id); n.remind=Date.now(); n.urgent=true; save(); closeModal(); SFX.select(); toast('안 읽은 사람에게 다시 알렸어요'); }
 
-const APP_VER='12-02 13:51';
+const APP_VER='12-02 14:04';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=500;
 const KEY='sisa-ws-sticker-v4';
@@ -3143,7 +3164,7 @@ function avatar(p,cls){ const t=team(p.team); return '<span class="av '+(cls||''
 function fullChar(o,teamId,cls){ return '<div class="fullc '+(cls||'')+'">'+stickerBG(tIdx(teamId)%4,team(teamId).color)+'<div class="stk big">'+charHTML(o,{full:true})+'</div></div>'; }
 function balances(){ const b={bank:TOTAL-START*TEAMS.length}; TEAMS.forEach(t=>b[t.id]=START); S.logs.forEach(l=>{ if(!l.undone){ b[l.from]-=l.amount; b[l.to]+=l.amount; } }); return b; }
 const label=id=>id==='bank'?'운영진':team(id).name;
-let ui={tab:'home',filter:'all',q:'',reg:null,adminTab:'coin',act:'grant',flash:{}};
+let ui={tab:'home',filter:'all',q:'',reg:null,adminTab:'home',act:'grant',flash:{}};
 function toast(msg){ document.querySelectorAll('.toast').forEach(t=>t.remove()); const el=document.createElement('div'); el.className='toast'; el.innerHTML=msg; const pt=document.querySelector('#play .ptop'); if(pt){ el.style.top=(pt.getBoundingClientRect().bottom+8)+'px'; el.classList.add('inplay'); } document.body.appendChild(el); setTimeout(()=>el.classList.add('out'),2400); setTimeout(()=>el.remove(),2800); }
 const keepY=fn=>{ const y=window.scrollY; fn(); window.scrollTo(0,y); };
 
@@ -3186,7 +3207,7 @@ function render(){
   if(ui.tab==='sched') body=schedView();
   if(ui.tab==='mine') body=mineView();
   if(ui.tab==='admin'&&me().admin) body=adminView();
-  app.innerHTML=topView()+'<main class="wrap'+(ui.tab==='admin'?' adm':'')+'">'+body+'</main>'+navView();
+  app.innerHTML=topView()+'<main class="wrap'+(ui.tab==='admin'?' adm':'')+(me().admin?' hasfab':'')+'">'+body+'</main>'+navView()+(me().admin?'<button class="cfab" onclick="qcOpen()" aria-label="코인 바로 주기"><img src="'+COIN3D+'" alt="">코인</button>':'');
   ui.flash={}; checkStamp(); rankFlip(); setTimeout(noticePopCheck,400);
 }
 let rankPos={};
@@ -3431,7 +3452,8 @@ function saveProfile(){
 
 /* --- 운영진 --- */
 function adminView(){
-  let h='<div class="tabs">'+[['ntc','공지'],['coin','코인'],['bud','예산'],['guer','돌발 게임'],['log','기록'],['team','사람'],['tool','체험']].map(t=>'<button class="'+(ui.adminTab===t[0]?'on':'')+'" onclick="ui.adminTab=\''+t[0]+'\';render()">'+t[1]+'</button>').join('')+'</div>';
+  let h='<div class="tabs">'+[['home','한눈에'],['ntc','공지'],['coin','코인'],['bud','예산'],['guer','돌발 게임'],['log','기록'],['team','사람'],['tool','체험']].map(t=>'<button class="'+(ui.adminTab===t[0]?'on':'')+'" onclick="ui.adminTab=\''+t[0]+'\';render()">'+t[1]+'</button>').join('')+'</div>';
+  if(ui.adminTab==='home') h+=admHome();
   if(ui.adminTab==='ntc') h+=noticeAdmin();
   if(ui.adminTab==='coin') h+=auditLine()+coinForm();
   if(ui.adminTab==='bud') h+=budView();
@@ -3503,7 +3525,7 @@ function randomEvent(){
 }
 function resetAll(btn){
   if(btn.dataset.sure!=='1'){ btn.dataset.sure='1'; btn.textContent='한 번 더 누르면 초기화돼요'; btn.classList.add('danger'); SFX.error(); return; }
-  const keep=S.me; S=seed(); refreshGroups(); initBadges(); S.me=keep; if(!me()) S.me='p0'; ui.adminTab='coin'; save(); render(); SFX.undo(); toast('초기화했어요');
+  const keep=S.me; S=seed(); refreshGroups(); initBadges(); S.me=keep; if(!me()) S.me='p0'; ui.adminTab='home'; save(); render(); SFX.undo(); toast('초기화했어요');
 }
 
 /* --- 모달 --- */
@@ -3635,6 +3657,39 @@ function coinRules(){ const B=S.budget||BUD0, w=B.wpc||50, el=document.createEle
    +row('⚔️','은행이 바닥나면 쟁탈전','은행 코인이 다 풀리면 그때부턴 다른 조 코인을 뺏어야 해요. 돌발 게임 상품인 <b>뺏기 카드</b>로 가져오고, <b>방어 카드</b>로 막을 수 있어요.')
    +row('🏆','코인이 가장 많은 조가 우승','조 코인은 현황 탭에서 실시간으로 볼 수 있어요.')+'</div>';
   document.body.appendChild(el); SFX.open(); }
+
+/* --- 운영진 · 한눈에 --- */
+function admHome(){ ensureGames(); ensureSched(); const b=balances(), T=schToday();
+  const live=allGames().filter(g=>S.games[g.id]&&gStatus(g.id)==='live'&&kindOf(g.id)!=='bet');
+  let rem, remL; if(T>=0){ const nm=new Date().getHours()*60+new Date().getMinutes(); rem=S.sched.days[T].items.filter(it=>{ const x=(it.t||'0:0').split(':').map(Number); return x[0]*60+x[1]>=nm; }).length+'개'; remL='오늘 남은 일정'; }
+  else { const n=new Date(), dd=Math.round((schDate(0)-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5); rem=dd>0?'D-'+dd:'끝'; remL=dd>0?'출발까지':'워크샵'; }
+  let h='<div class="ahk"><div><small>은행 남은 코인</small><b>'+fmt(b.bank)+'</b></div><div><small>진행 중 게임</small><b>'+live.length+'개</b></div><div><small>'+remL+'</small><b>'+rem+'</b></div></div>';
+  const td=[];
+  (S.notices||[]).slice().sort((x,y)=>y.ts-x.ts).filter(n=>Date.now()-n.ts<48*3600e3).forEach(n=>{ const tg=n.target==='all'?S.people:S.people.filter(p=>p.team===n.target), un=tg.filter(p=>!(n.reads||[]).includes(p.id)).length;
+    if(un) td.push(['📣','<b onclick="noticeUnread(\''+n.id+'\')">공지 안 읽음 '+un+'명 ›</b>',esc(n.title)+' · '+(n.urgent?'긴급 · ':'')+ago(n.ts),'다시 알리기','noticeRemind(\''+n.id+'\');render()',1]); });
+  live.forEach(g=>td.push(['🎮',esc(g.name)+' 진행 중',esc(g.place||''),'바로가기 ›','go(\'games\');openGame(\''+g.id+'\')',0]));
+  allGames().filter(g=>kindOf(g.id)==='bet').forEach(g=>{ const k=withSlot(g.id,()=>((S.bet&&S.bet.topics)||[]).filter(t=>betStat(t)==='closed').length); if(k) td.push(['🗳️',esc(g.name)+' 정답 입력 '+k+'개','마감됐어요 · 정답을 넣어야 정산돼요','정산 ›','go(\'games\');openGame(\''+g.id+'\')',0]); });
+  h+='<p class="ahh">지금 챙길 일</p><div class="ahtd">'+(td.length?td.map(x=>'<div><i>'+x[0]+'</i><span>'+x[1]+'<small>'+x[2]+'</small></span><button class="'+(x[5]?'':'l')+'" onclick="'+x[4]+'">'+x[3]+'</button></div>').join(''):'<p class="ahnone">지금 챙길 일이 없어요 👍</p>')+'</div>';
+  const G=[['📣','공지','보낸 공지 '+(S.notices||[]).length+'개 · 확인 현황',"ui.adminTab='ntc';render()"],['🪙','코인','지급 · 차감 · 뺏기',"ui.adminTab='coin';render()"],['📅','일정 편집','일정 탭에서 바로 고쳐요',"ui.schEdit=true;go('sched')"],['⚡','돌발 게임','현장 미션 열기',"ui.adminTab='guer';render()"],['💰','예산','코인 예산 · 잔액',"ui.adminTab='bud';render()"],['🧾','기록','코인 내역 · 되돌리기',"ui.adminTab='log';render()"],['👥','사람','조 배정 · 운영진 지정',"ui.adminTab='team';render()"],['🧪','체험','테스트 도구',"ui.adminTab='tool';render()"]];
+  h+='<p class="ahh">관리</p><div class="ahgr">'+G.map(x=>'<button onclick="'+x[3]+';window.scrollTo(0,0)"><em>'+x[0]+'</em>'+x[1]+'<small>'+x[2]+'</small></button>').join('')+'</div>';
+  return h; }
+/* --- 운영진 · 코인 바로 주기 --- */
+const QC_RS={grant:['돌발 미션','매너왕','장기자랑','기타'],deduct:['지각','규칙 위반','기타']};
+function qcOpen(){ ui.qc={act:'grant',team:'',amt:50,custom:false,rs:'돌발 미션',memo:''}; modal(qcHTML()); }
+function qcKeep(){ const q=ui.qc, n=$('#qc_n'), m=$('#qc_m'); if(m) q.memo=m.value; if(n&&n.value.trim()!==''){ q.amt=Math.floor(Number(n.value))||0; q.custom=true; } }
+function qcSet(k,v){ qcKeep(); const q=ui.qc; if(k==='act'){ q.act=v; q.rs=QC_RS[v][0]; } else if(k==='amt'){ q.amt=v; q.custom=false; } else q[k]=v; SFX.select(); modal(qcHTML(),1); }
+function qcHTML(){ const q=ui.qc, gr=q.act==='grant', nm=q.team?team(q.team).name:'';
+  return '<div class="qcs"><h2>코인 바로 주기</h2><div class="seg2">'+[['grant','지급'],['deduct','차감']].map(t=>'<button class="'+(q.act===t[0]?'on':'')+'" onclick="qcSet(\'act\',\''+t[0]+'\')">'+t[1]+'</button>').join('')+'</div>'
+   +'<p class="qcl">'+(gr?'받을 조':'차감할 조')+'</p><div class="tpills">'+TEAMS.map(g=>'<button class="tpill'+(q.team===g.id?' on':'')+'" style="--tc:'+g.color+'" onclick="qcSet(\'team\',\''+g.id+'\')"><i></i>'+esc(g.title||g.no+'조')+'</button>').join('')+'</div>'
+   +'<p class="qcl">코인</p><div class="qcc">'+[30,50,100,200].map(n=>'<button class="'+(!q.custom&&q.amt===n?'on':'')+'" onclick="qcSet(\'amt\','+n+')">'+(gr?'+':'−')+n+'</button>').join('')+'<input id="qc_n" class="qcin'+(q.custom?' on':'')+'" type="number" inputmode="numeric" placeholder="직접" value="'+(q.custom?q.amt:'')+'" oninput="ui.qc.custom=this.value!==\'\';ui.qc.amt=Math.floor(Number(this.value))||0;qcBtn()"></div>'
+   +'<p class="qcl">사유</p><div class="qcc">'+QC_RS[q.act].map(r=>'<button class="'+(q.rs===r?'on':'')+'" onclick="qcSet(\'rs\',\''+r+'\')">'+r+'</button>').join('')+'</div><input id="qc_m" class="qcm" maxlength="40" placeholder="메모 (선택) · 최근 소식에 함께 보여요" value="'+esc(q.memo)+'">'
+   +'<button class="qcbtn" onclick="qcGo()">'+qcLabel()+'</button><p class="qcnote">'+(gr?'은행 남은 코인에서 빠져요':'은행으로 돌아가요')+' · 기록 탭에서 되돌릴 수 있어요</p></div>'; }
+function qcLabel(){ const q=ui.qc, nm=q.team?team(q.team).name:''; if(!q.team) return '조를 골라 주세요'; if(!(q.amt>0)) return '코인 수를 정해 주세요'; return q.act==='grant'?esc(nm)+'에 '+fmt(q.amt)+'코인 주기':esc(nm)+'에서 '+fmt(q.amt)+'코인 빼기'; }
+function qcBtn(){ const b=$('.qcbtn'); if(b) b.innerHTML=qcLabel(); }
+function qcGo(){ qcKeep(); const q=ui.qc; if(!q.team){ SFX.error(); return toast('조를 골라 주세요'); } if(!(q.amt>0)){ SFX.error(); return toast('코인 수를 정해 주세요'); }
+  const m=q.memo.trim(), r=q.rs==='기타'?(m||(q.act==='grant'?'운영진 지급':'운영진 차감')):(m?q.rs+' · '+m:q.rs);
+  const b=balances(), from=q.act==='grant'?'bank':q.team; if(b[from]<q.amt){ SFX.error(); return toast(label(from)+' 잔액이 부족해요 (보유 '+fmt(b[from])+')'); }
+  closeModal(); if(q.act==='grant') transfer('bank',q.team,q.amt,r); else transfer(q.team,'bank',q.amt,r); }
 
 /* ================= 개인 코인 · 하트 · 댓글 · 배지 ================= */
 const BADGE_RULE={champ:300,ace:100,warm:30,cmt:10,star:30};
