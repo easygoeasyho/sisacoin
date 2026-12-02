@@ -3057,7 +3057,7 @@ function noticeUnread(id){ const n=S.notices.find(x=>x.id===id); if(!n) return; 
   modal(h); }
 function noticeRemind(id){ const n=S.notices.find(x=>x.id===id); n.remind=Date.now(); n.urgent=true; save(); closeModal(); SFX.select(); toast('안 읽은 사람에게 다시 알렸어요'); }
 
-const APP_VER='12-02 16:01';
+const APP_VER='12-02 16:03';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=0;
 const KEY='sisa-ws-sticker-v4';
@@ -3477,11 +3477,11 @@ function peopleView(){ feedSeed(); const PT=ui.ptab||'people';
 function peopleList(){
   let ps=S.people.slice(); if(ui.filter==null) ui.filter=me().team; const myT=me().team, tOrd=t=>t===myT?-1:t==='staff'?99:TEAMS.findIndex(x=>x.id===t);
   if(ui.filter!=='all') ps=ps.filter(p=>p.team===ui.filter);
-  if(ui.q) ps=ps.filter(p=>(p.name+p.title+p.dept+p.like+p.food+p.intro+MASCOTS[p.mascot].name+team(p.team).name).toLowerCase().includes(ui.q.trim().toLowerCase()));
+  if(ui.q) ps=ps.filter(p=>(p.name+p.title+p.dept+p.like+p.food+(p.mbti||'')+p.intro+MASCOTS[p.mascot].name+team(p.team).name).toLowerCase().includes(ui.q.trim().toLowerCase()));
   const SO=ui.sort||'name', met={heart:p=>heartsRecv(p.id),badge:p=>badgesOf(p).length,coin:p=>earned(p.id)}[SO];
   if(met){ const v={}; ps.forEach(p=>v[p.id]=met(p)); ps.sort((a,b)=>v[b.id]-v[a.id]||a.name.localeCompare(b.name,'ko')); let r=0,prev=null; ps.forEach((p,k)=>{ if(v[p.id]!==prev){ r=k+1; prev=v[p.id]; } p._rk=v[p.id]>0?r:0; }); }
   else { ps.sort((a,b)=>(ui.filter==='all'&&!ui.q?tOrd(a.team)-tOrd(b.team):0)||(b.role?1:0)-(a.role?1:0)||a.name.localeCompare(b.name,'ko')); ps.forEach(p=>p._rk=0); }
-  let h='<div class="search">'+ic('search')+'<input placeholder="이름·부서·취향으로 찾기" value="'+esc(ui.q)+'" oninput="ui.q=this.value;reSearch()"></div>';
+  let h='<div class="search">'+ic('search')+'<input placeholder="이름·부서·취향·MBTI로 찾기" value="'+esc(ui.q)+'" oninput="ui.q=this.value;reSearch()"></div>';
   h+='<div class="filter"><button class="fchip '+(ui.filter===myT?'on':'')+'" onclick="setFilter(\''+myT+'\')"><i style="background:'+team(myT).color+'"></i>우리 조</button><button class="fchip '+(ui.filter==='all'?'on':'')+'" onclick="setFilter(\'all\')">전체 '+S.people.length+'</button>'+TEAMS.concat(myT==='staff'?[]:[STAFF]).filter(t=>t.id!==myT).map(t=>'<button class="fchip '+(ui.filter===t.id?'on':'')+'" onclick="setFilter(\''+t.id+'\')"><i style="background:'+t.color+'"></i>'+esc(t.name)+'</button>').join('')+'</div>';
   const SL={name:['이름순',''],heart:['하트순',ic('heart','sm')],badge:['배지순','🏅'],coin:['코인순','<img src="'+COIN3D+'" alt="">']};
   h=h.replace('<div class="search">','<div class="srow"><div class="search">').replace('reSearch()"></div>','reSearch()"></div><div class="psort"><button class="pso'+(met?' on':'')+'" onclick="event.stopPropagation();ui.sortOpen=!ui.sortOpen;render()">'+SL[SO][1]+'<b>'+SL[SO][0]+'</b>▾</button>'+(ui.sortOpen?'<div class="psm">'+Object.keys(SL).map(k=>'<button class="'+(SO===k?'on':'')+'" onclick="ui.sort=\''+k+'\';ui.sortOpen=0;SFX.select();render()">'+SL[k][1]+SL[k][0]+'</button>').join('')+'</div>':'')+'</div></div>');
@@ -3733,8 +3733,9 @@ function roundSwitch(to){ if(to===S.round) return; const has=!!roundStored(to), 
   try{ localStorage.setItem(RKEY(S.round),JSON.stringify(roundSnap())); }catch(e){ SFX.error(); return toast('저장 공간이 부족해서 전환할 수 없어요. 먼저 기록을 내보내 주세요'); }
   const keep=S.me, prev=S, st0=roundStored(to); S=st0||roundFresh(to,prev); S.round=to; if(!st0&&typeof checkBadges==='function'){ checkBadges(true); S.badgeEvents=[]; } refreshGroups(); if(typeof syncSlots==='function') syncSlots(); syncTotal(); S.me=(S.people||[]).some(p=>p.id===keep)?keep:((S.people||[]).find(p=>p.admin)||{}).id||null; ui.adminTab='home'; save(); SFX.fanfare(); render(); toast('<b>'+L+'</b>로 전환했어요'); }
 function exportAll(){ const out={app:'시사코인 대항전',exportedAt:new Date().toISOString(),rounds:{}}; Object.keys(ROUNDS).forEach(r=>{ const x=r===S.round?roundSnap():roundStored(r); if(x) out.rounds[r]=x; });
-  const blob=new Blob([JSON.stringify(out)],{type:'application/json'}), a=document.createElement('a'), dt=new Date(); a.href=URL.createObjectURL(blob); a.download='시사코인_워크샵기록_'+dt.getFullYear()+String(dt.getMonth()+1).padStart(2,'0')+String(dt.getDate()).padStart(2,'0')+'.json'; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },500);
-  toast('A조·B조 기록을 파일로 내보냈어요 (사진 포함)'); }
+  const dt=new Date(), fn='시사코인_워크샵기록_'+dt.getFullYear()+String(dt.getMonth()+1).padStart(2,'0')+String(dt.getDate()).padStart(2,'0')+'.json', data=JSON.stringify(out), done=()=>toast('A조·B조 기록을 파일로 내보냈어요 (사진 포함)');
+  const viaLink=()=>{ const blob=new Blob([data],{type:'application/json'}), a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=fn; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },500); done(); };
+  if(window.claude&&window.claude.use){ window.claude.use('downloads').then(dl=>{ if(!dl) return viaLink(); dl.save({filename:fn,data}).then(done).catch(()=>toast('내보내기를 취소했어요')); }).catch(viaLink); } else viaLink(); }
 function roundCard(){ const cur=S.round||'A', oth=cur==='A'?'B':'A', R0=ROUNDS[cur], has=!!roundStored(oth);
   return '<section class="card rdcard"><div class="rdh"><span class="rdb">'+R0.label+'</span><div><b>지금 '+R0.label+' 진행 중</b><small>'+R0.range+' · 코인·사진·기록은 차수마다 따로 보관돼요</small></div></div>'
    +'<div class="rdact"><button class="btn ghost" onclick="roundSwitch(\''+oth+'\')">'+(has?ROUNDS[oth].label+' 기록으로 전환':ROUNDS[oth].label+' 시작하기')+'</button><button class="btn ghost" onclick="exportAll()">'+ic('down','sm')+' 전체 기록 내보내기</button></div></section>'; }
