@@ -1499,6 +1499,7 @@ const ACC={
   {id:'flowerbag',name:'꽃다발',at:'hand',w:.3,svg:'<path d="M30 60 L50 110 L70 60 Z" fill="#9BD36A" '+A_STROKE+'/>'+[[34,40,'#FF7FA3'],[66,40,'#FFC83D'],[50,24,'#FF6B6B'],[50,52,'#B794F6']].map(([x,y,c])=>'<circle cx="'+x+'" cy="'+y+'" r="15" fill="'+c+'" '+A_STROKE+'/>').join(''),vb:'0 0 100 116'},
   {id:'bat',name:'야구 배트',at:'hand',w:.36,svg:'',vb:'0 0 1 1'},
   {id:'frappe',name:'프라페',at:'hand',w:.27,svg:'',vb:'0 0 1 1'},
+  {id:'laptop',name:'노트북',at:'hand',w:.5,svg:'<rect x="8" y="4" width="104" height="74" rx="9" fill="#EEF0F3" '+A_STROKE+'/><path d="M16 12 H70" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".9"/><circle cx="60" cy="40" r="18" fill="#A3A8AF"/><circle cx="60" cy="40" r="14" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M60 40 L73.5 40.0" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M60 40 L66.8 51.7" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M60 40 L53.2 51.7" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M60 40 L46.5 40.0" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M60 40 L53.2 28.3" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M60 40 L66.8 28.3" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M2 80 H118 Q118 92 106 92 H14 Q2 92 2 80 Z" fill="#D3D7DC" '+A_STROKE+'/>',vb:'0 0 120 96'},
   {id:'book',name:'일본어 책',at:'hand',w:.27,svg:'<path d="M12 10 H70 Q78 10 78 18 V96 H20 Q12 96 12 88 Z" fill="#5B8DEF" '+A_STROKE+'/><path d="M20 96 Q12 96 12 88 Q12 80 20 80 H78" fill="#fff" '+A_STROKE+'/><rect x="26" y="24" width="38" height="18" rx="3" fill="#fff" '+A_STROKE+'/><path d="M30 54 H62 M30 64 H52" stroke="#DCE8FF" stroke-width="5" stroke-linecap="round"/>',vb:'0 0 90 104'},
   {id:'bookcn',name:'중국어 책',at:'hand',w:.27,svg:'<path d="M12 10 H70 Q78 10 78 18 V96 H20 Q12 96 12 88 Z" fill="#5B8DEF" '+A_STROKE+'/><path d="M20 96 Q12 96 12 88 Q12 80 20 80 H78" fill="#fff" '+A_STROKE+'/><rect x="26" y="24" width="38" height="18" rx="3" fill="#fff" '+A_STROKE+'/><path d="M30 54 H62 M30 64 H52" stroke="#DCE8FF" stroke-width="5" stroke-linecap="round"/>',vb:'0 0 90 104'},
   {id:'booktopik',name:'TOPIK 책',at:'hand',w:.27,svg:'<path d="M12 10 H70 Q78 10 78 18 V96 H20 Q12 96 12 88 Z" fill="#5B8DEF" '+A_STROKE+'/><path d="M20 96 Q12 96 12 88 Q12 80 20 80 H78" fill="#fff" '+A_STROKE+'/><rect x="26" y="24" width="38" height="18" rx="3" fill="#fff" '+A_STROKE+'/><path d="M30 54 H62 M30 64 H52" stroke="#DCE8FF" stroke-width="5" stroke-linecap="round"/>',vb:'0 0 90 104'},
@@ -3058,7 +3059,7 @@ function noticeUnread(id){ const n=S.notices.find(x=>x.id===id); if(!n) return; 
   modal(h); }
 function noticeRemind(id){ const n=S.notices.find(x=>x.id===id); n.remind=Date.now(); n.urgent=true; save(); closeModal(); SFX.select(); toast('안 읽은 사람에게 다시 알렸어요'); }
 
-const APP_VER='12-02 16:12';
+const APP_VER='12-02 16:21';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=0;
 const KEY='sisa-ws-sticker-v4';
