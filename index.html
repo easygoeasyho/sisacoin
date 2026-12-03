@@ -1470,6 +1470,14 @@ p.bvv{display:flex;align-items:center;justify-content:center;border-color:#444;c
 .fdflt2 button.on{color:#1E1E1C}
 .fdflt2 button.on i{background:#1E1E1C;color:#fff;box-shadow:0 4px 10px rgba(0,0,0,.18);transform:translateY(-1px)}
 .fdflt2 button:active i{transform:scale(.94)}
+.fdflt3{display:flex;gap:6px;margin:12px 0 10px;overflow-x:auto;scrollbar-width:none}
+.fdflt3::-webkit-scrollbar{display:none}
+.fdflt3 button{flex:none;font-size:13px;font-weight:600;padding:8px 13px;border-radius:99px;background:#fff;color:#1E1E1C;white-space:nowrap}
+.fdflt3 button.on{background:#1E1E1C;color:#fff}
+.fdl{background:#fff;border-radius:18px;border-top:0!important;margin-top:0;padding:0 14px;overflow:hidden}
+.fdl .fdi{border-bottom:1px solid #F1EEE7!important;padding:14px 0 10px!important}
+.fdl .fdi:last-child{border-bottom:0!important}
+.fdl .fdtri{right:-14px}
 </style>
 </head>
 <body>
@@ -3243,7 +3251,7 @@ function roomMove(pid){ const R=ensureRooms(), G=roomGroups(), p=person(pid), cu
    +'<button class="rmrow rmpick new" onclick="roomMoveTo(\''+pid+'\',\'new\')"><b>＋</b><span>새 방 만들기</span></button></div><button class="btn ghost full" style="margin-top:12px" onclick="roomAll(1)">뒤로</button>',1); }
 function roomMoveTo(pid,k){ const R=ensureRooms(); if(k==='new'){ const n=Object.values(R.assign).reduce((a,x)=>Math.max(a,+x.slice(1)||0),0)+1; k='r'+n; } R.assign[pid]=k; save(); SFX.select(); toast(esc(person(pid).name)+' 님 방을 옮겼어요'); roomAll(1); }
 
-const APP_VER='12-03 13:51';
+const APP_VER='12-03 13:55';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=0;
 const KEY='sisa-ws-sticker-v4';
@@ -4173,7 +4181,7 @@ function feedView(){ feedSeed(); const m=me(), F=ui.ftag||'all', L=S.feed.filter
    +'<div class="fdft"><div class="fdbar">'+(FD.tagOpen?Object.keys(FD_TAG).map(k=>'<button class="fdtg'+(FD.tag===k?' on':'')+'" onclick="fdKeep();FD.tag=\''+k+'\';FD.tagOpen=false;keepY(render)">'+FD_TAG[k][0]+' '+FD_TAG[k][1]+'</button>').join('')
    :'<button class="fdtg on" style="background:'+T0[2]+';color:'+T0[3]+'" onclick="fdKeep();FD.tagOpen=true;keepY(render)">'+T0[0]+' '+T0[1]+' ▾</button><label class="fdph" aria-label="사진 추가">'+ic('camera','sm')+'<input type="file" accept="image/*" hidden onchange="fdPick(this)"></label>')
    +'</div>'+(FD.tagOpen?'':'<span class="fdacts"><button class="fdcx" onclick="FD.comp=false;FD.draft=\'\';FD.img=null;keepY(render)">취소</button><button class="fdgo" onclick="fdPost()">올리기</button></span>')+'</div></div></div>';
-  h+='<div class="fdflt2"><button class="'+(F==='all'?'on':'')+'" onclick="ui.ftag=\'all\';SFX.select();keepY(render)"><i class="all">✦</i>전체</button>'+Object.keys(FD_TAG).map(k=>'<button class="'+(F===k?'on':'')+'" onclick="ui.ftag=\''+k+'\';SFX.select();keepY(render)"><i>'+FD_TAG[k][0]+'</i>'+FD_TAG[k][1]+'</button>').join('')+'</div>';
+  h+='<div class="fdflt3"><button class="'+(F==='all'?'on':'')+'" onclick="ui.ftag=\'all\';SFX.select();keepY(render)">전체</button>'+Object.keys(FD_TAG).map(k=>'<button class="'+(F===k?'on':'')+'" onclick="ui.ftag=\''+k+'\';SFX.select();keepY(render)">'+FD_TAG[k][0]+' '+FD_TAG[k][1]+'</button>').join('')+'</div>';
   h+='<div class="fdl">'+(L.length?L.map(x=>{ const p=person(x.pid)||{name:'?',team:TEAMS[0].id}, T=FD_TAG[x.tag]||FD_TAG.talk, lk=x.likes.includes(m.id), op=FD.open===x.id, can=x.pid===m.id||m.admin;
     return '<div class="fdi" style="--tri:'+T[4]+'"><span class="fdtri" title="'+T[1]+'"><b>'+T[0]+'</b></span><button class="fdav" onclick="openProfile(\''+x.pid+'\')">'+avatar(p,'s')+'</button><div class="fdb"><div class="fdh"><b>'+esc(p.name)+'</b><u style="--hc:'+team(p.team).color+'">'+esc(team(p.team).name)+'</u><span>· '+ago(x.ts)+'</span>'
      +'</div>'
