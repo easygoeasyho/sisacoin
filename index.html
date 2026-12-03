@@ -1350,6 +1350,10 @@ p.bvv{display:flex;align-items:center;justify-content:center;border-color:#444;c
 .rdcard{padding:14px}.rdh{display:flex;align-items:center;gap:10px}.rdb{flex:none;width:44px;height:44px;border-radius:12px;background:#1E1E1C;color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:14px}.rdh b{display:block;font-size:15px}.rdh small{display:block;font-size:12px;color:#8A8477;font-weight:600;margin-top:2px}.rdact{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px}.rdact .btn{min-height:40px;font-size:13px;padding:0 6px}
 .bdclose{margin-top:6px}
 .bthint{font-size:12px;color:#8A8477;font-weight:600;margin:6px 2px 0;line-height:1.45}
+.rmbtn{display:flex;align-items:center;gap:7px;width:100%;background:#fff;border-radius:14px;padding:9px 12px;margin:0 0 10px;color:#1E1E1C}.rmbtn>b{font-size:13.5px;font-weight:800}.rmbtn .rmav{display:flex;margin-left:auto}.rmbtn .rmav .av{margin-left:-6px;box-shadow:0 0 0 2px #fff;border-radius:50%}.rmbtn>.i:last-child{color:#8A8477;transition:transform .2s}.rmbtn.on>.i:last-child{transform:rotate(180deg)}.rmbtn.on{border-radius:14px 14px 0 0;margin-bottom:0}
+.rmcard{border-radius:0 0 14px 14px;margin:0 0 12px;padding:4px 14px 12px;border-top:1px dashed #EAE4D8}.rmh{display:flex;gap:10px;padding:10px 0}.rmh>div{flex:1;background:#F7F5F0;border-radius:12px;padding:8px 10px}.rmh .rmno{flex:none;min-width:90px}.rmh small{display:block;font-size:11px;color:#8A8477;font-weight:700}.rmh b{font-size:15px;font-weight:900}.rmnote{font-size:12px;color:#8A8477;margin:-2px 2px 6px}
+.rmlist{display:flex;flex-direction:column}.rmp{display:flex;align-items:center;gap:10px;padding:7px 2px;text-align:left;color:#1E1E1C;border-top:1px solid #F1EEE6}.rmp:first-child{border-top:0}.rmp b{display:block;font-size:14px}.rmp b em{font-style:normal;font-size:10.5px;background:#1E1E1C;color:#fff;border-radius:99px;padding:1px 6px;margin-left:3px}.rmp small{display:block;font-size:12px;color:#8A8477}
+.rmall{display:flex;flex-direction:column;gap:6px}.rmrow{display:flex;gap:10px;align-items:center;background:#fff;border-radius:12px;padding:8px 10px}.rmrow>b{flex:none;width:44px;font-size:13px}.rmrow span{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:13px;font-weight:700}.rmrow i{font-style:normal;color:#C9C3B6;margin:0 2px}
 </style>
 </head>
 <body>
@@ -2949,6 +2953,7 @@ function schedView(){ ensureSched(); const N=S.sched.days.length, T=schToday(), 
   const V=visNotices(), pin=V.find(n=>n.pin)||null;
   if(ed) h+='<section class="card schset"><div class="fsrow2"><span>1일차 날짜</span><input type="date" value="'+S.sched.start+'" onchange="S.sched.start=this.value;save();render()"></div></section>';
   h+='<div class="schdays" style="grid-template-columns:repeat('+N+',1fr)">'+S.sched.days.map((x,i)=>{ const d=schDate(i); return '<button class="cal'+(i===di?' on':'')+'" onclick="ui.schDay='+i+';SFX.select();render()" aria-label="'+(i+1)+'일차 '+(d.getMonth()+1)+'월 '+d.getDate()+'일'+(i===T?' 오늘':'')+'"><div class="calp"><i class="ring l"></i><i class="ring r"></i><div class="hd">'+(i+1)+'일차</div><div class="dt"><span'+(i===T?' class="td"':'')+'>'+d.getDate()+'</span></div><div class="wd">'+(d.getMonth()+1)+'월 · '+SCH_W[d.getDay()]+'</div></div></button>'; }).join('')+'</div>';
+  h+=roomBar(di);
   if(me().admin) h+='<div class="nadd"><b>공지</b><button onclick="noticeCompose()">＋ 공지 올리기</button></div>';
   if(pin) h+=noticeCard(pin);
   if(V.length>(pin?1:0)) h+='<button class="nmore" onclick="noticeList()">'+(pin?'지난 ':'')+'공지 '+(V.length-(pin?1:0))+'개 보기 ›</button>';
@@ -3059,7 +3064,24 @@ function noticeUnread(id){ const n=S.notices.find(x=>x.id===id); if(!n) return; 
   modal(h); }
 function noticeRemind(id){ const n=S.notices.find(x=>x.id===id); n.remind=Date.now(); n.urgent=true; save(); closeModal(); SFX.select(); toast('안 읽은 사람에게 다시 알렸어요'); }
 
-const APP_VER='12-02 16:28';
+/* ================= 룸셰어 ================= */
+function ensureRooms(){ if(!S.rooms) S.rooms={assign:{},no:{},hotel:{}}; const R=S.rooms;
+  if(!Object.keys(R.assign).length){ let n=0; TEAMS.map(t=>t.id).concat('staff').forEach(tid=>{ const ps=S.people.filter(p=>p.team===tid).map(p=>p.id); for(let i=0;i<ps.length;i+=2){ const k='r'+(++n); const grp=ps.slice(i,i+2); if(grp.length===1&&i>0){ R.assign[grp[0]]='r'+(n-1); n--; } else grp.forEach(id=>R.assign[id]=k); } }); }
+  return R; }
+const roomOf=pid=>ensureRooms().assign[pid]||null;
+const roommates=pid=>{ const k=roomOf(pid); return k?S.people.filter(p=>p.id!==pid&&S.rooms.assign[p.id]===k):[]; };
+function roomHotel(di){ const R=ensureRooms(); if(R.hotel[di]) return R.hotel[di]; for(let i=di;i>=0;i--){ const it=(S.sched.days[i].items||[]).find(x=>/체크인/.test(x.title||'')); if(it) return (it.title||'').replace(/\s*체크인.*$/,'')||'숙소'; } return '숙소'; }
+function roomBar(di){ const N=S.sched.days.length; if(di>=N-1) return ''; const m=me(), rm=roommates(m.id), k=roomOf(m.id), no=k&&S.rooms.no[k], T=schToday(), open=!!ui.rmOpen;
+  let h='<button class="rmbtn'+(open?' on':'')+'" onclick="ui.rmOpen=!ui.rmOpen;SFX.select();render()">'+ic('users','sm')+'<b>'+(di===T?'오늘 밤':(di+1)+'일차 밤')+' 룸메이트</b><span class="rmav">'+rm.slice(0,3).map(p=>avatar(p,'xs')).join('')+'</span>'+ic('chev','sm')+'</button>';
+  if(open) h+='<section class="card rmcard"><div class="rmh"><div><small>숙소</small><b>'+esc(roomHotel(di))+'</b></div><div class="rmno"><small>방 번호</small><b>'+(no?esc(no)+'호':'미정')+'</b></div></div>'
+    +(no?'':'<p class="rmnote">방 번호는 호텔에서 정해지면 알려드려요</p>')
+    +'<div class="rmlist">'+[m].concat(rm).map(p=>'<button class="rmp" onclick="openProfile(\''+p.id+'\')">'+avatar(p,'s')+'<span><b>'+esc(p.name)+(p.id===m.id?' <em>나</em>':'')+'</b><small>'+esc(SPECIAL[p.dept]?'':p.dept)+' · '+esc(team(p.team).name)+'</small></span></button>').join('')+'</div>'
+    +(m.admin?'<button class="nmore" style="margin:8px 0 0 auto" onclick="roomAll()">전체 방 배정 보기 ›</button>':'')+'</section>';
+  return h; }
+function roomAll(){ const R=ensureRooms(), G={}; Object.entries(R.assign).forEach(([pid,k])=>{ if(person(pid)) (G[k]=G[k]||[]).push(person(pid)); });
+  modal('<h2>방 배정 <span class="cnt2">'+Object.keys(G).length+'</span></h2><div class="rmall">'+Object.entries(G).map(([k,ps])=>'<div class="rmrow"><b>'+(R.no[k]?esc(R.no[k])+'호':'미정')+'</b><span>'+ps.map(p=>avatar(p,'xs')+esc(p.name)).join('<i>·</i>')+'</span></div>').join('')+'</div>'); }
+
+const APP_VER='12-03 10:39';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=0;
 const KEY='sisa-ws-sticker-v4';
