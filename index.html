@@ -1495,6 +1495,9 @@ p.bvv{display:flex;align-items:center;justify-content:center;border-color:#444;c
 .ptabs.pt2 .ptab-ink[style*="50%"]{margin-left:2px}
 .filter,.fdflt3{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 18px,#000 calc(100% - 44px),transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 18px,#000 calc(100% - 44px),transparent 100%)}
 .filter:after,.fdflt3:after{content:'';flex:none;width:28px}
+.fdph0{display:flex;align-items:center}
+.caret{display:inline-block;width:2px;height:17px;background:#1E1E1C;border-radius:1px;margin-right:3px;flex:none;animation:caret 1.05s steps(1) infinite}
+@keyframes caret{0%,55%{opacity:1}56%,100%{opacity:0}}
 </style>
 </head>
 <body>
@@ -3268,7 +3271,7 @@ function roomMove(pid){ const R=ensureRooms(), G=roomGroups(), p=person(pid), cu
    +'<button class="rmrow rmpick new" onclick="roomMoveTo(\''+pid+'\',\'new\')"><b>＋</b><span>새 방 만들기</span></button></div><button class="btn ghost full" style="margin-top:12px" onclick="roomAll(1)">뒤로</button>',1); }
 function roomMoveTo(pid,k){ const R=ensureRooms(); if(k==='new'){ const n=Object.values(R.assign).reduce((a,x)=>Math.max(a,+x.slice(1)||0),0)+1; k='r'+n; } R.assign[pid]=k; save(); SFX.select(); toast(esc(person(pid).name)+' 님 방을 옮겼어요'); roomAll(1); }
 
-const APP_VER='12-03 14:12';
+const APP_VER='12-03 14:13';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=0;
 const KEY='sisa-ws-sticker-v4';
@@ -4192,7 +4195,7 @@ function feedSeed(){ ensureFeed(); if(S.feed.length||S._feedSeeded) return; S._f
 function fdText(t){ const names=S.people.map(p=>p.name).sort((a,b)=>b.length-a.length); let h=esc(t); names.forEach(nm=>{ const p=S.people.find(x=>x.name===nm); h=h.split('@'+esc(nm)).join('<button class="fdat" onclick="event.stopPropagation();openProfile(\''+p.id+'\')">@'+esc(nm)+'</button>'); }); return h; }
 function feedView(){ feedSeed(); const m=me(), F=ui.ftag||'all', L=S.feed.filter(x=>F==='all'||x.tag===F).sort((a,b)=>b.ts-a.ts), T0=FD_TAG[FD.tag];
   let h;
-  if(!FD.comp) h='<button class="fdc fdc0" onclick="FD.comp=true;keepY(render);setTimeout(()=>{const t=$(\'#fd_t\');if(t)t.focus()},30)">'+avatar(m,'s')+'<span>시사 패밀리와 소식을 공유해주세요.</span><i>'+ic('camera','sm')+'</i></button>';
+  if(!FD.comp) h='<button class="fdc fdc0" onclick="FD.comp=true;keepY(render);setTimeout(()=>{const t=$(\'#fd_t\');if(t)t.focus()},30)">'+avatar(m,'s')+'<span class="fdph0"><em class="caret"></em>시사 패밀리와 소식을 공유해주세요.</span><i>'+ic('camera','sm')+'</i></button>';
   else h='<div class="fdc">'+avatar(m,'s')+'<div class="fdcin"><div class="fdtw"><textarea id="fd_t" maxlength="'+FD_MAX+'" rows="3" placeholder="시사 패밀리와 소식을 공유해주세요. (@로 사람 태그)" oninput="fdInput(this)">'+esc(FD.draft||'')+'</textarea><span id="fd_n" class="fdn">'+(FD.draft||'').length+'/'+FD_MAX+'</span></div><div id="fd_sug" class="fdsug"></div>'
    +(FD.img?'<div class="fdpv" style="background-image:url('+FD.img+')"><button onclick="fdKeep();FD.img=null;keepY(render)" aria-label="사진 빼기">'+ic('x')+'</button></div>':'')
    +'<div class="fdft"><div class="fdbar">'+(FD.tagOpen?Object.keys(FD_TAG).map(k=>'<button class="fdtg'+(FD.tag===k?' on':'')+'" onclick="fdKeep();FD.tag=\''+k+'\';FD.tagOpen=false;keepY(render)">'+FD_TAG[k][0]+' '+FD_TAG[k][1]+'</button>').join('')
