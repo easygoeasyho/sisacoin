@@ -1493,11 +1493,11 @@ p.bvv{display:flex;align-items:center;justify-content:center;border-color:#444;c
 .ptabs.pt2 .ptab-ink{top:4px;bottom:4px;height:auto;width:calc(50% - 6px);margin-left:4px;background:#fff;border-radius:12px;box-shadow:0 2px 6px rgba(0,0,0,.08)}
 .ptabs.pt2 .ptab-ink:after{display:none}
 .ptabs.pt2 .ptab-ink[style*="50%"]{margin-left:2px}
-.filter,.fdflt3{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 18px,#000 calc(100% - 44px),transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 18px,#000 calc(100% - 44px),transparent 100%)}
-.filter:after,.fdflt3:after{content:'';flex:none;width:28px}
 .fdph0{display:flex;align-items:center}
 .caret{display:inline-block;width:2px;height:17px;background:#1E1E1C;border-radius:1px;margin-right:3px;flex:none;animation:caret 1.05s steps(1) infinite}
 @keyframes caret{0%,55%{opacity:1}56%,100%{opacity:0}}
+.fdtri{width:70px;height:70px}
+.fdtri:before{background:linear-gradient(to bottom left,var(--tri) 0%,var(--tri) 12%,color-mix(in srgb,var(--tri) 45%,transparent) 32%,transparent 56%)!important;opacity:.5!important}
 </style>
 </head>
 <body>
@@ -3271,7 +3271,7 @@ function roomMove(pid){ const R=ensureRooms(), G=roomGroups(), p=person(pid), cu
    +'<button class="rmrow rmpick new" onclick="roomMoveTo(\''+pid+'\',\'new\')"><b>＋</b><span>새 방 만들기</span></button></div><button class="btn ghost full" style="margin-top:12px" onclick="roomAll(1)">뒤로</button>',1); }
 function roomMoveTo(pid,k){ const R=ensureRooms(); if(k==='new'){ const n=Object.values(R.assign).reduce((a,x)=>Math.max(a,+x.slice(1)||0),0)+1; k='r'+n; } R.assign[pid]=k; save(); SFX.select(); toast(esc(person(pid).name)+' 님 방을 옮겼어요'); roomAll(1); }
 
-const APP_VER='12-03 14:13';
+const APP_VER='12-03 14:19';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=0;
 const KEY='sisa-ws-sticker-v4';
