@@ -1376,6 +1376,17 @@ p.bvv{display:flex;align-items:center;justify-content:center;border-color:#444;c
 .rmgal{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:6px}.rmg{background:#fff;border-radius:18px;padding:16px 8px 14px;display:flex;flex-direction:column;align-items:center;gap:4px;color:#1E1E1C}.rmg .av{margin-bottom:6px}.rmg b{font-size:15px;font-weight:900}.rmg b em{font-style:normal;font-size:10.5px;background:#1E1E1C;color:#fff;border-radius:99px;padding:1px 6px;margin-left:3px;vertical-align:2px}.rmg small{font-size:12px;color:#8A8477;font-weight:600;text-align:center}
 .nadr{display:flex;align-items:center;gap:8px}.nadd .nmore2{background:none;color:#8A8477;font-size:13px;font-weight:800;padding:4px 2px}
 .ntc2:last-of-type{margin-bottom:0}
+.sfabs{position:fixed;left:max(16px,calc(50vw - 224px));bottom:calc(84px + env(safe-area-inset-bottom));z-index:25;display:flex;gap:8px}
+.sfab{display:flex;align-items:center;gap:5px;height:46px;padding:0 15px 0 11px;border-radius:99px;background:#fff;color:#1E1E1C;font-weight:900;font-size:14.5px;box-shadow:0 6px 18px rgba(0,0,0,.16)}.sfab span{font-size:19px}
+.pkh{display:flex;gap:6px;margin:4px 0 12px}.pkh button{flex:1;height:40px;border-radius:12px;background:#EEE9DF;font-weight:800;font-size:14px;color:#55514A}.pkh button.on{background:#1E1E1C;color:#fff}
+.pkg{font-size:12.5px;font-weight:900;color:#8A8477;margin:14px 2px 6px}
+.pkl{background:#fff;border-radius:16px;padding:2px 12px}
+.pki{display:flex;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px solid #F1EEE6;font-size:14.5px;font-weight:700;cursor:pointer}.pki:last-child{border:0}.pki>span{flex:1}
+.pki .cb{width:22px;height:22px;border-radius:7px;border:2px solid #CFC8BA;flex:none;display:flex;align-items:center;justify-content:center;color:#fff}
+.pki.on .cb{background:#1F9D55;border-color:#1F9D55}.pki.on>span{color:#A8A397;text-decoration:line-through}.pki small{display:block;font-size:11.5px;color:#8A8477;font-weight:600;text-decoration:none}
+.pkx{color:#B5AFA2;width:28px;height:28px;display:flex;align-items:center;justify-content:center}
+.pkadd{display:flex;gap:6px;margin-top:10px}.pkadd input{flex:1;height:42px;border-radius:12px;border:1.5px solid #E5DCCD;padding:0 12px;font-size:14px;background:#fff}.pkadd button{background:#1E1E1C;color:#fff;border-radius:12px;padding:0 14px;font-weight:800}
+.pknote{font-size:12px;color:#8A8477;text-align:center;margin:12px 0 0}
 </style>
 </head>
 <body>
@@ -2974,7 +2985,7 @@ function schedView(){ ensureSched(); const N=S.sched.days.length, T=schToday(), 
   let h=(me().admin?'<div class="schhd"><span></span>'+('<button class="schedit'+(ed?' on':'')+'" onclick="schEditTog()">'+(ed?'편집 끝내기':ic('tool','xs')+' 일정 편집')+'</button>')+'</div>':'');
   const V=visNotices(), pin=V.find(n=>n.pin)||null;
   if(ed) h+='<section class="card schset"><div class="fsrow2"><span>1일차 날짜</span><input type="date" value="'+S.sched.start+'" onchange="S.sched.start=this.value;save();render()"></div></section>';
-  h+='<div class="schdays" style="grid-template-columns:repeat('+N+',1fr)">'+S.sched.days.map((x,i)=>{ const d=schDate(i); return '<button class="cal'+(i===di?' on':'')+'" onclick="ui.schDay='+i+';SFX.select();render()" aria-label="'+(i+1)+'일차 '+(d.getMonth()+1)+'월 '+d.getDate()+'일'+(i===T?' 오늘':'')+'"><div class="calp"><i class="ring l"></i><i class="ring r"></i><div class="hd">'+(i+1)+'일차'+(i<N-1?'<span class="calzz" role="button" aria-label="'+(i+1)+'일차 밤 룸메이트" onclick="event.stopPropagation();roomOpen('+i+')">🛏️</span>':'')+'</div><div class="dt"><span'+(i===T?' class="td"':'')+'>'+d.getDate()+'</span></div><div class="wd">'+SCH_W[d.getDay()]+'</div></div></button>'; }).join('')+'</div>';
+  h+='<div class="schdays" style="grid-template-columns:repeat('+N+',1fr)">'+S.sched.days.map((x,i)=>{ const d=schDate(i); return '<button class="cal'+(i===di?' on':'')+'" onclick="ui.schDay='+i+';SFX.select();render()" aria-label="'+(i+1)+'일차 '+(d.getMonth()+1)+'월 '+d.getDate()+'일'+(i===T?' 오늘':'')+'"><div class="calp"><i class="ring l"></i><i class="ring r"></i><div class="hd">'+(i+1)+'일차'+'</div><div class="dt"><span'+(i===T?' class="td"':'')+'>'+d.getDate()+'</span></div><div class="wd">'+SCH_W[d.getDay()]+'</div></div></button>'; }).join('')+'</div>';
   if(V.length||me().admin){ const rest=V.length-1; h+='<hr class="schsep"><div class="nadd"><p class="schtitle">공지</p><span class="nadr">'+(rest>0?'<button class="nmore2" onclick="noticeList()">지난 공지 '+rest+'개 ›</button>':'')+(me().admin?'<button onclick="noticeCompose()">＋ 공지 올리기</button>':'')+'</span></div>';
   if(pin) h+=noticeCard(pin); else if(V.length) h+=noticeCard(V[0]);
   if(!V.length) h+='<p class="ntnone">아직 올라온 공지가 없어요</p>'; }
@@ -3109,7 +3120,27 @@ function roomOpen(di){ const m=me(), rm=roommates(m.id), k=roomOf(m.id), no=k&&S
    +'<div class="rmgal">'+[m].concat(rm).map(p=>'<button class="rmg" onclick="openProfile(\''+p.id+'\')">'+avatar(p,'l')+'<b>'+esc(p.name)+(p.id===m.id?' <em>나</em>':'')+'</b><small>'+esc(SPECIAL[p.dept]?team(p.team).name:p.dept+' · '+team(p.team).name)+'</small></button>').join('')+'</div>'
    +(m.admin?'<button class="nmore" style="margin:10px 0 0 auto" onclick="roomAll()">전체 방 배정 보기 ›</button>':'')); }
 
-const APP_VER='12-03 10:57';
+/* ================= 준비물 체크 (개인용 · 부담 없이) ================= */
+const PK_GO=[['passport','여권','유효기간 6개월 이상 남았는지',1],['sim','USIM / eSIM','미리 개통해 두면 편해요',1],['money','엔화 · 해외결제 카드','',1],['ticket','항공권 · 일정표','일정은 앱에서도 볼 수 있어요',1],['med','상비약','',1],
+ ['plug','돼지코 어댑터','일본은 110V',0],['charge','충전기 · 보조배터리','',0],['tee','단체복','',0],['shoes','편한 신발 · 우산','',0],['wash','잠옷 · 세면도구','',0]];
+const PK_BACK=[['passport','여권 · 지갑',''],['plug','콘센트에 꽂아 둔 충전기 · 어댑터',''],['safe','호텔 금고 속 물건',''],['closet','옷장 · 욕실에 둔 물건',''],['battery','보조배터리','기내 반입만 가능해요'],['gift','기념품','']];
+function pkMine(){ S.pack=S.pack||{}; const k=S.me; return S.pack[k]=S.pack[k]||{go:{},back:{},my:[]}; }
+function pkToggle(side,id){ const P=pkMine(); P[side][id]=!P[side][id]; SFX.select(); save(); pkOpen(side,1); }
+function pkAdd(){ const v=($('#pk_in')||{}).value||''; if(!v.trim()) return; const P=pkMine(); P.my.push({id:'m'+Date.now(),n:v.trim().slice(0,30)}); save(); SFX.select(); pkOpen(ui.pkSide||'go',1); }
+function pkDel(id){ const P=pkMine(); P.my=P.my.filter(x=>x.id!==id); delete P.go[id]; delete P.back[id]; save(); pkOpen(ui.pkSide||'go',1); }
+function pkOpen(side,q){ ui.pkSide=side||ui.pkSide||'go'; const sd=ui.pkSide, P=pkMine(), on=P[sd];
+  const row=(id,n,sub,del)=>'<div class="pki'+(on[id]?' on':'')+'" onclick="pkToggle(\''+sd+'\',\''+id+'\')"><i class="cb">'+(on[id]?ic('check','xs'):'')+'</i><span>'+esc(n)+(sub?'<small>'+esc(sub)+'</small>':'')+'</span>'+(del?'<button class="pkx" onclick="event.stopPropagation();pkDel(\''+id+'\')" aria-label="삭제">'+ic('x','xs')+'</button>':'')+'</div>';
+  let h='<h2>🧳 준비물</h2><div class="pkh"><button class="'+(sd==='go'?'on':'')+'" onclick="pkOpen(\'go\',1)">갈 때</button><button class="'+(sd==='back'?'on':'')+'" onclick="pkOpen(\'back\',1)">올 때</button></div>';
+  if(sd==='go') h+='<p class="pkg">꼭 챙기기</p><div class="pkl">'+PK_GO.filter(x=>x[3]).map(x=>row(x[0],x[1],x[2])).join('')+'</div><p class="pkg">챙기면 좋은 것</p><div class="pkl">'+PK_GO.filter(x=>!x[3]).map(x=>row(x[0],x[1],x[2])).join('')+'</div>';
+  else h+='<p class="pkg">체크아웃 전에 한 번 더! 두고 오기 쉬운 것</p><div class="pkl">'+PK_BACK.map(x=>row(x[0],x[1],x[2])).join('')+'</div>';
+  h+='<p class="pkg">내 물건</p>'+(P.my.length?'<div class="pkl">'+P.my.map(x=>row(x.id,x.n,'',1)).join('')+'</div>':'')+'<div class="pkadd"><input id="pk_in" maxlength="30" placeholder="예) 렌즈 세척액" onkeydown="if(event.key===\'Enter\')pkAdd()"><button onclick="pkAdd()">추가</button></div><p class="pknote">나만 보는 체크리스트예요 · 내 물건은 갈 때·올 때 둘 다 보여요</p>';
+  modal(h,q); }
+function schFabs(){ if(ui.tab!=='sched') return ''; ensureSched(); const N=S.sched.days.length, di=ui.schDay==null?0:ui.schDay; let b='';
+  if(di===0||di===N-1) b+='<button class="sfab" onclick="pkOpen(\''+(di===N-1?'back':'go')+'\')"><span>🧳</span>준비물</button>';
+  if(di<N-1) b+='<button class="sfab" onclick="roomOpen('+di+')"><span>🛏️</span>룸메</button>';
+  return b?'<div class="sfabs">'+b+'</div>':''; }
+
+const APP_VER='12-03 11:10';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=0;
 const KEY='sisa-ws-sticker-v4';
@@ -3318,7 +3349,7 @@ function render(){
   if(ui.tab==='sched') body=schedView();
   if(ui.tab==='mine') body=mineView();
   if(ui.tab==='admin'&&me().admin) body=adminView();
-  app.innerHTML=topView()+'<main class="wrap'+(ui.tab==='admin'?' adm':'')+(me().admin?' hasfab':'')+'">'+body+'</main>'+navView()+(me().admin?'<button class="cfab" onclick="qcOpen()" aria-label="코인 바로 주기"><img src="'+COIN3D+'" alt="">코인</button>':'');
+  app.innerHTML=topView()+'<main class="wrap'+(ui.tab==='admin'?' adm':'')+(me().admin?' hasfab':'')+'">'+body+'</main>'+navView()+schFabs()+(me().admin?'<button class="cfab" onclick="qcOpen()" aria-label="코인 바로 주기"><img src="'+COIN3D+'" alt="">코인</button>':'');
   ui.flash={}; checkStamp(); rankFlip(); setTimeout(noticePopCheck,400);
 }
 let rankPos={};
