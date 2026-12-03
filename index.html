@@ -1506,7 +1506,7 @@ p.bvv{display:flex;align-items:center;justify-content:center;border-color:#444;c
 .thead .big .coin{width:22px;height:22px;font-size:13px}
 .thead::after{content:'';order:3;flex-basis:100%}
 .thead .bubble{order:4;margin:8px 0 4px}
-.thead+.lineup{margin-top:0;padding-top:4px}
+.thead+.lineup{margin-top:0;padding-top:4px;margin-bottom:18px}
 </style>
 </head>
 <body>
@@ -3280,7 +3280,7 @@ function roomMove(pid){ const R=ensureRooms(), G=roomGroups(), p=person(pid), cu
    +'<button class="rmrow rmpick new" onclick="roomMoveTo(\''+pid+'\',\'new\')"><b>＋</b><span>새 방 만들기</span></button></div><button class="btn ghost full" style="margin-top:12px" onclick="roomAll(1)">뒤로</button>',1); }
 function roomMoveTo(pid,k){ const R=ensureRooms(); if(k==='new'){ const n=Object.values(R.assign).reduce((a,x)=>Math.max(a,+x.slice(1)||0),0)+1; k='r'+n; } R.assign[pid]=k; save(); SFX.select(); toast(esc(person(pid).name)+' 님 방을 옮겼어요'); roomAll(1); }
 
-const APP_VER='12-03 14:40';
+const APP_VER='12-03 14:43';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=0;
 const KEY='sisa-ws-sticker-v4';
