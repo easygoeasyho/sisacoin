@@ -1406,6 +1406,7 @@ p.bvv{display:flex;align-items:center;justify-content:center;border-color:#444;c
 .rmnoin{flex:none;width:56px;height:32px;border-radius:9px;border:1.5px solid #E5DCCD;text-align:center;font-weight:800;font-size:13px;background:#FBFAF7}
 .rmch{display:inline-flex;align-items:center;gap:4px;background:#F4F1EA;border-radius:99px;padding:2px 9px 2px 2px;font-size:12.5px;font-weight:700;color:#1E1E1C}
 .rmpick{width:100%;text-align:left;color:#1E1E1C}.rmpick em{margin-left:auto;font-style:normal;font-size:12px;color:#8A8477;font-weight:700;flex:none}.rmpick.new b{font-size:18px}
+#cfbox{position:fixed;inset:0;z-index:200;background:rgba(20,18,14,.45);display:flex;align-items:center;justify-content:center;padding:24px}.cfcard{width:100%;max-width:340px;background:#fff;border-radius:20px;padding:20px 18px 16px;box-shadow:0 12px 40px rgba(0,0,0,.25)}.cfcard p{margin:0 0 14px;font-size:15px;line-height:1.55;font-weight:600}.cfcard input{width:100%;height:46px;border-radius:12px;border:1.5px solid #E5DCCD;padding:0 12px;font-size:16px;margin:-4px 0 14px}.cfbt{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cfbt .btn{min-height:46px;font-size:15px}
 </style>
 </head>
 <body>
@@ -2490,7 +2491,7 @@ function bgZoom(id){ const p=S.bingo.photos.find(x=>x.id===id); if(!p) return; c
 /* ---------- 투표·결과 ---------- */
 function bgStartVote(){ S.bingo.state='vote'; S.bingo.photos.forEach(p=>p.vl=[]); ensureGames(); S.games[BG_GID].status='live'; save(); SFX.fanfare(); toast('🗳️ 최종 투표를 시작했어요'); render(); openGame(BG_GID,true); }
 function bgClose(force){ if(!force){ const has=BG_CELLS.map((c,i)=>bgFinals(i)).filter(f=>f.length), nov=has.filter(f=>!f.some(p=>p.vl.length)).length;
-    if(has.length&&nov&&!confirm('사진은 있는데 표가 하나도 없는 칸이 '+nov+'개 있어요. 이 칸들은 우승 조 없이 끝나요.\n그래도 결과를 확정할까요?')) return; }
+    if(has.length&&nov&&!cf('사진은 있는데 표가 하나도 없는 칸이 '+nov+'개 있어요. 이 칸들은 우승 조 없이 끝나요.\n그래도 결과를 확정할까요?',()=>bgClose(true))) return; }
   const win={}, b=balances(); let need=0;
   BG_CELLS.forEach((c,i)=>{ const f=bgFinals(i).filter(p=>p.vl.length>0).sort((a,b)=>b.vl.length-a.vl.length||a.ts-b.ts); if(f[0]){ win[i]=f[0].team; need+=bgCoin(i); } });
   const bonus=[]; TEAMS.forEach(t=>BG_LINES.forEach(L=>{ if(L.c.every(i=>win[i]===t.id)) bonus.push({team:t.id,n:L.n,coin:BG_BONUS.line}); })); need+=bonus.reduce((a,x)=>a+x.coin,0);
@@ -2671,7 +2672,7 @@ function betSettle(id){ const t=betT(id), a=Number(($('#bet_ans').value||'').rep
   t.ans=a; t.state='done'; t.res={win:win.map(x=>x.pid),second:sec.map(x=>x.pid),lids,pay:Object.entries(pay).map(([team,amt])=>({team,amt})).sort((x,y)=>y.amt-x.amt)};
   save(); SFX.fanfare(); buzz([60,40,60,40,200]); toast(win.length?'🎯 정답 '+betNum(a)+t.unit+' · 🏆 '+win.map(x=>x.p.name).join(', '):'정답을 공개했어요'); render(); betRefresh(); }
 function betUndo(id){ const t=betT(id); (t.res&&t.res.lids||[]).forEach(l=>{ const x=S.logs.find(y=>y.id===l); if(x) x.undone=true; }); t.state='closed'; t.res=null; t.ans=null; save(); SFX.undo(); toast('정산을 취소하고 코인을 되돌렸어요'); render(); betRefresh(); }
-function betDel(id){ const t=betT(id); if(t.state==='done') return toast('정산 취소 후에 삭제할 수 있어요'); if(!confirm('이 주제를 삭제할까요?')) return; S.bet.topics=S.bet.topics.filter(x=>x.id!==id); BET.view=null; save(); toast('주제를 삭제했어요'); betRefresh(); }
+function betDel(id){ const t=betT(id); if(t.state==='done') return toast('정산 취소 후에 삭제할 수 있어요'); if(!cf('이 주제를 삭제할까요?',()=>betDel(id))) return; S.bet.topics=S.bet.topics.filter(x=>x.id!==id); BET.view=null; save(); toast('주제를 삭제했어요'); betRefresh(); }
 function betDemo(id){ const t=betT(id); t.g=t.g||{}; const base=t.unit==='보'?9000:t.unit==='초'?60:30;
   S.people.forEach(p=>{ if(p.id!==me().id&&Math.random()<.7) t.g[p.id]={v:Math.round(base*(.4+Math.random()*1.2)),ts:Date.now()-Math.random()*3600000}; }); save(); toast('가짜 답을 채웠어요'); betRefresh(); }
 
@@ -2898,8 +2899,8 @@ function budSet(k,v,sub){ const B=ensureBud(); v=+v; if(!isFinite(v)||v<0) retur
 function guerFromBarn(n){ const st=envStat(); n=Math.floor(n||0); if(!(n>0)) return false; if(st.barn<n){ SFX.error(); toast('곳간에 '+fmt(st.barn)+'코인밖에 없어요'); return false; } const B=ensureBud(); B.moves.push({ts:Date.now(),coins:n,by:me().name}); save(); return true; }
 function budMoveAsk(){ const st=envStat(), v=Math.round(cmNum(($('#bd_mv')||{}).value||'0')); if(!(v>0)){ SFX.error(); return toast('옮길 코인 수를 넣어 주세요'); } if(guerFromBarn(v)){ SFX.coin&&SFX.coin(); toast('곳간에서 돌발 예산으로 '+fmt(v)+'코인을 옮겼어요'); render(); } }
 function budTopup(){ const B=ensureBud(), w=Math.round(cmNum(($('#bd_tw')||{}).value||'0')); if(!(w>0)){ SFX.error(); return toast('추가할 금액을 입력해 주세요'); } const coins=Math.floor(w/B.wpc); if(!coins){ SFX.error(); return toast('1코인('+B.wpc+'원)보다 큰 금액을 넣어 주세요'); }
-  if(!confirm(fmt(w)+'원 = '+fmt(coins)+'코인을 돌발 예산에 추가할까요?')) return; B.topups.push({ts:Date.now(),won:w,coins,by:me().name}); syncTotal(); save(); SFX.coin&&SFX.coin(); toast('돌발 예산에 '+fmt(coins)+'코인을 추가했어요'); render(); }
-function budTopupUndo(i){ const B=ensureBud(), x=B.topups[i]; if(!x) return; if(envLeft('guer')<x.coins){ SFX.error(); return toast('돌발 예산에 남은 코인이 추가분보다 적어서 취소할 수 없어요'); } if(!confirm(fmt(x.coins)+'코인 추가를 취소할까요?')) return; B.topups.splice(i,1); syncTotal(); save(); SFX.undo(); toast('추가를 취소했어요'); render(); }
+  if(!cf(fmt(w)+'원 = '+fmt(coins)+'코인을 돌발 예산에 추가할까요?',()=>budTopup())) return; B.topups.push({ts:Date.now(),won:w,coins,by:me().name}); syncTotal(); save(); SFX.coin&&SFX.coin(); toast('돌발 예산에 '+fmt(coins)+'코인을 추가했어요'); render(); }
+function budTopupUndo(i){ const B=ensureBud(), x=B.topups[i]; if(!x) return; if(envLeft('guer')<x.coins){ SFX.error(); return toast('돌발 예산에 남은 코인이 추가분보다 적어서 취소할 수 없어요'); } if(!cf(fmt(x.coins)+'코인 추가를 취소할까요?',()=>budTopupUndo(i))) return; B.topups.splice(i,1); syncTotal(); save(); SFX.undo(); toast('추가를 취소했어요'); render(); }
 function budView(){ const B=ensureBud(), st=envStat(), o=budPlan();
   const num=(k,v,unit,sub)=>'<span class="bdin"><input type="text" inputmode="numeric" value="'+cmFmt(v)+'" oninput="cmIn(this)" onchange="budSet(\''+k+'\',cmNum(this.value)'+(sub?',\''+sub+'\'':'')+')"><em>'+unit+'</em></span>';
   const pctIn=k=>'<span class="bdin bdp"><input type="text" inputmode="decimal" value="'+(B.pct[k]||0)+'" onchange="budSet(\'pct\',this.value,\''+k+'\')"><em>%</em></span>';
@@ -3059,8 +3060,8 @@ function schSave(){ const f=ui.sf; f.title=(f.title||'').trim(); if(!f.t||!f.tit
   const D=S.sched.days[f.day]; D.items.push(it); D.items.sort((a,b)=>hm2m(a.t)-hm2m(b.t));
   if(chg&&f.nt) noticePush({title:(f.day+1)+'일차 '+f.title+' '+f.t0+' → '+f.t+'로 변경',body:(it.place?'장소: '+it.place+'\n':'')+'시간이 바뀌었어요. 늦지 않게 모여 주세요.',urgent:!!it.meet,pin:true,target:'all'});
   ui.schDay=f.day; ui.sf=null; save(); closeModal(); render(); SFX.select(); toast(chg?'시간을 바꿨어요':(f.id?'일정을 저장했어요':'일정을 추가했어요')); }
-function schDel(id){ if(!confirm('이 일정을 지울까요? 지우면 되돌릴 수 없어요.')) return; S.sched.days.forEach(d=>d.items=d.items.filter(x=>x.id!==id)); ui.sf=null; save(); closeModal(); render(); toast('일정을 지웠어요'); }
-function schDayTitle(){ const D=S.sched.days[ui.schDay], t=prompt((ui.schDay+1)+'일차 제목',D.title||''); if(t==null) return; D.title=t.trim().slice(0,20); save(); render(); }
+function schDel(id){ if(!cf('이 일정을 지울까요? 지우면 되돌릴 수 없어요.',()=>schDel(id))) return; S.sched.days.forEach(d=>d.items=d.items.filter(x=>x.id!==id)); ui.sf=null; save(); closeModal(); render(); toast('일정을 지웠어요'); }
+function schDayTitle(){ const D=S.sched.days[ui.schDay]; askText((ui.schDay+1)+'일차 제목',D.title||'',t=>{ D.title=t.trim().slice(0,20); save(); render(); },20); }
 /* --- 공지 --- */
 const NT_TPL={'집합 안내':['집합 안내: 00:00 · 장소','조별로 모여서 조장이 인원 확인해 주세요.'],'일정 변경':['일정 변경 안내','바뀐 일정은 일정 탭에서 확인해 주세요.'],'준비물':['준비물 안내','내일 일정에 필요한 준비물이에요.'],'분실물':['분실물 안내','주인을 찾고 있어요. 운영진에게 와 주세요.']};
 function ntForm(){ const d=ui.ntd||(ui.ntd={title:'',body:'',urgent:false,pin:true,target:'all'});
@@ -3084,7 +3085,7 @@ function ntTpl(k){ ntKeep(); ui.ntd.title=NT_TPL[k][0]; ui.ntd.body=NT_TPL[k][1]
 function noticePush(o){ ensureSched(); const n={id:'n'+Date.now().toString(36),ts:Date.now(),by:me().name?('운영진 '+me().name):'운영진',reads:[me().id],...o}; if(n.pin) S.notices.forEach(x=>x.pin=false); S.notices.push(n); return n; }
 function noticeSend(){ ntKeep(); const d=ui.ntd; if(!d.title.trim()){ SFX.error(); return toast('제목을 넣어 주세요'); } d.target='all';
   noticePush({title:d.title.trim(),body:d.body.trim(),urgent:d.urgent,pin:d.pin,target:d.target}); ui.ntd=null; save(); if(document.querySelector('.sheet #nt_t')) closeModal(); render(); SFX.fanfare(); toast('공지를 올렸어요'); }
-function noticeDel(id){ if(!confirm('이 공지를 지울까요?')) return; S.notices=S.notices.filter(n=>n.id!==id); save(); render(); }
+function noticeDel(id){ if(!cf('이 공지를 지울까요?',()=>noticeDel(id))) return; S.notices=S.notices.filter(n=>n.id!==id); save(); render(); }
 function noticeAck(id){ const n=S.notices.find(x=>x.id===id); if(!n) return; n.reads=n.reads||[]; if(!n.reads.includes(me().id)){ n.reads.push(me().id); n.ack=n.ack||{}; n.ack[me().id]=Date.now(); ui.ntOpen=ui.ntOpen||{}; if(ui.ntOpen[id]==null) ui.ntOpen[id]=true; } save(); document.querySelectorAll('.npop').forEach(e=>e.remove()); SFX.select(); render(); }
 function noticeList(q){ modal('<h2>공지</h2>'+visNotices().map(noticeCard).join(''),q); }
 function noticePopCheck(){ if(!me()||document.querySelector('.npop')) return; ui.npShown=ui.npShown||{}; const n=unreadNotices().find(x=>x.urgent&&ui.npShown[x.id]!==(x.remind||1)); if(!n) return; ui.npShown[n.id]=n.remind||1;
@@ -3168,7 +3169,7 @@ function roomMove(pid){ const R=ensureRooms(), G=roomGroups(), p=person(pid), cu
    +'<button class="rmrow rmpick new" onclick="roomMoveTo(\''+pid+'\',\'new\')"><b>＋</b><span>새 방 만들기</span></button></div><button class="btn ghost full" style="margin-top:12px" onclick="roomAll(1)">뒤로</button>',1); }
 function roomMoveTo(pid,k){ const R=ensureRooms(); if(k==='new'){ const n=Object.values(R.assign).reduce((a,x)=>Math.max(a,+x.slice(1)||0),0)+1; k='r'+n; } R.assign[pid]=k; save(); SFX.select(); toast(esc(person(pid).name)+' 님 방을 옮겼어요'); roomAll(1); }
 
-const APP_VER='12-03 11:51';
+const APP_VER='12-03 11:52';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=0;
 const KEY='sisa-ws-sticker-v4';
@@ -3683,7 +3684,7 @@ function personAdmin(pid){ const p=person(pid);
    +'<div class="ntog" onclick="'+(p.id===S.me?'toast(\'내 운영진 권한은 여기서 해제할 수 없어요\')':'setAdmin(\''+p.id+'\','+(!p.admin)+');personAdmin(\''+p.id+'\')')+'"><div><b>운영진</b><small>운영진 탭과 일정 편집을 쓸 수 있어요</small></div><i class="sw'+(p.admin?' on':'')+'"></i></div>'
    +'<div class="ntog"><div><b>확인번호</b><small>'+(p.pin?'설정돼 있어요. 잊어버렸으면 초기화하세요.':'초기화됐어요. 다음에 들어올 때 새 번호를 정해요.')+'</small></div>'+(p.pin?'<button class="mini" onclick="pinReset(\''+p.id+'\')">초기화</button>':'<span class="mini ghost">대기 중</span>')+'</div></div>',true); }
 function setAdmin(pid,v){ const p=person(pid); if(p.id===S.me&&!v) return toast('내 운영진 권한은 해제할 수 없어요'); p.admin=!!v; if(v){ if(p.team!=='staff') p.prevTeam=p.team; p.team='staff'; p.gleader=false; } else if(p.team==='staff'){ p.team=p.prevTeam&&TEAMS.some(t=>t.id===p.prevTeam)?p.prevTeam:smallestTeam(); if(p.accHead==='capstaff') p.accHead='none'; } save(); SFX.select(); toast(dn(p)+(v?' 님을 운영진으로 지정했어요':' 님의 운영진 권한을 해제했어요')); if(!$('.sheet')) keepY(render); else render(); }
-function pinReset(pid){ const p=person(pid); if(!confirm(dn(p)+' 님의 확인번호를 초기화할까요?\n다음에 들어올 때 새 번호 4자리를 정하게 돼요.')) return; delete p.pin; save(); SFX.select(); toast('확인번호를 초기화했어요'); personAdmin(pid); }
+function pinReset(pid){ const p=person(pid); if(!cf(dn(p)+' 님의 확인번호를 초기화할까요?\n다음에 들어올 때 새 번호 4자리를 정하게 돼요.',()=>pinReset(pid))) return; delete p.pin; save(); SFX.select(); toast('확인번호를 초기화했어요'); personAdmin(pid); }
 function setTeam(pid,t){ const pp=person(pid); if(pp.gleader){ pp.gleader=false; toast(dn(pp)+' 님은 조를 옮겨서 조장에서 해제됐어요'); } pp.team=t; save(); keepY(render); SFX.open(); }
 function toolView(){
   return '<section class="card"><h3>실시간 느낌 체험</h3><p class="sub">다른 운영진이 코인을 준 것처럼 랜덤 이벤트를 일으켜요. 이 페이지를 창 두 개로 띄우면 한쪽에서 바꾼 게 다른 쪽에도 바로 반영돼요.</p><button class="btn primary full" onclick="randomEvent()">'+ic('dice')+'랜덤 이벤트 발생</button></section>'
@@ -3705,7 +3706,7 @@ function resetAll(btn){
 
 /* --- 모달 --- */
 function modal(html,quiet){ const keep=quiet&&$('.sheet')?$('.sheet').scrollTop:0; $('#layer').innerHTML='<div class="sheet-bg" onclick="if(event.target===this)closeModal()"><div class="sheet'+(ui.tab==='admin'||$('#thset')?' adm':'')+'"><div class="grab"></div><button class="close" onclick="closeModal()" aria-label="닫기">'+ic('x')+'</button>'+html+'</div></div>'; if(quiet){ $('.sheet').scrollTop=keep; $('.sheet-bg').style.animation='none'; $('.sheet').style.animation='none'; } else SFX.open(); }
-function closeModal(){ if(ui.sf&&ui.sf.dirty&&!confirm('고친 내용을 저장하지 않고 닫을까요?')) return; ui.sf=null; const bt=ui.backTeam; ui.backTeam=null; if(bt&&$('.pcardx')){ return openTeam(bt); } if(ui.makerModal){ ui.makerModal=false; const m=me(); if(m&&draft) ['expr','accHead','accFace','accBody','accEtc'].forEach(k=>draft[k]=m[k]); draft.adj=JSON.parse(JSON.stringify(m.adj||{})); } $('#layer').innerHTML=''; }
+function closeModal(){ if(ui.sf&&ui.sf.dirty&&!cf('고친 내용을 저장하지 않고 닫을까요?',()=>closeModal())) return; ui.sf=null; const bt=ui.backTeam; ui.backTeam=null; if(bt&&$('.pcardx')){ return openTeam(bt); } if(ui.makerModal){ ui.makerModal=false; const m=me(); if(m&&draft) ['expr','accHead','accFace','accBody','accEtc'].forEach(k=>draft[k]=m[k]); draft.adj=JSON.parse(JSON.stringify(m.adj||{})); } $('#layer').innerHTML=''; }
 function openProfile(id,refresh){
   const p=person(id), t=team(p.team), bs=badgesOf(p), mine=me()&&me().id===p.id, cm=(S.comments||[]).filter(c=>c.to===p.id).length;
   const likes=[['heart','좋아하는 것',p.like],['food','좋아하는 음식',p.food],['mbti','MBTI',p.mbti]].filter(x=>x[2]);
@@ -3840,7 +3841,7 @@ const roundSnap=()=>{ const {me,...rest}=S; return rest; };
 const roundStored=r=>{ try{ const x=localStorage.getItem(RKEY(r)); return x?JSON.parse(x):null; }catch(e){ return null; } };
 function roundFresh(to,prev){ const n=seed(); n.round=to; n.logs=[]; n.badgeEvents=[]; n.notices=[]; n.feed=[]; n.comments=[]; n.hearts={}; n.adminPin=prev.adminPin; if(prev.budget){ n.budget=JSON.parse(JSON.stringify(prev.budget)); n.budget.moves=[]; n.budget.topups=[]; } n.coinCfg=null; if(prev.sched){ n.sched=JSON.parse(JSON.stringify(prev.sched)); n.sched.start=ROUNDS[to].start; } return n; }
 function roundSwitch(to){ if(to===S.round) return; const has=!!roundStored(to), L=ROUNDS[to].label, C=ROUNDS[S.round].label;
-  if(!confirm(has?L+' 기록으로 전환할까요?\n'+C+' 기록은 그대로 보관돼요.':L+'를 새로 시작할까요?\n'+C+' 기록(코인·사진·한마디·공지)은 지우지 않고 그대로 보관돼요.\n'+L+'는 0코인, 빈 기록에서 시작해요.')) return;
+  if(!cf(has?L+' 기록으로 전환할까요?\n'+C+' 기록은 그대로 보관돼요.':L+'를 새로 시작할까요?\n'+C+' 기록(코인·사진·한마디·공지)은 지우지 않고 그대로 보관돼요.\n'+L+'는 0코인, 빈 기록에서 시작해요.',()=>roundSwitch(to))) return;
   try{ localStorage.setItem(RKEY(S.round),JSON.stringify(roundSnap())); }catch(e){ SFX.error(); return toast('저장 공간이 부족해서 전환할 수 없어요. 먼저 기록을 내보내 주세요'); }
   const keep=S.me, prev=S, st0=roundStored(to); S=st0||roundFresh(to,prev); S.round=to; if(!st0&&typeof checkBadges==='function'){ checkBadges(true); S.badgeEvents=[]; } refreshGroups(); if(typeof syncSlots==='function') syncSlots(); syncTotal(); S.me=(S.people||[]).some(p=>p.id===keep)?keep:((S.people||[]).find(p=>p.admin)||{}).id||null; ui.adminTab='home'; save(); SFX.fanfare(); render(); toast('<b>'+L+'</b>로 전환했어요'); }
 function exportAll(){ const out={app:'시사코인 대항전',exportedAt:new Date().toISOString(),rounds:{}}; Object.keys(ROUNDS).forEach(r=>{ const x=r===S.round?roundSnap():roundStored(r); if(x) out.rounds[r]=x; });
@@ -3855,7 +3856,7 @@ function gClose(k){ ensureGames(); const g=gdef(k), st=S.games[k]; if(!st||gStat
   let warn=''; if(k==='bet'){ const n=((S.bet&&S.bet.topics)||[]).filter(t=>betStat(t)!=='done').length; if(n) warn='\n아직 정답을 안 낸 주제 '+n+'개는 정산 없이 닫혀요.'; }
   if(k==='photo'&&S.bingo&&S.bingo.state!=='done') warn='\n빙고 결과를 확정하지 않아서 빙고 상금은 나가지 않아요.';
   if(k==='treasure'&&S.th&&S.th.state==='live') warn='\n진행 중인 보물찾기가 바로 끝나요.';
-  if(!confirm(g.name+' 게임을 마감할까요?\n남은 상금 '+fmt(left)+'코인은 곳간으로 가요.'+warn)) return;
+  if(!cf(g.name+' 게임을 마감할까요?\n남은 상금 '+fmt(left)+'코인은 곳간으로 가요.'+warn,()=>gClose(k))) return;
   if(k==='treasure'&&S.th&&S.th.state==='live'){ S.th.state='done'; if(typeof thArchive==='function') thArchive(); }
   if((k==='wanted'||k==='rec')&&typeof mScore==='function'&&mScore(k).L.length){ const {tot,L}=mScore(k); st.results=[{id:'r'+Date.now(),ts:Date.now(),by:'누적 코인 집계',ranks:L.slice(0,3).map(t=>({team:t,coin:tot[t]||0})),logIds:[],auto:1}]; }
   st.status='done'; save(); SFX.fanfare(); toast('<b>'+esc(g.name)+'</b> 마감 · '+fmt(left)+'코인이 곳간으로 갔어요'); render(); }
@@ -3910,6 +3911,15 @@ function netBar(){ let el=document.getElementById('netbar'); const off=navigator
   el.className=off?'off':'slow'; el.innerHTML=off?'<b>인터넷 연결이 끊겼어요</b><small>와이파이나 데이터를 확인해 주세요. 다시 연결되면 자동으로 이어져요</small>':'<b>인터넷이 느려요</b><small>사진 올리기가 오래 걸릴 수 있어요. 가능하면 와이파이를 켜 주세요</small>'; }
 window.addEventListener('online',()=>{ netBar(); toast('인터넷이 다시 연결됐어요'); }); window.addEventListener('offline',netBar);
 try{ navigator.connection&&navigator.connection.addEventListener('change',netBar); }catch(e){} setTimeout(netBar,500);
+
+/* 앱 안 확인창 (아티팩트·웹뷰에서 브라우저 confirm/prompt가 막혀도 동작) */
+function cf(msg,again){ if(ui.cfPass===msg){ ui.cfPass=null; return true; } cfShow(msg,again); return false; }
+function cfShow(msg,again){ cfHide(); const el=document.createElement('div'); el.id='cfbox'; el.innerHTML='<div class="cfcard"><p>'+esc(msg).replace(/\n/g,'<br>')+'</p><div class="cfbt"><button class="btn ghost" id="cf_no">취소</button><button class="btn primary" id="cf_ok">확인</button></div></div>'; document.body.appendChild(el);
+  el.querySelector('#cf_no').onclick=()=>{ cfHide(); }; el.onclick=e=>{ if(e.target===el) cfHide(); }; el.querySelector('#cf_ok').onclick=()=>{ cfHide(); ui.cfPass=msg; try{ again&&again(); }finally{ ui.cfPass=null; } }; }
+function cfHide(){ const x=document.getElementById('cfbox'); if(x) x.remove(); }
+function askText(title,val,cb,max){ cfHide(); const el=document.createElement('div'); el.id='cfbox'; el.innerHTML='<div class="cfcard"><p><b>'+esc(title)+'</b></p><input id="cf_in" maxlength="'+(max||30)+'" value="'+esc(val||'')+'"><div class="cfbt"><button class="btn ghost" id="cf_no">취소</button><button class="btn primary" id="cf_ok">저장</button></div></div>'; document.body.appendChild(el);
+  const inp=el.querySelector('#cf_in'); setTimeout(()=>{ inp.focus(); inp.select(); },50); const ok=()=>{ const v=inp.value; cfHide(); cb(v); };
+  el.querySelector('#cf_no').onclick=cfHide; el.querySelector('#cf_ok').onclick=ok; inp.onkeydown=e=>{ if(e.key==='Enter') ok(); }; el.onclick=e=>{ if(e.target===el) cfHide(); }; }
 
 /* ================= 개인 코인 · 하트 · 댓글 · 배지 ================= */
 const BADGE_RULE={champ:300,ace:100,warm:30,cmt:10,star:30};
@@ -4106,7 +4116,7 @@ function fdPick(inp){ fdKeep(); const f=inp.files&&inp.files[0]; if(!f) return; 
 function fdPost(){ const v=(($('#fd_t')||{}).value||'').trim().slice(0,FD_MAX); if(!v&&!FD.img){ toast('내용을 써주세요'); return; } ensureFeed(); S.feed.push({id:'f'+Date.now(),pid:me().id,tag:FD.tag,text:v,img:FD.img,ts:Date.now(),likes:[],cmts:[]}); FD.img=null; FD.draft=''; FD.comp=false; FD.tag='talk'; ui.ftag='all'; save(); SFX.select(); buzz([15]); render(); }
 function fdLike(id){ const x=S.feed.find(f=>f.id===id), m=me(); if(!x) return; const k=x.likes.indexOf(m.id); if(k>=0) x.likes.splice(k,1); else x.likes.push(m.id); save(); SFX.select(); keepY(render); }
 function fdCmt(id){ const x=S.feed.find(f=>f.id===id), el=$('#fdc_'+id); if(!x||!el) return; const v=el.value.trim(); if(!v) return; x.cmts.push({pid:me().id,text:v.slice(0,80),ts:Date.now()}); FD.open=null; save(); SFX.select(); keepY(render); }
-function fdDel(id){ FD.menu=null; if(!confirm('이 글을 지울까요?')){ keepY(render); return; } S.feed=S.feed.filter(f=>f.id!==id); save(); SFX.undo(); keepY(render); }
+function fdDel(id){ FD.menu=null; if(!cf('이 글을 지울까요?',()=>fdDel(id))){ keepY(render); return; } S.feed=S.feed.filter(f=>f.id!==id); save(); SFX.undo(); keepY(render); }
 function fdView(id){ const x=S.feed.find(f=>f.id===id); if(!x||!x.img) return; const p=person(x.pid)||{name:''}, el=document.createElement('div'); el.className='bgview'; el.onclick=e=>{ if(!e.target.closest('img')) el.remove(); };
   el.innerHTML='<div class="bvh"><i style="background:'+team(p.team).color+'"></i><div><b>'+esc(p.name)+'</b><span>'+ago(x.ts)+'</span></div><button aria-label="닫기">'+ic('x')+'</button></div><div class="bvim"><img src="'+x.img+'" alt=""></div>'+(x.text?'<p class="bvc">'+esc(x.text)+'</p>':'')+'<div style="height:24px"></div>'; document.body.appendChild(el); SFX.open(); }
 
