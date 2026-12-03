@@ -1392,6 +1392,10 @@ p.bvv{display:flex;align-items:center;justify-content:center;border-color:#444;c
 .fdtri:before{opacity:.42;filter:saturate(.7) brightness(1.02)}
 .pkgi{font-size:12.5px;font-weight:900;color:#55514A;margin:0;padding:10px 2px 3px;border-top:1px solid #F1EEE6}.pkl>.pkgi:first-child{border-top:0;padding-top:8px}.pkgi b.r{color:#E5484D}.pkgi b.o{color:#F08A24}.pkgi+.pki{border-top:0}
 .pkh+.pkl{margin-top:4px}
+.pkhd{display:flex;align-items:center;gap:10px;margin:4px 46px 10px 0}.pkhd h2{margin:0;flex:1;white-space:nowrap}
+.pksw{position:relative;display:grid;grid-template-columns:1fr 1fr;width:132px;height:36px;border-radius:99px;background:#EAE4D8;padding:3px;cursor:pointer;flex:none}
+.pksw i{position:absolute;top:3px;left:3px;width:calc(50% - 3px);height:30px;border-radius:99px;background:#1E1E1C;transition:transform .25s cubic-bezier(.3,1.4,.5,1)}.pksw.bk i{transform:translateX(100%)}
+.pksw span{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#8A8477;transition:color .2s}.pksw span.on{color:#fff}
 </style>
 </head>
 <body>
@@ -3134,7 +3138,7 @@ function pkAdd(){ const v=($('#pk_in')||{}).value||''; if(!v.trim()) return; con
 function pkDel(id){ const P=pkMine(); P.my=P.my.filter(x=>x.id!==id); delete P.go[id]; delete P.back[id]; save(); pkOpen(ui.pkSide||'go',1); }
 function pkOpen(side,q){ ui.pkSide=side||ui.pkSide||'go'; const sd=ui.pkSide, P=pkMine(), on=P[sd];
   const row=(id,n,sub,del)=>'<div class="pki'+(on[id]?' on':'')+'" onclick="pkToggle(\''+sd+'\',\''+id+'\')"><i class="cb">'+(on[id]?ic('check','xs'):'')+'</i><span>'+esc(n)+(sub?'<small>'+esc(sub)+'</small>':'')+'</span>'+(del?'<button class="pkx" onclick="event.stopPropagation();pkDel(\''+id+'\')" aria-label="삭제">'+ic('x','xs')+'</button>':'')+'</div>';
-  let h='<h2>🧳 준비물</h2><div class="pkh"><button class="'+(sd==='go'?'on':'')+'" onclick="pkOpen(\'go\',1)">갈 때</button><button class="'+(sd==='back'?'on':'')+'" onclick="pkOpen(\'back\',1)">올 때</button></div>';
+  let h='<div class="pkhd"><h2>🧳 준비물</h2><div class="pksw'+(sd==='back'?' bk':'')+'" onclick="if(!ui.pkSwiped)pkOpen(\''+(sd==='go'?'back':'go')+'\',1);ui.pkSwiped=0" ontouchstart="ui.pkX=event.touches[0].clientX" ontouchend="const dx=event.changedTouches[0].clientX-(ui.pkX||0); if(Math.abs(dx)>18){ ui.pkSwiped=1; pkOpen(dx>0?\'back\':\'go\',1); }" role="switch" aria-checked="'+(sd==='back')+'"><i></i><span class="'+(sd==='go'?'on':'')+'">갈 때</span><span class="'+(sd==='back'?'on':'')+'">올 때</span></div></div>';
   if(sd==='go') h+='<div class="pkl"><p class="pkgi"><b class="r">※</b> 꼭 챙기기</p>'+PK_GO.filter(x=>x[3]).map(x=>row(x[0],x[1],x[2])).join('')+'<p class="pkgi"><b class="o">※</b> 챙기면 좋은 것</p>'+PK_GO.filter(x=>!x[3]).map(x=>row(x[0],x[1],x[2])).join('')+'</div>';
   else h+='<p class="pkg">체크아웃 전에 한 번 더! 두고 오기 쉬운 것</p><div class="pkl">'+PK_BACK.map(x=>row(x[0],x[1],x[2])).join('')+'</div>';
   h+='<p class="pkg">내 물건</p>'+(P.my.length?'<div class="pkl">'+P.my.map(x=>row(x.id,x.n,'',1)).join('')+'</div>':'')+'<div class="pkadd"><input id="pk_in" maxlength="30" placeholder="예) 렌즈 세척액" onkeydown="if(event.key===\'Enter\')pkAdd()"><button onclick="pkAdd()">추가</button></div><p class="pknote">나만 보는 체크리스트예요 · 내 물건은 갈 때·올 때 둘 다 보여요</p>';
@@ -3144,7 +3148,7 @@ function schFabs(){ if(ui.tab!=='sched') return ''; ensureSched(); const N=S.sch
   if(di<N-1) b+='<button class="sfab" onclick="roomOpen('+di+')"><span>🛏️</span>룸메</button>';
   return b?'<div class="sfabs">'+b+'</div>':''; }
 
-const APP_VER='12-03 11:26';
+const APP_VER='12-03 11:29';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=0;
 const KEY='sisa-ws-sticker-v4';
