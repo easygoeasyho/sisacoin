@@ -1399,6 +1399,9 @@ p.bvv{display:flex;align-items:center;justify-content:center;border-color:#444;c
 .rmg{background:none!important;padding:6px 4px}.rmg b i{font-style:normal;font-size:12.5px;font-weight:600;color:#8A8477}
 .pkhd{margin-right:0}.pkhd h2{flex:none}.pkhd .pksw{margin-right:auto}
 .fdacts{display:flex;align-items:center;gap:6px;flex:none}
+.tli+.tli{border-top:1px solid #EFEBE3;padding-top:12px}.tli+.tli .tld::before{top:-12px}.tli+.tli:last-child .tld::before{height:20px}.tlc{padding-bottom:12px}
+.tli{min-height:0}
+.tlc em.mt{margin:0 0 0 4px}
 </style>
 </head>
 <body>
@@ -3008,7 +3011,7 @@ function schedView(){ ensureSched(); const N=S.sched.days.length, T=schToday(), 
   D.items.forEach(it=>{ const past=nowM>=0&&hm2m(it.t)<nowM;
     if(!nowDone&&hm2m(it.t)>=nowM){ nowDone=true; h+='<div class="nowln"><span>지금 '+String(Math.floor(nowM/60)).padStart(2,'0')+':'+String(nowM%60).padStart(2,'0')+'</span><i></i></div>'; }
     const g=it.game&&GAME_DEFS.find(x=>x.id===it.game);
-    h+='<div class="tli'+(past?' past':'')+(it.meet?' meet':'')+(ed?' ed':'')+'"'+(ed?' onclick="schItemForm(\''+it.id+'\')"':'')+'><div class="tlt">'+it.t+(it.old?'<s>'+it.old+'</s>':'')+'</div><div class="tld"><i></i></div><div class="tlc"><b>'+(it.meet?'<em>집합</em>':'')+esc(it.title)+(it.old?'<em class="chg">변경</em>':'')+(it.link?'<a class="tll" href="'+esc(it.link)+'" target="_blank" rel="noopener" aria-label="'+esc(it.title)+' 링크 열기" onclick="event.stopPropagation()">'+ic('link')+'</a>':'')+'</b>'+(it.place?'<small>'+ic('pin','xs')+esc(it.place)+'</small>':'')+(it.memo?'<small class="tlm'+(it.memoHot?' hot':'')+'"><i>※</i>'+esc(it.memo)+'</small>':'')+(g&&!ed?'<button class="tlg" onclick="openGame(\''+g.id+'\')"><img src="'+g.art+'" alt="">'+esc(g.name)+' 게임 ›</button>':(g?'<span class="tlg"><img src="'+g.art+'" alt="">'+esc(g.name)+'</span>':''))+'</div>'+(ed?'<span class="tlpen">'+ic('next','xs')+'</span>':'')+'</div>'; });
+    h+='<div class="tli'+(past?' past':'')+(it.meet?' meet':'')+(ed?' ed':'')+'"'+(ed?' onclick="schItemForm(\''+it.id+'\')"':'')+'><div class="tlt">'+it.t+(it.old?'<s>'+it.old+'</s>':'')+'</div><div class="tld"><i></i></div><div class="tlc"><b>'+esc(it.title)+(it.meet?' <em class="mt">집합</em>':'')+(it.old?'<em class="chg">변경</em>':'')+(it.link?'<a class="tll" href="'+esc(it.link)+'" target="_blank" rel="noopener" aria-label="'+esc(it.title)+' 링크 열기" onclick="event.stopPropagation()">'+ic('link')+'</a>':'')+'</b>'+(it.place?'<small>'+ic('pin','xs')+esc(it.place)+'</small>':'')+(it.memo?'<small class="tlm'+(it.memoHot?' hot':'')+'"><i>※</i>'+esc(it.memo)+'</small>':'')+(g&&!ed?'<button class="tlg" onclick="openGame(\''+g.id+'\')"><img src="'+g.art+'" alt="">'+esc(g.name)+' 게임 ›</button>':(g?'<span class="tlg"><img src="'+g.art+'" alt="">'+esc(g.name)+'</span>':''))+'</div>'+(ed?'<span class="tlpen">'+ic('next','xs')+'</span>':'')+'</div>'; });
   if(!nowDone&&nowM>=0) h+='<div class="nowln"><span>지금</span><i></i></div>';
   if(ed) h+='<button class="schadd" onclick="schItemForm(null)">+ 일정 추가</button>';
   return h+'</div>';
@@ -3038,7 +3041,7 @@ function sfShift(m){ const f=ui.sf; let x=hm2m(f.t||'09:00')+m; x=(x+1440)%1440;
 function sfLink(v){ v=(v||'').trim(); if(v&&!/^https?:\/\//i.test(v)) v='https://'+v; return v; }
 function sfOpen(){ const u=sfLink(ui.sf.link); if(!/^https?:\/\/[^\s.]+\.[^\s]+$/i.test(u)){ SFX.error(); return toast('링크 주소를 먼저 넣어 주세요'); } window.open(u,'_blank','noopener'); }
 function sfPv(){ const f=ui.sf, g=f.game&&GAME_DEFS.find(x=>x.id===f.game), chg=f.id&&f.t0&&f.t&&f.t!==f.t0, old=chg?(f.old0||f.t0):(f.old0&&f.t!==f.old0?f.old0:''), showOld=old&&old!==f.t;
-  $('#sf_pv').innerHTML='<div class="tli'+(f.meet?' meet':'')+'"><div class="tlt">'+(f.t||'--:--')+(showOld?'<s>'+old+'</s>':'')+'</div><div class="tld"><i></i></div><div class="tlc"><b>'+(f.meet?'<em>집합</em>':'')+(esc(f.title)||'<span class="sfph">제목</span>')+(showOld?'<em class="chg">변경</em>':'')+(f.link?'<span class="tll">'+ic('link')+'</span>':'')+'</b>'+(f.place?'<small>'+ic('pin','xs')+esc(f.place)+'</small>':'')+(f.memo?'<small class="tlm'+(f.memoHot?' hot':'')+'"><i>※</i>'+esc(f.memo)+'</small>':'')+(g?'<span class="tlg"><img src="'+g.art+'" alt="">'+esc(g.name)+' 게임 ›</span>':'')+'</div></div>';
+  $('#sf_pv').innerHTML='<div class="tli'+(f.meet?' meet':'')+'"><div class="tlt">'+(f.t||'--:--')+(showOld?'<s>'+old+'</s>':'')+'</div><div class="tld"><i></i></div><div class="tlc"><b>'+(esc(f.title)||'<span class="sfph">제목</span>')+(f.meet?' <em class="mt">집합</em>':'')+(showOld?'<em class="chg">변경</em>':'')+(f.link?'<span class="tll">'+ic('link')+'</span>':'')+'</b>'+(f.place?'<small>'+ic('pin','xs')+esc(f.place)+'</small>':'')+(f.memo?'<small class="tlm'+(f.memoHot?' hot':'')+'"><i>※</i>'+esc(f.memo)+'</small>':'')+(g?'<span class="tlg"><img src="'+g.art+'" alt="">'+esc(g.name)+' 게임 ›</span>':'')+'</div></div>';
   $('#sf_orig').textContent=chg?'원래 '+f.t0:'';
   const nt=$('#sf_nt'); if(!chg){ nt.innerHTML=''; return; }
   const msg=(f.day+1)+'일차 '+(f.title||'일정')+' '+f.t0+' → '+f.t+'로 변경';
@@ -3150,7 +3153,7 @@ function schFabs(){ if(ui.tab!=='sched') return ''; ensureSched(); const N=S.sch
   if(di<N-1) b+='<button class="sfab" onclick="roomOpen('+di+')"><span>🛏️</span>룸메</button>';
   return b?'<div class="sfabs">'+b+'</div>':''; }
 
-const APP_VER='12-03 11:39';
+const APP_VER='12-03 11:44';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=0;
 const KEY='sisa-ws-sticker-v4';
