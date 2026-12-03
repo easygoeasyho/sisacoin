@@ -3128,7 +3128,6 @@ function roomAll(){ const R=ensureRooms(), G={}; Object.entries(R.assign).forEac
 
 function roomOpen(di){ const m=me(), rm=roommates(m.id), k=roomOf(m.id), no=k&&S.rooms.no[k], T=schToday(); SFX.select();
   modal('<h2>'+(di===T?'오늘 밤':(di+1)+'일차 밤')+' 룸메이트 🛏️</h2><div class="rmh"><div><small>숙소</small><b>'+esc(roomHotel(di))+'</b></div><div class="rmno"><small>방 번호</small><b>'+(no?esc(no)+'호':'미정')+'</b></div></div>'
-   +(no?'':'<p class="rmnote">방 번호는 호텔에서 정해지면 알려드려요</p>')
    +'<div class="rmgal">'+[m].concat(rm).map(p=>'<button class="rmg" onclick="openProfile(\''+p.id+'\')">'+avatar(p,'l')+'<b>'+esc(p.name)+(p.title?' <i>'+esc(p.title)+'</i>':'')+(p.id===m.id?' <em>나</em>':'')+'</b><small>'+esc(team(p.team).name)+'</small></button>').join('')+'</div>'
    +(m.admin?'<button class="nmore" style="margin:10px 0 0 auto" onclick="roomAll()">전체 방 배정 보기 ›</button>':'')); }
 
@@ -3151,7 +3150,7 @@ function schFabs(){ if(ui.tab!=='sched') return ''; ensureSched(); const N=S.sch
   if(di<N-1) b+='<button class="sfab" onclick="roomOpen('+di+')"><span>🛏️</span>룸메</button>';
   return b?'<div class="sfabs">'+b+'</div>':''; }
 
-const APP_VER='12-03 11:36';
+const APP_VER='12-03 11:39';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=0;
 const KEY='sisa-ws-sticker-v4';
