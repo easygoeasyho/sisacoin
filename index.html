@@ -1431,6 +1431,25 @@ p.bvv{display:flex;align-items:center;justify-content:center;border-color:#444;c
 .csw small{position:absolute;left:50%;top:calc(100% + 2px);transform:translateX(-50%);background:none;padding:0;font-size:10px;font-weight:700;color:#A8A397;white-space:nowrap}
 .soonp{display:flex;align-items:center;justify-content:center;gap:5px;margin:4px 0 6px;font-size:12.5px;font-weight:700;color:#8A8477}
 .thjoin.soonj{background:#E9E4D9;color:#5A554C}
+.btline{display:block;width:100%;margin-top:12px}
+.btline .btax{font-size:10px;fill:#A8A397}
+.btline .btme{font-size:10px;font-weight:800;text-anchor:middle;fill:#1E1E1C}
+.btcap{text-align:center;font-size:12px;color:#8A8477;margin:2px 0 14px}
+.btrk2>div{display:flex;align-items:center;gap:10px;padding:9px 2px;border-top:1px solid #F1EEE7}
+.btrk2>div:first-child{border-top:0}
+.btrk2 .rk{width:18px;text-align:center;font-size:13px;font-weight:900;color:#A8A397;flex:none}
+.btrk2 .w .rk{color:#E0A800}
+.btrk2 .nm{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.btrk2 .nm b{font-size:14px}
+.btrk2 .nm u{text-decoration:none;font-size:10px;font-weight:700;padding:0 5px;border-radius:4px;line-height:1.55;color:#4A463F;background:color-mix(in srgb,var(--hc) 38%,#fff)}
+.btrk2 .vv{text-align:right;flex:none}
+.btrk2 .vv b{display:block;font-size:14px}
+.btrk2 .vv small{font-size:11px;color:#8A8477}
+.btrk2 .me .nm b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.btmore{display:block;margin:6px auto 0;font-size:12.5px;font-weight:700;color:#8A8477;background:none;padding:6px}
+.btmine{display:flex;justify-content:space-between;align-items:center;background:#FFF7DC;border-radius:12px;padding:10px 12px;font-size:13px;margin-top:10px}
+.btpay2{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:12px}
+.btpay2 span{font-size:12.5px;font-weight:800;padding:5px 11px;border-radius:99px;color:#3A3732;background:color-mix(in srgb,var(--hc) 40%,#fff)}
 </style>
 </head>
 <body>
@@ -2638,16 +2657,21 @@ function betTeamBars(t){ const G=betGs(t); if(!G.length) return ''; const my=me(
   return '<div class="btbars2"><small>조별 참여</small><div>'+TEAMS.map(tm=>{ const n=G.filter(x=>x.p.team===tm.id).length, all=S.people.filter(p=>p.team===tm.id).length||1; return '<div class="'+(tm.id===my?'btmy':'')+'"><span><i style="background:'+tm.color+'"></i>'+esc(tm.name.replace(/ 팀$/,''))+'</span><b>'+n+'<small>/'+all+'</small></b><u><em style="width:'+(n/all*100)+'%;background:'+tm.color+'"></em></u></div>'; }).join('')+'</div></div>'; }
 function betResult(t){ const G=betGs(t).map(x=>({...x,d:Math.abs(x.v-t.ans)})).sort((a,b)=>a.d-b.d||a.ts-b.ts), W=t.res.win, S2=t.res.second||[], me_=me();
   if(!G.length) return '<p class="sub" style="margin-top:12px">참여한 사람이 없었어요. 정답 '+betNum(t.ans)+t.unit+'</p>';
-  const vs=G.map(x=>x.v).concat(t.ans), lo=Math.min(...vs), hi=Math.max(...vs), sp=(hi-lo)||1, X=v=>16+(v-lo)/sp*308;
-  const stack={}; const dots=G.slice().sort((a,b)=>a.v-b.v).map(x=>{ const px=Math.round(X(x.v)/9); stack[px]=(stack[px]||0)+1; const cy=62-(stack[px]-1)*11, w=W.includes(x.pid);
-    return '<circle cx="'+X(x.v).toFixed(1)+'" cy="'+cy+'" r="'+(w?6.5:4.8)+'" fill="'+team(x.p.team).color+'" stroke="'+(w?'#1E1E1C':'#fff')+'" stroke-width="'+(w?2.4:1.4)+'"/>'; }).join('');
-  let h='<div class="btans"><small>정답</small><b>'+betNum(t.ans)+'<em>'+esc(t.unit)+'</em></b></div>'
-+betHist(t,t.ans);
-  h+='<div class="btrk">'+G.slice(0,Math.max(8,W.length+S2.length)).map((x,k)=>{ const tm=team(x.p.team), w=W.includes(x.pid), s2=S2.includes(x.pid);
-    return '<div class="'+(w?'w':'')+(x.pid===me_.id?' me':'')+'"><span class="medal m'+(w?1:s2?2:3)+'">'+(w?1:s2?2:k+1)+'</span>'+avatar(x.p,'s')+'<span class="btn2"><b>'+esc(x.p.name)+'</b><small style="color:'+shade(tm.color,.4)+'">'+esc(tm.name)+'</small></span><span class="btv"><b>'+betNum(x.v)+t.unit+'</b><small>'+(x.d?'차이 '+betNum(x.d):'정확히!')+'</small></span></div>'; }).join('')
-   +(G.length>8?'<p class="sub" style="text-align:center;margin-top:6px">외 '+(G.length-8)+'명</p>':'')+'</div>';
-  const mine=G.find(x=>x.pid===me_.id); if(mine) h+='<p class="bgnote" style="margin-top:8px">내 답 <b>'+betNum(mine.v)+t.unit+'</b> · '+(G.indexOf(mine)+1)+'위 / '+G.length+'명</p>';
-  if(t.res.pay&&t.res.pay.length) h+='<div class="btpay"><small>코인 이동</small><div>'+t.res.pay.map(p=>'<span class="'+(p.amt>0?'up':'dn')+'"><i style="background:'+team(p.team).color+'"></i>'+esc(team(p.team).name)+' <b>'+(p.amt>0?'+':'')+p.amt+'</b></span>').join('')+'</div></div>';
+  const vs=G.map(x=>x.v).concat(t.ans), lo=Math.min(...vs), hi=Math.max(...vs), sp=(hi-lo)||1, X=v=>10+(v-lo)/sp*308, stack={};
+  const dots=G.slice().sort((a,b)=>a.v-b.v).map(x=>{ const px=Math.round(X(x.v)/8); stack[px]=(stack[px]||0)+1; const w=W.includes(x.pid);
+    return '<circle cx="'+X(x.v).toFixed(1)+'" cy="'+(56-(stack[px]-1)*8)+'" r="'+(w?4.6:3.6)+'" fill="'+team(x.p.team).color+'" stroke="'+(w?'#1E1E1C':'#fff')+'" stroke-width="'+(w?1.6:1)+'"/>'; }).join('');
+  const mine=G.find(x=>x.pid===me_.id), mean=G.reduce((a,x)=>a+x.v,0)/G.length, ax=X(t.ans);
+  let svg='<svg class="btline" viewBox="0 0 328 86"><line x1="6" y1="56" x2="322" y2="56" style="stroke:#E1DBCE;stroke-width:2;stroke-linecap:round"/>'+dots
+   +'<line x1="'+ax.toFixed(1)+'" y1="14" x2="'+ax.toFixed(1)+'" y2="62" stroke="#1E1E1C" stroke-width="2"/><path transform="translate('+ax.toFixed(1)+',1)" d="M0 0l3 6 6.6.6-5 4.4 1.5 6.6-6.1-3.5-6.1 3.5 1.5-6.6-5-4.4 6.6-.6z" fill="#FFD84D" stroke="#1E1E1C" stroke-width="1.5" stroke-linejoin="round"/>';
+  if(mine){ const mx=Math.min(306,Math.max(22,X(mine.v))); svg+='<path d="M'+X(mine.v).toFixed(1)+' 63l5 7h-10z" fill="#1E1E1C"/><text x="'+mx.toFixed(1)+'" y="83" class="btme">내 답</text>'; }
+  svg+='<text x="6" y="83" class="btax">'+betShort(lo)+'</text><text x="322" y="83" class="btax" text-anchor="end">'+betShort(hi)+'</text></svg>';
+  let h='<div class="btans"><small>정답</small><b>'+betNum(t.ans)+'<em>'+esc(t.unit)+'</em></b></div>'+svg+'<p class="btcap">'+G.length+'명 · 평균 '+betNum(Math.round(mean))+esc(t.unit)+'</p>';
+  const n0=Math.max(3,W.length+S2.length), n=BET.full===t.id?G.length:Math.min(G.length,n0);
+  h+='<div class="btrk2">'+G.slice(0,n).map((x,k)=>{ const tm=team(x.p.team), w=W.includes(x.pid), s2=S2.includes(x.pid), r=w?1:s2?2:k+1;
+    return '<div class="'+(w?'w':'')+(x.pid===me_.id?' me':'')+'"><span class="rk">'+r+'</span>'+avatar(x.p,'s')+'<span class="nm"><b>'+esc(x.p.name)+'</b><u style="--hc:'+tm.color+'">'+esc(tm.name)+'</u></span><span class="vv"><b>'+betNum(x.v)+esc(t.unit)+'</b><small>'+(x.d?'차이 '+betNum(x.d):'정확히!')+'</small></span></div>'; }).join('')+'</div>';
+  if(G.length>n0) h+='<button class="btmore" onclick="BET.full=BET.full===\''+t.id+'\'?null:\''+t.id+'\';SFX.select();betDraw()">'+(n<G.length?'전체 순위 보기 ('+G.length+'명) ▾':'접기 ▴')+'</button>';
+  if(mine) h+='<div class="btmine"><span>내 답 <b>'+betNum(mine.v)+esc(t.unit)+'</b></span><b>'+(G.indexOf(mine)+1)+'위</b></div>';
+  if(t.res.pay&&t.res.pay.length) h+='<div class="btpay2">'+t.res.pay.map(p=>'<span style="--hc:'+team(p.team).color+'">'+esc(team(p.team).name.replace(/ 팀$/,''))+' '+(p.amt>0?'+':'')+p.amt+'</span>').join('')+'</div>';
   return h; }
 function betGuess(id){ const t=betT(id), m=me(); if(isStaff(me())){ SFX.error(); return toast('운영진은 게임에 참여하지 않아요'); } if(!t||!betOpen(t)) return toast('베팅이 마감됐어요');
   const raw=($('#bet_v').value||'').replace(/[,\s]/g,''), v=Number(raw); if(raw===''||!isFinite(v)){ SFX.error(); return toast('숫자로 입력해주세요'); }
@@ -3196,7 +3220,7 @@ function roomMove(pid){ const R=ensureRooms(), G=roomGroups(), p=person(pid), cu
    +'<button class="rmrow rmpick new" onclick="roomMoveTo(\''+pid+'\',\'new\')"><b>＋</b><span>새 방 만들기</span></button></div><button class="btn ghost full" style="margin-top:12px" onclick="roomAll(1)">뒤로</button>',1); }
 function roomMoveTo(pid,k){ const R=ensureRooms(); if(k==='new'){ const n=Object.values(R.assign).reduce((a,x)=>Math.max(a,+x.slice(1)||0),0)+1; k='r'+n; } R.assign[pid]=k; save(); SFX.select(); toast(esc(person(pid).name)+' 님 방을 옮겼어요'); roomAll(1); }
 
-const APP_VER='12-03 13:22';
+const APP_VER='12-03 13:27';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=0;
 const KEY='sisa-ws-sticker-v4';
