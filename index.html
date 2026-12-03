@@ -1485,6 +1485,14 @@ p.bvv{display:flex;align-items:center;justify-content:center;border-color:#444;c
 .filter{margin-bottom:12px}
 .fdflt3{margin:0 -16px 12px;padding:0 16px 2px}
 .filter .fchip,.fdflt3 button{height:34px;box-sizing:border-box;padding:0 13px;font-size:13px;font-weight:500;display:flex;align-items:center;gap:6px;border-radius:99px}
+.ptabs.pt2{background:#E9E4D9;border:0;border-radius:16px;padding:4px;margin:-2px 0 12px;overflow:visible}
+.ptabs.pt2 button{position:relative;z-index:1;height:42px;padding:0;background:none!important;border:0!important;font-size:15px;font-weight:700;color:#8A8477;gap:6px}
+.ptabs.pt2 button.on{color:#1E1E1C}
+.ptabs.pt2 button small{font-size:12px;font-weight:800;color:#A8A397;opacity:1;margin-left:0}
+.ptabs.pt2 button.on small{color:#E8505B}
+.ptabs.pt2 .ptab-ink{top:4px;bottom:4px;height:auto;width:calc(50% - 6px);margin-left:4px;background:#fff;border-radius:12px;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.ptabs.pt2 .ptab-ink:after{display:none}
+.ptabs.pt2 .ptab-ink[style*="50%"]{margin-left:2px}
 </style>
 </head>
 <body>
@@ -3258,7 +3266,7 @@ function roomMove(pid){ const R=ensureRooms(), G=roomGroups(), p=person(pid), cu
    +'<button class="rmrow rmpick new" onclick="roomMoveTo(\''+pid+'\',\'new\')"><b>＋</b><span>새 방 만들기</span></button></div><button class="btn ghost full" style="margin-top:12px" onclick="roomAll(1)">뒤로</button>',1); }
 function roomMoveTo(pid,k){ const R=ensureRooms(); if(k==='new'){ const n=Object.values(R.assign).reduce((a,x)=>Math.max(a,+x.slice(1)||0),0)+1; k='r'+n; } R.assign[pid]=k; save(); SFX.select(); toast(esc(person(pid).name)+' 님 방을 옮겼어요'); roomAll(1); }
 
-const APP_VER='12-03 14:05';
+const APP_VER='12-03 14:08';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=0;
 const KEY='sisa-ws-sticker-v4';
@@ -3673,7 +3681,7 @@ function homeView(){
 /* --- 사람들 --- */
 function setFilter(id){ const f=$('.filter'), x=f?f.scrollLeft:0; ui.filter=id; SFX.select(); render(); const n=$('.filter'); if(!n) return; n.scrollLeft=x; const on=n.querySelector('.on'); if(on) n.scrollTo({left:Math.max(0,on.offsetLeft-n.clientWidth/2+on.clientWidth/2),behavior:'smooth'}); }
 function peopleView(){ feedSeed(); const PT=ui.ptab||'people';
-  const tabs='<div class="ptabs"><button class="'+(PT==='people'?'on':'')+'" onclick="ui.ptab=\'people\';render()">'+ic('users','sm')+'사람 <small>'+S.people.length+'</small></button><button class="'+(PT==='feed'?'on':'')+'" onclick="ui.ptab=\'feed\';render()">'+ic('chat','sm')+'한마디 <small>'+(S.feed.length||'')+'</small></button><i class="ptab-ink" style="left:'+(PT==='feed'?'50%':'0')+'"></i></div>';
+  const tabs='<div class="ptabs pt2"><button class="'+(PT==='people'?'on':'')+'" onclick="ui.ptab=\'people\';render()">👥 사람 <small>'+S.people.length+'</small></button><button class="'+(PT==='feed'?'on':'')+'" onclick="ui.ptab=\'feed\';render()">💬 한마디 <small>'+(S.feed.length||'')+'</small></button><i class="ptab-ink" style="left:'+(PT==='feed'?'50%':'0')+'"></i></div>';
   if(PT==='feed') return tabs+feedView();
   return tabs+peopleList(); }
 function peopleList(){
