@@ -1462,6 +1462,7 @@ p.bvv{display:flex;align-items:center;justify-content:center;border-color:#444;c
 .bgc.emp .bgt{color:#5A554C}
 .thsum b.z{color:#CFC9BD}
 .thsum b.z img,.thsum b.z .coin{opacity:.45}
+.pgrp u{text-decoration:none;font-size:11.5px;font-weight:800;padding:1px 7px;border-radius:5px;line-height:1.5;color:#3A3732;background:color-mix(in srgb,var(--hc) 42%,#fff)}
 </style>
 </head>
 <body>
@@ -3235,7 +3236,7 @@ function roomMove(pid){ const R=ensureRooms(), G=roomGroups(), p=person(pid), cu
    +'<button class="rmrow rmpick new" onclick="roomMoveTo(\''+pid+'\',\'new\')"><b>＋</b><span>새 방 만들기</span></button></div><button class="btn ghost full" style="margin-top:12px" onclick="roomAll(1)">뒤로</button>',1); }
 function roomMoveTo(pid,k){ const R=ensureRooms(); if(k==='new'){ const n=Object.values(R.assign).reduce((a,x)=>Math.max(a,+x.slice(1)||0),0)+1; k='r'+n; } R.assign[pid]=k; save(); SFX.select(); toast(esc(person(pid).name)+' 님 방을 옮겼어요'); roomAll(1); }
 
-const APP_VER='12-03 13:45';
+const APP_VER='12-03 13:49';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=0;
 const KEY='sisa-ws-sticker-v4';
@@ -3665,8 +3666,8 @@ function peopleList(){
   const SL={name:['이름순',''],heart:['하트순',ic('heart','sm')],badge:['배지순','🏅'],coin:['코인순','<img src="'+COIN3D+'" alt="">']};
   h=h.replace('<div class="search">','<div class="srow"><div class="search">').replace('reSearch()"></div>','reSearch()"></div><div class="psort"><button class="pso'+(met?' on':'')+'" onclick="event.stopPropagation();ui.sortOpen=!ui.sortOpen;render()">'+SL[SO][1]+'<b>'+SL[SO][0]+'</b>▾</button>'+(ui.sortOpen?'<div class="psm">'+Object.keys(SL).map(k=>'<button class="'+(SO===k?'on':'')+'" onclick="ui.sort=\''+k+'\';ui.sortOpen=0;SFX.select();render()">'+SL[k][1]+SL[k][0]+'</button>').join('')+'</div>':'')+'</div></div>');
   let lastT=null; const grp=!met&&ui.filter==='all'&&!ui.q;
-  h+='<div class="plist'+(met?' ranked s-'+SO:'')+'">'+ps.map(p=>{ const bs=badgesOf(p), MAXB=3, e=earned(p.id), hr=heartsRecv(p.id); const gh=grp&&p.team!==lastT?(lastT=p.team,'<p class="pgrp"><i style="background:'+team(p.team).color+'"></i>'+esc(team(p.team).name)+(p.team===myT?' <em>우리 조</em>':'')+'</p>'):'';
-    return gh+'<button class="prow'+(p._rk&&p._rk<=3?' top'+p._rk:'')+'" onclick="openProfile(\''+p.id+'\')">'+(met?'<span class="prk">'+(p._rk||'-')+'</span>':'')+avatar(p,'m')+'<span class="pi"><b>'+esc(p.name)+(p.title?' <i>'+esc(p.title)+'</i>':'')+'</b><small>'+(SPECIAL[p.dept]?'':esc(p.dept)+' · ')+esc(team(p.team).name)+'</small></span>'
+  h+='<div class="plist'+(met?' ranked s-'+SO:'')+'">'+ps.map(p=>{ const bs=badgesOf(p), MAXB=3, e=earned(p.id), hr=heartsRecv(p.id); const gh=grp&&p.team!==lastT?(lastT=p.team,'<p class="pgrp"><u style="--hc:'+team(p.team).color+'">'+esc(team(p.team).name)+'</u>'+(p.team===myT?' <em>우리 조</em>':'')+'</p>'):'';
+    return gh+'<button class="prow'+(p._rk&&p._rk<=3?' top'+p._rk:'')+'" onclick="openProfile(\''+p.id+'\')">'+(met?'<span class="prk">'+(p._rk||'-')+'</span>':'')+avatar(p,'m')+'<span class="pi"><b>'+esc(p.name)+(p.title?' <i>'+esc(p.title)+'</i>':'')+'</b><small>'+((grp||ui.filter!=='all')&&!SPECIAL[p.dept]?esc(p.dept):(SPECIAL[p.dept]?'':esc(p.dept)+' · ')+esc(team(p.team).name))+'</small></span>'
      +'<span class="pr">'+((()=>{ const cm=(S.comments||[]).filter(c=>c.to===p.id).length, it=[]; if(hr>0) it.push('<span class="ps-h'+(SO==='heart'?' on':'')+'">'+ic('heart','xs')+fmt(hr)+'</span>'); if(cm>0) it.push('<span class="ps-c">'+ic('chat','xs')+fmt(cm)+'</span>'); if(e>0) it.push('<span class="ps-k'+(SO==='coin'?' on':'')+'"><img src="'+COIN3D+'" alt="">'+fmt(e)+'</span>'); return it.length?'<span class="pst">'+it.join('')+'</span>':''; })())+(bs.length?'<span class="pbs">'+bs.slice(0,MAXB).map(k=>'<span class="bdmini" title="'+BADGES[k].name+'">'+medal(k,'on tiny')+'</span>').join('')+(bs.length>MAXB?'<em>+'+(bs.length-MAXB)+'</em>':'')+'</span>':'')+'</span></button>'; }).join('')+'</div>';
   if(!ps.length) h+='<p class="sub center">찾는 사람이 없어요</p>';
   return h;
