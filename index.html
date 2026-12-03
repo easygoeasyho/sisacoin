@@ -1402,6 +1402,10 @@ p.bvv{display:flex;align-items:center;justify-content:center;border-color:#444;c
 .tli+.tli{border-top:1px solid #EFEBE3;padding-top:12px}.tli+.tli .tld::before{top:-12px}.tli+.tli:last-child .tld::before{height:20px}.tlc{padding-bottom:12px}
 .tli{min-height:0}
 .tlc em.mt{margin:0 0 0 4px}
+.rmtip{font-size:12.5px;color:#8A8477;margin:-4px 2px 10px}
+.rmnoin{flex:none;width:56px;height:32px;border-radius:9px;border:1.5px solid #E5DCCD;text-align:center;font-weight:800;font-size:13px;background:#FBFAF7}
+.rmch{display:inline-flex;align-items:center;gap:4px;background:#F4F1EA;border-radius:99px;padding:2px 9px 2px 2px;font-size:12.5px;font-weight:700;color:#1E1E1C}
+.rmpick{width:100%;text-align:left;color:#1E1E1C}.rmpick em{margin-left:auto;font-style:normal;font-size:12px;color:#8A8477;font-weight:700;flex:none}.rmpick.new b{font-size:18px}
 </style>
 </head>
 <body>
@@ -3126,8 +3130,6 @@ function roomBar(di){ const N=S.sched.days.length; if(di>=N-1) return ''; const 
     +'<div class="rmlist">'+[m].concat(rm).map(p=>'<button class="rmp" onclick="openProfile(\''+p.id+'\')">'+avatar(p,'s')+'<span><b>'+esc(p.name)+(p.id===m.id?' <em>나</em>':'')+'</b><small>'+esc(SPECIAL[p.dept]?'':p.dept)+' · '+esc(team(p.team).name)+'</small></span></button>').join('')+'</div>'
     +(m.admin?'<button class="nmore" style="margin:8px 0 0 auto" onclick="roomAll()">전체 방 배정 보기 ›</button>':'')+'</section>';
   return h; }
-function roomAll(){ const R=ensureRooms(), G={}; Object.entries(R.assign).forEach(([pid,k])=>{ if(person(pid)) (G[k]=G[k]||[]).push(person(pid)); });
-  modal('<h2>방 배정 <span class="cnt2">'+Object.keys(G).length+'</span></h2><div class="rmall">'+Object.entries(G).map(([k,ps])=>'<div class="rmrow"><b>'+(R.no[k]?esc(R.no[k])+'호':'미정')+'</b><span>'+ps.map(p=>avatar(p,'xs')+esc(p.name)).join('<i>·</i>')+'</span></div>').join('')+'</div>'); }
 
 function roomOpen(di){ const m=me(), rm=roommates(m.id), k=roomOf(m.id), no=k&&S.rooms.no[k], T=schToday(); SFX.select();
   modal('<h2>'+(di===T?'오늘 밤':(di+1)+'일차 밤')+' 룸메이트 🛏️</h2><div class="rmh"><div><small>숙소</small><b>'+esc(roomHotel(di))+'</b></div><div class="rmno"><small>방 번호</small><b>'+(no?esc(no)+'호':'미정')+'</b></div></div>'
@@ -3153,7 +3155,20 @@ function schFabs(){ if(ui.tab!=='sched') return ''; ensureSched(); const N=S.sch
   if(di<N-1) b+='<button class="sfab" onclick="roomOpen('+di+')"><span>🛏️</span>룸메</button>';
   return b?'<div class="sfabs">'+b+'</div>':''; }
 
-const APP_VER='12-03 11:44';
+/* 운영진: 방 배정 직접 수정 */
+function roomGroups(){ const R=ensureRooms(), G={}; Object.entries(R.assign).forEach(([pid,k])=>{ if(person(pid)) (G[k]=G[k]||[]).push(person(pid)); }); return G; }
+function roomAll(q){ const R=ensureRooms(), G=roomGroups(), ad=me().admin, keys=Object.keys(G).sort((a,b)=>(+a.slice(1))-(+b.slice(1)));
+  const un=S.people.filter(p=>!R.assign[p.id]);
+  modal('<h2>방 배정 <span class="cnt2">'+keys.length+'</span></h2>'+(ad?'<p class="rmtip">사람을 누르면 다른 방으로 옮길 수 있어요 · 방 번호는 칸에 바로 입력해요</p>':'')
+   +'<div class="rmall">'+keys.map(k=>'<div class="rmrow">'+(ad?'<input class="rmnoin" value="'+esc(R.no[k]||'')+'" placeholder="미정" onchange="roomNo(\''+k+'\',this.value)">':'<b>'+(R.no[k]?esc(R.no[k])+'호':'미정')+'</b>')+'<span>'+G[k].map(p=>(ad?'<button class="rmch" onclick="roomMove(\''+p.id+'\')">':'<span class="rmch">')+avatar(p,'xs')+esc(p.name)+(ad?'</button>':'</span>')).join('')+'</span></div>').join('')+'</div>'
+   +(un.length?'<p class="pkg">방이 없는 사람 '+un.length+'명</p><div class="rmrow"><span>'+un.map(p=>'<button class="rmch" onclick="roomMove(\''+p.id+'\')">'+avatar(p,'xs')+esc(p.name)+'</button>').join('')+'</span></div>':''),q); }
+function roomNo(k,v){ const R=ensureRooms(); v=v.trim().replace(/호$/,''); if(v) R.no[k]=v; else delete R.no[k]; save(); toast(v?'방 번호를 '+esc(v)+'호로 저장했어요':'방 번호를 지웠어요'); }
+function roomMove(pid){ const R=ensureRooms(), G=roomGroups(), p=person(pid), cur=R.assign[pid], keys=Object.keys(G).sort((a,b)=>(+a.slice(1))-(+b.slice(1)));
+  modal('<h2>'+esc(p.name)+' 님 방 옮기기</h2><div class="rmall">'+keys.filter(k=>k!==cur).map(k=>'<button class="rmrow rmpick" onclick="roomMoveTo(\''+pid+'\',\''+k+'\')"><b>'+(R.no[k]?esc(R.no[k])+'호':'미정')+'</b><span>'+G[k].map(x=>avatar(x,'xs')+esc(x.name)).join('<i>·</i>')+'</span><em>'+G[k].length+'명</em></button>').join('')
+   +'<button class="rmrow rmpick new" onclick="roomMoveTo(\''+pid+'\',\'new\')"><b>＋</b><span>새 방 만들기</span></button></div><button class="btn ghost full" style="margin-top:12px" onclick="roomAll(1)">뒤로</button>',1); }
+function roomMoveTo(pid,k){ const R=ensureRooms(); if(k==='new'){ const n=Object.values(R.assign).reduce((a,x)=>Math.max(a,+x.slice(1)||0),0)+1; k='r'+n; } R.assign[pid]=k; save(); SFX.select(); toast(esc(person(pid).name)+' 님 방을 옮겼어요'); roomAll(1); }
+
+const APP_VER='12-03 11:51';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=0;
 const KEY='sisa-ws-sticker-v4';
