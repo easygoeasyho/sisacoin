@@ -1410,6 +1410,14 @@ p.bvv{display:flex;align-items:center;justify-content:center;border-color:#444;c
 .tlm .i{color:#A8A397}.tlm.hot .i{color:#E8505B}
 .tlc .tlm.hot{color:#6A655A!important;font-weight:400!important;text-decoration:none}.tlm.hot .i{color:#E8505B;fill:#E8505B}
 .tli.cur .tld i{transform:scale(1.25);background:#1E1E1C;box-shadow:0 0 0 4px rgba(30,30,28,.12)}.tli.cur.meet .tld i{background:#E8505B;box-shadow:0 0 0 4px rgba(232,80,91,.18)}.tli.cur .tlt{font-weight:900}
+.hmB.solo{grid-template-columns:1fr}
+.hmB.solo .hsd{display:grid;grid-template-columns:auto 1fr;column-gap:18px;align-items:center}
+.hmB.solo .hsd b{grid-row:1/3;font-size:30px}
+.hmB.solo .hsd small{margin:0}
+.hmB.solo .hsd p{margin:2px 0 0}
+.pd .lb b,.pd .lb b.long{font-size:10px;letter-spacing:-.2px;padding:1px 5px;border-radius:5px;min-width:44px;text-align:center;color:#3A3732;background:color-mix(in srgb,var(--hc) 45%,#fff)}
+.bfeed>.md{width:32px;margin:0}
+.feedsec .feed{align-items:center}
 </style>
 </head>
 <body>
@@ -1816,7 +1824,7 @@ let gameFilter='all', gameUnit='all';
 function gamesView(){
   ensureGames();
   const list=allGames().filter(g=>(gameFilter==='all'||gStatus(g.id)===gameFilter||(gameFilter==='auto'&&g.mode==='auto')));
-  let h='<div class="filter">'+[['live','진행 중'],['soon','예정'],['done','종료']].map(f=>'<button class="fchip '+(gameFilter===f[0]?'on':'')+'" onclick="gameFilter=gameFilter===\''+f[0]+'\'?\'all\':\''+f[0]+'\';SFX.select();render()">'+f[1]+'</button>').join('')+'</div>';
+  let h='<div class="filter">'+[['all','전체'],['live','진행 중'],['soon','예정'],['done','종료']].map(f=>'<button class="fchip '+(gameFilter===f[0]?'on':'')+'" onclick="gameFilter=\''+f[0]+'\';SFX.select();render()">'+f[1]+'</button>').join('')+'</div>';
   h+='<div class="ggrid">'+list.map((g,i)=>{ const st=S.games[g.id], last=st.results[st.results.length-1];
     const win=last&&last.ranks[0]?winnerName(g,last.ranks[0]):'';
     const wp=last&&last.ranks[0]&&g.unit==='person'?person(last.ranks[0].pid):null;
@@ -3109,7 +3117,7 @@ function homeSplit(){ ensureSched(); const L=todoItems(), T=schToday();
   else if(dd>0){ const f=(S.sched.days[0]||{items:[]}).items[0]; left='<div class="hsd"><b>D-'+dd+'</b><small>'+(d0.getMonth()+1)+'월 '+d0.getDate()+'일 출발</small>'+(f?'<p>첫 일정 '+f.t+'<br>'+esc(f.title)+'</p>':'')+'</div>'; }
   else left='<div class="hsd"><b>끝!</b><small>워크샵 일정이 모두 끝났어요</small></div>';
   const right=L.length?L.map(x=>'<button class="tdr'+(x.urg?' urg':'')+'" onclick="event.stopPropagation();'+x.go+'">'+(x.art?'<i style="background-image:url('+x.art+')"></i>':'<i class="emo">'+x.emo+'</i>')+'<span>'+esc(x.g)+(x.v?'<small>'+esc(x.v)+'</small>':'')+'</span><em>'+esc(String(x.s).replace(/ 남음$/,''))+'</em></button>').join(''):'<p class="hsx">지금은 할 일이 없어요</p>';
-  return '<section class="card hmB"><div class="hmL" role="button" onclick="go(\'sched\')"><h4>'+(T>=0?'지금 일정':'일정')+' <span class="hmgo">›</span></h4>'+left+'</div><i class="vl"></i><div class="hmR"><h4>지금 할 일'+(L.length?' <span class="cnt">'+L.length+'</span>':'')+'</h4>'+right+'</div></section>'; }
+  return '<section class="card hmB'+(L.length?'':' solo')+'"><div class="hmL" role="button" onclick="go(\'sched\')"><h4>'+(T>=0?'지금 일정':'일정')+' <span class="hmgo">›</span></h4>'+left+'</div>'+(L.length?'<i class="vl"></i><div class="hmR"><h4>지금 할 일'+(L.length?' <span class="cnt">'+L.length+'</span>':'')+'</h4>'+right+'</div>':'')+'</section>'; }
 
 function noticeUnread(id){ const n=S.notices.find(x=>x.id===id); if(!n) return; const tg=n.target==='all'?S.people:S.people.filter(p=>p.team===n.target), un=tg.filter(p=>!(n.reads||[]).includes(p.id));
   let h='<h2>안 읽은 사람 <span class="cnt2">'+un.length+'명</span></h2><p class="sub">'+esc(n.title)+'</p>';
@@ -3172,7 +3180,7 @@ function roomMove(pid){ const R=ensureRooms(), G=roomGroups(), p=person(pid), cu
    +'<button class="rmrow rmpick new" onclick="roomMoveTo(\''+pid+'\',\'new\')"><b>＋</b><span>새 방 만들기</span></button></div><button class="btn ghost full" style="margin-top:12px" onclick="roomAll(1)">뒤로</button>',1); }
 function roomMoveTo(pid,k){ const R=ensureRooms(); if(k==='new'){ const n=Object.values(R.assign).reduce((a,x)=>Math.max(a,+x.slice(1)||0),0)+1; k='r'+n; } R.assign[pid]=k; save(); SFX.select(); toast(esc(person(pid).name)+' 님 방을 옮겼어요'); roomAll(1); }
 
-const APP_VER='12-03 12:23';
+const APP_VER='12-03 13:05';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=0;
 const KEY='sisa-ws-sticker-v4';
@@ -3571,7 +3579,7 @@ function homeView(){
      +(t.id===my?'<i class="here"><b>우리 조!</b><svg viewBox="0 0 12 8"><path d="M1 0h10L6 7z"/></svg></i>':'')
      +(i===0?'<i class="crown"><svg viewBox="0 0 44 32"><path d="M5 27L2 8l11 9 9-15 9 15 11-9-3 19z" fill="#FFD84D" stroke="#1E1E1C" stroke-width="3" stroke-linejoin="round"/><circle cx="2.5" cy="7.5" r="2.6" fill="#FF8FB0" stroke="#1E1E1C" stroke-width="1.6"/><circle cx="22" cy="2.6" r="2.6" fill="#8FD3FF" stroke="#1E1E1C" stroke-width="1.6"/><circle cx="41.5" cy="7.5" r="2.6" fill="#FF8FB0" stroke="#1E1E1C" stroke-width="1.6"/></svg></i>'+'<i class="twk">'+[[-6,-22,1.2,0],[100,-30,1.05,.5],[108,6,.8,1.1],[-14,8,.8,1.5]].map(s=>'<svg viewBox="-7 -7 14 14" style="left:'+s[0]+'%;top:'+s[1]+'px;width:'+(15*s[2])+'px;animation-delay:-'+s[3]+'s"><path d="M0 -6l1.6 4.4L6 0 1.6 1.6 0 6l-1.6-4.4L-6 0l4.4-1.6z" fill="#FFD84D" stroke="#1E1E1C" stroke-width="1.3" stroke-linejoin="round"/></svg>').join('')+'</i>':'')+(i===N-1&&N>2?'<i class="gloom"><svg viewBox="0 0 64 60" preserveAspectRatio="none">'+[[4,22],[11,34],[18,16],[25,28],[32,12],[39,26],[46,18],[53,36],[60,24]].map(l=>'<path d="M'+l[0]+' 2V'+l[1]+'"/>').join('')+'</svg></i>':'')
      +'<span class="stk">'+(ld?charHTML(chO(ld),{full:true}):'<svg viewBox="0 0 40 50"><circle cx="20" cy="30" r="17" fill="'+t.color+'" stroke="#1E1E1C" stroke-width="2.5"/></svg>')+'</span>'
-     +'<span class="lb"><b class="'+(nm.length>4?'long':'')+'" style="background:'+t.color+'">'+esc(nm.length>5?nm.slice(0,5)+'…':nm)+'</b><small>'+coinIc+fmt(t.c)+'</small></span></button>';
+     +'<span class="lb"><b class="'+(nm.length>4?'long':'')+'" style="--hc:'+t.color+'">'+esc(nm.length>5?nm.slice(0,5)+'…':nm)+'</b><small>'+coinIc+fmt(t.c)+'</small></span></button>';
   });
   h+='</div></section>';
   h+='<section class="feedsec"><p class="fhd">최근 소식</p>';
