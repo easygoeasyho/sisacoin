@@ -1363,6 +1363,16 @@ p.bvv{display:flex;align-items:center;justify-content:center;border-color:#444;c
 .ntc2.urg:not(.fold) .ntx{background:#FFE9EC;box-shadow:none}
 .ntc2.urg:not(.fold) .ntic{background:#FFE9EC}
 .ntc2:not(.fold) h4{margin-top:2px}
+.ntc2,.ntc2:not(.fold){position:relative;display:block;background:#fff!important;box-shadow:none!important;border-radius:18px 18px 18px 4px;padding:11px 14px 12px;margin:0 0 14px 6px}
+.ntc2.fold{padding:10px 14px}
+.ntc2:before{content:'';position:absolute;left:-7px;bottom:0;width:12px;height:14px;background:inherit;clip-path:polygon(100% 0,100% 100%,0 100%)}
+.ntc2:not(.fold) .ntx{position:static;background:none;box-shadow:none;padding:0;border-radius:0}.ntc2:not(.fold) .ntx:before{display:none}
+.ntc2.urg,.ntc2.urg:not(.fold){background:#FFE9EC!important}
+.ntc2 h4,.ntc2:not(.fold) h4{margin:2px 0 3px}.ntc2.fold h4{margin:0}
+.schsep{border:0;height:1.5px;background:#E3DDD0;margin:14px 2px}
+.nadd .schtitle{margin:0}.nadd{margin:0 2px 10px}
+.ntnone{font-size:13px;color:#8A8477;margin:-2px 2px 4px}
+.nmore{margin-top:-6px!important}
 </style>
 </head>
 <body>
@@ -2953,18 +2963,19 @@ function visNotices(){ const m=me(); return (S.notices||[]).filter(n=>n.target==
 function unreadNotices(){ const id=me().id; return visNotices().filter(n=>!(n.reads||[]).includes(id)); }
 const ntTime=ts=>{ const d=new Date(ts); return (d.getMonth()+1)+'.'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); };
 function noticeCard(n){ const read=(n.reads||[]).includes(me().id); ui.ntOpen=ui.ntOpen||{}; const op=ui.ntOpen[n.id]!=null?ui.ntOpen[n.id]:!read;
-  return '<section class="card ntc2'+(n.urgent?' urg':'')+(read?' rd':'')+(op?'':' fold')+'"><i class="ntic">'+ic('mega','sm')+'</i><div class="ntx"><div class="nth"><h4 onclick="ntTog(\''+n.id+'\','+(op?0:1)+')">'+esc(n.title)+'</h4><button class="ntfold" aria-label="'+(op?'공지 접기':'공지 펼치기')+'" onclick="ntTog(\''+n.id+'\','+(op?0:1)+')">'+ic('chev','sm')+'</button></div>'
+  return '<section class="card ntc2'+(n.urgent?' urg':'')+(read?' rd':'')+(op?'':' fold')+'"><div class="ntx"><div class="nth"><h4 onclick="ntTog(\''+n.id+'\','+(op?0:1)+')">'+esc(n.title)+'</h4><button class="ntfold" aria-label="'+(op?'공지 접기':'공지 펼치기')+'" onclick="ntTog(\''+n.id+'\','+(op?0:1)+')">'+ic('chev','sm')+'</button></div>'
   +(op?(n.body?'<p>'+esc(n.body).replace(/\n/g,' ')+'</p>':'')+'<div class="ntf2"><small>'+(n.urgent?'<b>긴급</b> · ':'')+ago(n.ts)+'</small>'+(read&&me().admin?(()=>{ const tg=n.target==='all'?S.people:S.people.filter(p=>p.team===n.target); return '<button class="ntrd" onclick="noticeUnread(\''+n.id+'\')">확인 '+tg.filter(p=>(n.reads||[]).includes(p.id)).length+'/'+tg.length+' ›</button>'; })():read?'<span class="nokd">'+ic('check','xs')+' 확인함</span>':'<button class="nok2" onclick="noticeAck(\''+n.id+'\')">확인</button>')+'</div>':'')+'</div></section>'; }
 function ntTog(id,v){ ui.ntOpen=ui.ntOpen||{}; ui.ntOpen[id]=!!v; SFX.select&&SFX.select(); if(document.querySelector('.sheet .ntc2')) noticeList(1); else render(); }
 function schedView(){ ensureSched(); const N=S.sched.days.length, T=schToday(), ed=ui.schEdit&&canEditSched();
   if(ui.schDay==null||ui.schDay>=N) ui.schDay=T>=0?T:0; const di=ui.schDay, D=S.sched.days[di], d0=schDate(0), dN=schDate(N-1);
-  let h='<div class="schhd"><p class="schsub">'+(d0.getMonth()+1)+'월 '+d0.getDate()+'일('+SCH_W[d0.getDay()]+') ~ '+(dN.getMonth()+1)+'월 '+dN.getDate()+'일('+SCH_W[dN.getDay()]+')</p>'+(me().admin?'<button class="schedit'+(ed?' on':'')+'" onclick="schEditTog()">'+(ed?'편집 끝내기':ic('tool','xs')+' 일정 편집')+'</button>':'')+'</div>';
+  let h=(me().admin?'<div class="schhd"><span></span>'+('<button class="schedit'+(ed?' on':'')+'" onclick="schEditTog()">'+(ed?'편집 끝내기':ic('tool','xs')+' 일정 편집')+'</button>')+'</div>':'');
   const V=visNotices(), pin=V.find(n=>n.pin)||null;
   if(ed) h+='<section class="card schset"><div class="fsrow2"><span>1일차 날짜</span><input type="date" value="'+S.sched.start+'" onchange="S.sched.start=this.value;save();render()"></div></section>';
-  h+='<div class="schdays" style="grid-template-columns:repeat('+N+',1fr)">'+S.sched.days.map((x,i)=>{ const d=schDate(i); return '<button class="cal'+(i===di?' on':'')+'" onclick="ui.schDay='+i+';SFX.select();render()" aria-label="'+(i+1)+'일차 '+(d.getMonth()+1)+'월 '+d.getDate()+'일'+(i===T?' 오늘':'')+'"><div class="calp"><i class="ring l"></i><i class="ring r"></i><div class="hd">'+(i+1)+'일차'+(i<N-1?'<span class="calzz" role="button" aria-label="'+(i+1)+'일차 밤 룸메이트" onclick="event.stopPropagation();roomOpen('+i+')">😴</span>':'')+'</div><div class="dt"><span'+(i===T?' class="td"':'')+'>'+d.getDate()+'</span></div><div class="wd">'+(d.getMonth()+1)+'월 · '+SCH_W[d.getDay()]+'</div></div></button>'; }).join('')+'</div>';
-  if(me().admin) h+='<div class="nadd"><b>공지</b><button onclick="noticeCompose()">＋ 공지 올리기</button></div>';
-  if(pin) h+=noticeCard(pin);
-  if(V.length>(pin?1:0)) h+='<button class="nmore" onclick="noticeList()">'+(pin?'지난 ':'')+'공지 '+(V.length-(pin?1:0))+'개 보기 ›</button>';
+  h+='<div class="schdays" style="grid-template-columns:repeat('+N+',1fr)">'+S.sched.days.map((x,i)=>{ const d=schDate(i); return '<button class="cal'+(i===di?' on':'')+'" onclick="ui.schDay='+i+';SFX.select();render()" aria-label="'+(i+1)+'일차 '+(d.getMonth()+1)+'월 '+d.getDate()+'일'+(i===T?' 오늘':'')+'"><div class="calp"><i class="ring l"></i><i class="ring r"></i><div class="hd">'+(i+1)+'일차'+(i<N-1?'<span class="calzz" role="button" aria-label="'+(i+1)+'일차 밤 룸메이트" onclick="event.stopPropagation();roomOpen('+i+')">🛏️</span>':'')+'</div><div class="dt"><span'+(i===T?' class="td"':'')+'>'+d.getDate()+'</span></div><div class="wd">'+SCH_W[d.getDay()]+'</div></div></button>'; }).join('')+'</div>';
+  if(V.length||me().admin){ h+='<hr class="schsep"><div class="nadd"><p class="schtitle">공지</p>'+(me().admin?'<button onclick="noticeCompose()">＋ 공지 올리기</button>':'')+'</div>';
+  if(pin) h+=noticeCard(pin); else if(V.length) h+=noticeCard(V[0]);
+  const rest=V.length-1; if(rest>0) h+='<button class="nmore" onclick="noticeList()">지난 공지 '+rest+'개 보기 ›</button>'; else if(!V.length) h+='<p class="ntnone">아직 올라온 공지가 없어요</p>'; }
+  h+='<hr class="schsep">';
   h+='<p class="schtitle">'+esc(D.title||'')+(ed?' <button class="schpen" onclick="schDayTitle()">'+ic('tool','xs')+'</button>':'')+'</p><div class="tlx">';
   const nowM=di===T?new Date().getHours()*60+new Date().getMinutes():-1; let nowDone=nowM<0;
   if(!D.items.length) h+='<p class="schempty">아직 등록된 일정이 없어요</p>';
@@ -3090,12 +3101,12 @@ function roomAll(){ const R=ensureRooms(), G={}; Object.entries(R.assign).forEac
   modal('<h2>방 배정 <span class="cnt2">'+Object.keys(G).length+'</span></h2><div class="rmall">'+Object.entries(G).map(([k,ps])=>'<div class="rmrow"><b>'+(R.no[k]?esc(R.no[k])+'호':'미정')+'</b><span>'+ps.map(p=>avatar(p,'xs')+esc(p.name)).join('<i>·</i>')+'</span></div>').join('')+'</div>'); }
 
 function roomOpen(di){ const m=me(), rm=roommates(m.id), k=roomOf(m.id), no=k&&S.rooms.no[k], T=schToday(); SFX.select();
-  modal('<h2>'+(di===T?'오늘 밤':(di+1)+'일차 밤')+' 룸메이트 😴</h2><div class="rmh"><div><small>숙소</small><b>'+esc(roomHotel(di))+'</b></div><div class="rmno"><small>방 번호</small><b>'+(no?esc(no)+'호':'미정')+'</b></div></div>'
+  modal('<h2>'+(di===T?'오늘 밤':(di+1)+'일차 밤')+' 룸메이트 🛏️</h2><div class="rmh"><div><small>숙소</small><b>'+esc(roomHotel(di))+'</b></div><div class="rmno"><small>방 번호</small><b>'+(no?esc(no)+'호':'미정')+'</b></div></div>'
    +(no?'':'<p class="rmnote">방 번호는 호텔에서 정해지면 알려드려요</p>')
    +'<div class="rmlist card">'+[m].concat(rm).map(p=>'<button class="rmp" onclick="openProfile(\''+p.id+'\')">'+avatar(p,'s')+'<span><b>'+esc(p.name)+(p.id===m.id?' <em>나</em>':'')+'</b><small>'+esc(SPECIAL[p.dept]?'':p.dept)+' · '+esc(team(p.team).name)+'</small></span></button>').join('')+'</div>'
    +(m.admin?'<button class="nmore" style="margin:10px 0 0 auto" onclick="roomAll()">전체 방 배정 보기 ›</button>':'')); }
 
-const APP_VER='12-03 10:46';
+const APP_VER='12-03 10:52';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=0;
 const KEY='sisa-ws-sticker-v4';
