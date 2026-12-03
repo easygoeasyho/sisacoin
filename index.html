@@ -1450,6 +1450,12 @@ p.bvv{display:flex;align-items:center;justify-content:center;border-color:#444;c
 .btmine{display:flex;justify-content:space-between;align-items:center;background:#FFF7DC;border-radius:12px;padding:10px 12px;font-size:13px;margin-top:10px}
 .btpay2{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:12px}
 .btpay2 span{font-size:12.5px;font-weight:800;padding:5px 11px;border-radius:99px;color:#3A3732;background:color-mix(in srgb,var(--hc) 40%,#fff)}
+.pf2t{display:inline-block;font-size:11px;font-weight:700;padding:0 6px;border-radius:4px;line-height:1.6;color:#4A463F;background:color-mix(in srgb,var(--hc) 38%,#fff)}
+.pf2t i{display:none}
+.soonp.solo{margin:8px 0 16px;padding:12px;border-radius:12px;background:#EFEBE3;font-size:13.5px}
+.cfab.mini{width:48px;height:48px;padding:0;justify-content:center}
+.cfab.mini span{display:none}
+.cfab.mini img{width:28px;height:28px}
 </style>
 </head>
 <body>
@@ -1874,6 +1880,8 @@ function gDay(g){ const st=S.games&&S.games[g.id]; return st&&st.day!=null?st.da
 function gPlace(g){ const st=S.games&&S.games[g.id]; return st&&st.place!=null?st.place:(g.place||''); }
 function gDayLabel(d){ return d>0?d+'일차':'매일'; }
 function gSoonize(id,x){ if(me().admin||gStatus(id)!=='soon') return x; const d=gDay(gdef(id)), msg=d>0?d+'일차부터 열려요':'워크샵이 시작되면 열려요';
+  x=x.replace(/<p class="thst setup">[^<]*<\/p>/,'').replace(/<button class="btn primary full thjoin"[^>]*disabled[^>]*>.*?<\/button>/,'<p class="soonp solo">'+ic('clock','sm')+msg+'</p>');
+  if(x.includes('soonp solo')) return x;
   return x.replace(/<button class="btn primary full thjoin"([^>]*)>/,(a,b)=>'<p class="soonp">'+ic('clock','sm')+msg+'</p><button class="btn full thjoin soonj"'+b+'>').replace('게임 참여하기','미리 보기'); }
 function gWhen(g){ const p=gPlace(g); return gDayLabel(gDay(g))+(p?' · '+p:''); }
 function dayOpts(sel){ const n=(S.sched&&S.sched.days||[]).length||4; let o='<option value="0"'+(+sel===0?' selected':'')+'>매일</option>'; for(let i=1;i<=n;i++) o+='<option value="'+i+'"'+(+sel===i?' selected':'')+'>'+i+'일차</option>'; return o; }
@@ -3220,7 +3228,7 @@ function roomMove(pid){ const R=ensureRooms(), G=roomGroups(), p=person(pid), cu
    +'<button class="rmrow rmpick new" onclick="roomMoveTo(\''+pid+'\',\'new\')"><b>＋</b><span>새 방 만들기</span></button></div><button class="btn ghost full" style="margin-top:12px" onclick="roomAll(1)">뒤로</button>',1); }
 function roomMoveTo(pid,k){ const R=ensureRooms(); if(k==='new'){ const n=Object.values(R.assign).reduce((a,x)=>Math.max(a,+x.slice(1)||0),0)+1; k='r'+n; } R.assign[pid]=k; save(); SFX.select(); toast(esc(person(pid).name)+' 님 방을 옮겼어요'); roomAll(1); }
 
-const APP_VER='12-03 13:32';
+const APP_VER='12-03 13:37';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=0;
 const KEY='sisa-ws-sticker-v4';
@@ -3429,7 +3437,7 @@ function render(){
   if(ui.tab==='sched') body=schedView();
   if(ui.tab==='mine') body=mineView();
   if(ui.tab==='admin'&&me().admin) body=adminView();
-  app.innerHTML=topView()+'<main class="wrap'+(ui.tab==='admin'?' adm':'')+(me().admin?' hasfab':'')+'">'+body+'</main>'+navView()+schFabs()+(me().admin&&ui.tab!=='sched'?'<button class="cfab" onclick="qcOpen()" aria-label="코인 바로 주기"><img src="'+COIN3D+'" alt="">코인</button>':'');
+  app.innerHTML=topView()+'<main class="wrap'+(ui.tab==='admin'?' adm':'')+(me().admin?' hasfab':'')+'">'+body+'</main>'+navView()+schFabs()+(me().admin&&ui.tab!=='sched'?'<button class="cfab'+(ui.tab==='admin'?' mini':'')+'" onclick="qcOpen()" aria-label="코인 바로 주기"><img src="'+COIN3D+'" alt=""><span>코인</span></button>':'');
   ui.flash={}; checkStamp(); rankFlip(); setTimeout(noticePopCheck,400);
 }
 let rankPos={};
@@ -3763,7 +3771,7 @@ function openProfile(id,refresh){
   const likes=[['heart','좋아하는 것',p.like],['food','좋아하는 음식',p.food],['mbti','MBTI',p.mbti]].filter(x=>x[2]);
   const ls=myLogs(p.id);
   modal('<section class="pf2"><div class="pf2top">'+fullChar(chO(p),p.team,'sm')
-   +'<div class="pf2i"><h2>'+dn(p)+'</h2><p class="pf2d">'+(SPECIAL[p.dept]?'':esc(p.dept)+' · ')+'<span class="pf2t"><i style="background:'+t.color+'"></i>'+esc(t.name)+'</span>'+(p.role?' · <b class="gold">'+ROLE_LABEL[p.role]+'</b>':'')+(p.admin&&!p.role?' · 운영진':'')+'</p>'
+   +'<div class="pf2i"><h2>'+dn(p)+'</h2><p class="pf2d">'+(SPECIAL[p.dept]?'':esc(p.dept)+' · ')+'<span class="pf2t" style="--hc:'+t.color+'">'+esc(t.name)+'</span>'+(p.role?' · <b class="gold">'+ROLE_LABEL[p.role]+'</b>':'')+(p.admin&&!p.role?' · 운영진':'')+'</p>'
    +(p.intro?'<p class="pf2q">'+esc(p.intro)+'</p>':'')
    +(likes.length?'<div class="pf2l">'+likes.map(x=>'<span title="'+x[1]+'"><small>'+(x[0]==='heart'?'<i class="pf2hrt">'+ic('heart')+'</i>':{food:'🍴',mbti:'🧠'}[x[0]])+'</small>'+esc(x[2])+'</span>').join('')+'</div>':'')+'</div></div>'
    +'<div class="pf2s"><div><b>'+coinIc+fmt(earned(p.id))+'</b><small>딴 코인</small></div><div><b>'+fmt(heartsGiven(p.id))+'</b><small>준 하트</small></div><div><b>'+fmt(cm)+'</b><small>받은 댓글</small></div>'
@@ -3922,7 +3930,7 @@ function admHome(){ ensureGames(); ensureSched(); const b=balances(), T=schToday
   (S.notices||[]).slice().sort((x,y)=>y.ts-x.ts).filter(n=>Date.now()-n.ts<48*3600e3).forEach(n=>{ const tg=n.target==='all'?S.people:S.people.filter(p=>p.team===n.target), un=tg.filter(p=>!(n.reads||[]).includes(p.id)).length;
     if(un) td.push(['mega','<b onclick="noticeUnread(\''+n.id+'\')">공지 안 읽음 '+un+'명 ›</b>',esc(n.title)+' · '+(n.urgent?'긴급 · ':'')+ago(n.ts),'다시 알리기','noticeRemind(\''+n.id+'\');render()',1]); });
   { const TT=schToday(), N=S.sched.days.length, n0=new Date(), endD=Math.round((new Date(n0.getFullYear(),n0.getMonth(),n0.getDate())-schDate(N-1))/864e5); if(TT===N-1||endD>0){ BUD_GAMES.filter(k=>S.games[k]&&gStatus(k)!=='done').forEach(k=>td.push(['flag',esc(ENV_NAME[k])+' 아직 안 닫힘','남은 상금 '+fmt(envLeft(k))+'코인 → 마감하면 곳간으로','마감','gClose(\''+k+'\')',1])); }
-    if(es.barn>0) td.push(['gift','곳간 '+fmt(es.barn)+'코인','마지막 돌발 게임 상금으로 나눠 줄 수 있어요','나눠 주기',"ui.gg=null;ui.adminTab='guer';render();setTimeout(()=>ggSrc('barn'),0)",0]); }
+    if(es.barn>0) td.push(['gift','곳간 '+fmt(es.barn)+'코인','돌발 게임 상금으로 쓸 수 있어요','나눠 주기',"ui.gg=null;ui.adminTab='guer';render();setTimeout(()=>ggSrc('barn'),0)",0]); }
   live.forEach(g=>td.push(['dice',esc(g.name)+' 진행 중',esc(g.place||''),'바로가기 ›','go(\'games\');openGame(\''+g.id+'\')',0]));
   allGames().filter(g=>kindOf(g.id)==='bet').forEach(g=>{ const k=withSlot(g.id,()=>((S.bet&&S.bet.topics)||[]).filter(t=>betStat(t)==='closed').length); if(k) td.push(['flag',esc(g.name)+' 정답 입력 '+k+'개','마감됐어요 · 정답을 넣어야 정산돼요','정산 ›','go(\'games\');openGame(\''+g.id+'\')',0]); });
   h+=roundCard();
