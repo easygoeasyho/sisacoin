@@ -1456,6 +1456,12 @@ p.bvv{display:flex;align-items:center;justify-content:center;border-color:#444;c
 .cfab.mini{width:48px;height:48px;padding:0;justify-content:center}
 .cfab.mini span{display:none}
 .cfab.mini img{width:28px;height:28px}
+.bgc.emp{background:#F7F5F0;border:2px dashed #D9D3C6}
+.bgcam{display:block;color:#B5AFA2;margin-bottom:3px}
+.bgcam .i{width:16px;height:16px}
+.bgc.emp .bgt{color:#5A554C}
+.thsum b.z{color:#CFC9BD}
+.thsum b.z img,.thsum b.z .coin{opacity:.45}
 </style>
 </head>
 <body>
@@ -2488,8 +2494,9 @@ function bgDraw0(){ const el=$('#bingo'); if(!el) return; const cellHTML=$('#bgc
    +'<div class="bgboard"><div class="bggrid">'+BG_CELLS.map((c,i)=>{ const f=bgFinal(i,my), w=S.bingo.win[i], wp=w?bgFinal(i,w):null, nT=bgFinals(i).length;
      const pic=st==='done'&&wp?wp.img:(f?f.img:null), col=st==='done'&&w?team(w).color:(f?team(my).color:null);
      const vd=st==='vote'&&bgMyVote(i);
-     return '<button class="bgc'+(pic?' pic':'')+(vd?' vd':'')+(st==='done'&&w?' bgW':'')+'" style="'+(col?'--tc:'+col+';':'')+(pic?'background-image:url('+pic+')':'')+'" onclick="bgOpen('+i+')">'
-      +''+(st==='done'&&w?'<span class="bgtri"><b>'+esc([...String(team(w).name).trim()][0]||'')+'</b></span>':vd?'<span class="bgmine bgvd2">✓ 투표 완료</span>':f?'<span class="bgmine">우리 조 ✓</span>':'')+'<span class="bgt">'+esc(c.t)+'</span>'+(st!=='done'&&!pic?'<span class="bgn">'+(nT?nT+'개 조 출전':'아직 없음')+'</span>':'')+'</button>'; }).join('')+'</div>'
+     const emp=!pic&&!nT&&st!=='done';
+     return '<button class="bgc'+(pic?' pic':'')+(emp?' emp':'')+(vd?' vd':'')+(st==='done'&&w?' bgW':'')+'" style="'+(col?'--tc:'+col+';':'')+(pic?'background-image:url('+pic+')':'')+'" onclick="bgOpen('+i+')">'
+      +''+(st==='done'&&w?'<span class="bgtri"><b>'+esc([...String(team(w).name).trim()][0]||'')+'</b></span>':vd?'<span class="bgmine bgvd2">✓ 투표 완료</span>':f?'<span class="bgmine">우리 조 ✓</span>':'')+(emp?'<span class="bgcam">'+ic('camera')+'</span>':'')+'<span class="bgt">'+esc(c.t)+'</span>'+(st!=='done'&&!pic&&nT?'<span class="bgn">'+nT+'개 조 출전</span>':'')+'</button>'; }).join('')+'</div>'
    +(winLines.length?'<div class="bgbonus">'+winLines.map(b=>'<span style="--tc:'+team(b.team).color+'">🎉 '+esc(team(b.team).name)+' · '+b.n+' 빙고! +'+b.coin+'</span>').join('')+'</div>':'')
    +'</div>';
   if(!$('#bgbd')){ el.innerHTML='<div id="bgbd"></div><div id="bgcell"></div>'; } const bd=$('#bgbd'); if(bd.dataset.h!==h){ bd.dataset.h=h; bd.innerHTML=h; } if(BG.cell!==null) bgOpen(BG.cell,1); }
@@ -2794,7 +2801,7 @@ function mFinishRow(id){ const st=S.games[id], done=st.status==='done'&&st.resul
 
 /* ---------- 현상 수배 ---------- */
 function wdSummary(R){ ensureWD(); const M=S.wanted.ms, op=M.filter(x=>x.state==='open'), my=me().team, myC=gameTotals(WD_GID)[my]||0;
-  return '<section class="card flat rewsec"><div class="thsum"><div><b>'+op.length+'건</b><small>수배 중</small></div><div><b>'+(M.length-op.length)+'건</b><small>검거 완료</small></div><div><b>'+coinIc+fmt(myC)+'</b><small>우리 조 획득</small></div></div>'
+  return '<section class="card flat rewsec"><div class="thsum"><div><b class="'+(op.length?'':'z')+'">'+op.length+'건</b><small>수배 중</small></div><div><b class="'+(M.length-op.length?'':'z')+'">'+(M.length-op.length)+'건</b><small>검거 완료</small></div><div><b class="'+(myC?'':'z')+'">'+coinIc+fmt(myC)+'</b><small>우리 조 획득</small></div></div>'
    +'<p class="thst '+(op.length?'live':'')+'">'+(op.length?'🚨 지금 수배 중인 인물이 '+op.length+'명 있어요!':gStatus(WD_GID)==='done'?'게임이 끝났어요':'운영진이 수배령을 내리면 여기에 떠요')+'</p></section>'
    +'<button class="btn primary full thjoin" onclick="wdPlay()">🚨 '+(op.length?'수배 현장 들어가기':'수배지 보기')+'</button>'
    +(R||'')+gTotalBars(WD_GID,'현상 수배 조별 코인'); }
@@ -3228,7 +3235,7 @@ function roomMove(pid){ const R=ensureRooms(), G=roomGroups(), p=person(pid), cu
    +'<button class="rmrow rmpick new" onclick="roomMoveTo(\''+pid+'\',\'new\')"><b>＋</b><span>새 방 만들기</span></button></div><button class="btn ghost full" style="margin-top:12px" onclick="roomAll(1)">뒤로</button>',1); }
 function roomMoveTo(pid,k){ const R=ensureRooms(); if(k==='new'){ const n=Object.values(R.assign).reduce((a,x)=>Math.max(a,+x.slice(1)||0),0)+1; k='r'+n; } R.assign[pid]=k; save(); SFX.select(); toast(esc(person(pid).name)+' 님 방을 옮겼어요'); roomAll(1); }
 
-const APP_VER='12-03 13:37';
+const APP_VER='12-03 13:42';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=0;
 const KEY='sisa-ws-sticker-v4';
@@ -3494,7 +3501,7 @@ function loginView(){
 function startView(){
   return '<div class="start">'+startScene()
    +'<p class="eyebrow center">2027 시사 워크샵 · 도쿠시마 → 고베</p><h1 class="title">시사코인 <span>대항전</span></h1>'
-   +'<p class="lead center">조별로 시사코인을 모으고, 뺏고, 지켜내세요.<br>마지막 날까지 방심은 금물!</p>'
+   +'<p class="lead center">조별로 시사코인을 모아 1등에 도전하세요!<br>마지막 날까지 방심은 금물!</p>'
    +'<div class="start-btns"><button class="btn primary" onclick="regGo(1)">시작하기</button><button class="btn ghost" onclick="ui.reg.step=\'re\';render()">이미 등록했어요</button></div>'
    +'<div class="demo"><p>체험용 바로가기</p><div><button onclick="quick(\'p0\')">운영진</button><button onclick="quick(\'ceo\')">대표님</button><button onclick="quick(\'random\')">참가자</button></div></div></div>';
 }
@@ -3702,8 +3709,9 @@ let pickTo='t1', pickFrom='t2', pickPid='';
 function pidPick(v){ pickPid=v; if(v){ pickTo=person(v).team; if(ui.act==='steal'&&pickFrom===pickTo) pickFrom=TEAMS.find(t=>t.id!==pickTo).id; } keepY(render); }
 function teamPicker(which,sel){ return '<div class="tpills">'+TEAMS.map(g=>'<button class="tpill'+(sel===g.id?' on':'')+'" style="--tc:'+g.color+'" onclick="'+which+'=\''+g.id+'\';keepY(render)"><i></i>'+esc(g.title||g.no+'조')+'</button>').join('')+'</div>'; }
 function coinForm(){
+  if(ui.act==='steal') ui.act='grant';
   const a=ui.act,b=balances();
-  let h='<section class="card"><div class="seg2 wide">'+[['grant','지급'],['deduct','차감'],['steal','뺏기']].map(t=>'<button class="'+(a===t[0]?'on':'')+'" onclick="ui.act=\''+t[0]+'\';render()">'+t[1]+'</button>').join('')+'</div>';
+  let h='<section class="card"><div class="seg2 wide">'+[['grant','지급'],['deduct','차감']].map(t=>'<button class="'+(a===t[0]?'on':'')+'" onclick="ui.act=\''+t[0]+'\';render()">'+t[1]+'</button>').join('')+'</div>';
   if(a==='grant'){ const es=envStat(), cs=ui.csrc||'guer'; h+='<p class="sub">'+ENV_NAME[cs]+'('+fmt(es.L[cs])+') → 조</p>'+field('어디서 줄까요','<div class="seg2">'+['guer','barn'].map(k=>'<button class="'+(cs===k?'on':'')+'" onclick="ui.csrc=\''+k+'\';render()">'+ENV_NAME[k]+' · '+fmt(es.L[k])+'</button>').join('')+'</div>')+field('받을 조',teamPicker('pickTo',pickTo)); }
   if(a==='deduct') h+='<p class="sub">조 → 곳간으로 (곳간 코인은 마지막 돌발 게임 상금이 돼요)</p>'+field('차감할 조',teamPicker('pickFrom',pickFrom));
   if(a==='steal') h+='<p class="sub">조 → 조 (남은 코인은 그대로예요)</p>'+field('빼앗기는 조',teamPicker('pickFrom',pickFrom))+field('가져가는 조',teamPicker('pickTo',pickTo));
@@ -3857,7 +3865,7 @@ function pinChange(){ const v=($('#pinNew').value||'').trim(); if(!/^\d{4}$/.tes
 function logEdit(id){ const l=S.logs.find(x=>x.id===id); if(!l) return; ui.le={id,from:l.from,to:l.to,amount:l.amount,reason:l.reason||'',pid:l.pid||''}; logEditDraw(); }
 function logEditDraw(quiet){ const e=ui.le, kind=e.from==='bank'?'grant':e.to==='bank'?'deduct':'steal';
   const pills=(k,dis)=>'<div class="tpills">'+TEAMS.map(g=>'<button type="button" class="tpill'+(e[k]===g.id?' on':'')+'" style="--tc:'+g.color+'"'+(dis===g.id?' disabled':'')+' onclick="leKeep();ui.le.'+k+'=\''+g.id+'\';logEditDraw(1)"><i></i>'+esc(g.title||g.no+'조')+'</button>').join('')+'</div>';
-  let h='<h2>코인 기록 수정</h2><p class="sub">'+({grant:'지급',deduct:'차감',steal:'뺏기'})[kind]+' 기록을 고쳐요. 고친 내용으로 조 코인이 바로 다시 계산돼요.</p>';
+  let h='<h2>코인 기록 수정</h2><p class="sub">'+({grant:'지급',deduct:'차감',steal:'조 간 이동'})[kind]+' 기록을 고쳐요. 고친 내용으로 조 코인이 바로 다시 계산돼요.</p>';
   if(kind==='grant') h+=field('받을 조',pills('to'));
   if(kind==='deduct') h+=field('차감할 조',pills('from'));
   if(kind==='steal') h+=field('빼앗기는 조',pills('from',e.to))+field('가져가는 조',pills('to',e.from));
@@ -3935,7 +3943,7 @@ function admHome(){ ensureGames(); ensureSched(); const b=balances(), T=schToday
   allGames().filter(g=>kindOf(g.id)==='bet').forEach(g=>{ const k=withSlot(g.id,()=>((S.bet&&S.bet.topics)||[]).filter(t=>betStat(t)==='closed').length); if(k) td.push(['flag',esc(g.name)+' 정답 입력 '+k+'개','마감됐어요 · 정답을 넣어야 정산돼요','정산 ›','go(\'games\');openGame(\''+g.id+'\')',0]); });
   h+=roundCard();
   h+='<p class="ahh">지금 챙길 일</p><div class="ahtd">'+(td.length?td.map(x=>'<div><i>'+ic(x[0])+'</i><span>'+x[1]+'<small>'+x[2]+'</small></span><button class="'+(x[5]?'':'l')+'" onclick="'+x[4]+'">'+x[3]+'</button></div>').join(''):'<p class="ahnone">지금 챙길 일이 없어요 👍</p>')+'</div>';
-  const G=[['mega','공지','보낸 공지 '+(S.notices||[]).length+'개 · 확인 현황',"ui.adminTab='ntc';render()"],['coin','코인','지급 · 차감 · 뺏기',"ui.adminTab='coin';render()"],['cal','일정 편집','일정 탭에서 바로 고쳐요',"ui.schEdit=true;go('sched')"],['bolt','돌발 게임','현장 미션 열기',"ui.adminTab='guer';render()"],['chart','예산','봉투 · 곳간 · 충전',"ui.adminTab='bud';render()"],['list','기록','코인 내역 · 되돌리기',"ui.adminTab='log';render()"],['users','사람','조 배정 · 운영진 지정',"ui.adminTab='team';render()"],['tool','체험','테스트 도구',"ui.adminTab='tool';render()"]];
+  const G=[['mega','공지','보낸 공지 '+(S.notices||[]).length+'개 · 확인 현황',"ui.adminTab='ntc';render()"],['coin','코인','지급 · 차감',"ui.adminTab='coin';render()"],['cal','일정 편집','일정 탭에서 바로 고쳐요',"ui.schEdit=true;go('sched')"],['bolt','돌발 게임','현장 미션 열기',"ui.adminTab='guer';render()"],['chart','예산','봉투 · 곳간 · 충전',"ui.adminTab='bud';render()"],['list','기록','코인 내역 · 되돌리기',"ui.adminTab='log';render()"],['users','사람','조 배정 · 운영진 지정',"ui.adminTab='team';render()"],['tool','체험','테스트 도구',"ui.adminTab='tool';render()"]];
   h+='<p class="ahh">관리</p><div class="ahgr">'+G.map(x=>'<button onclick="'+x[3]+';window.scrollTo(0,0)"><em>'+ic(x[0])+'</em>'+x[1]+'<small>'+x[2]+'</small></button>').join('')+'</div>';
   return h; }
 /* --- 운영진 · 코인 바로 주기 --- */
@@ -4116,7 +4124,7 @@ function myLogs(pid){ return S.logs.filter(l=>l.pid===pid&&!l.undone).slice().re
 function myLogHTML(pid,title){
   const ls=myLogs(pid);
   return '<section class="card flat"><h3>'+ic('trophy','sm')+' '+title+'</h3>'+(ls.length?ls.map(l=>{ const steal=l.from!=='bank'&&l.to!=='bank';
-    return '<div class="feed">'+logIcon(l)+'<div><p>'+esc(l.reason)+'</p><small>'+ago(l.ts)+' · '+esc(label(l.to))+(steal?' · '+esc(label(l.from))+'에게서 뺏음':'')+'</small></div><b class="plus">+'+fmt(l.amount)+'</b></div>'; }).join(''):emptyBox('trophy','아직 기록이 없어요','게임에서 활약하면 여기에 쌓여요'))+'</section>';
+    return '<div class="feed">'+logIcon(l)+'<div><p>'+esc(l.reason)+'</p><small>'+ago(l.ts)+' · '+esc(label(l.to))+(steal?' · '+esc(label(l.from))+'에게서 받음':'')+'</small></div><b class="plus">+'+fmt(l.amount)+'</b></div>'; }).join(''):emptyBox('trophy','아직 기록이 없어요','게임에서 활약하면 여기에 쌓여요'))+'</section>';
 }
 
 /* 배지 획득 감지 → 최근 소식 */
