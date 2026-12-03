@@ -1269,7 +1269,7 @@ p.bvv{display:flex;align-items:center;justify-content:center;border-color:#444;c
 .ptabs button.on{background:linear-gradient(#fff,#FAF7F0)}
 .ptabs button:first-child{border-radius:14px 0 0 0}.ptabs button:last-child{border-radius:0 14px 0 0}
 .fdh u{text-decoration:none;display:inline-flex;align-items:center;gap:3px;font-size:11.5px;font-weight:700;color:#6B665C;white-space:nowrap}
-.fdh u i{width:7px;height:7px;border-radius:50%}
+.fdh u{color:#3A3732;padding:0 2px;background:linear-gradient(transparent 52%,color-mix(in srgb,var(--hc) 55%,transparent) 52%,color-mix(in srgb,var(--hc) 55%,transparent) 92%,transparent 92%)}
 .fdcm>p:last-child{margin-bottom:0}
 .fdtw{position:relative}.fdtw .fdn{position:absolute;right:0;bottom:-2px;margin:0}
 .fdft{justify-content:space-between!important}
@@ -3172,7 +3172,7 @@ function roomMove(pid){ const R=ensureRooms(), G=roomGroups(), p=person(pid), cu
    +'<button class="rmrow rmpick new" onclick="roomMoveTo(\''+pid+'\',\'new\')"><b>＋</b><span>새 방 만들기</span></button></div><button class="btn ghost full" style="margin-top:12px" onclick="roomAll(1)">뒤로</button>',1); }
 function roomMoveTo(pid,k){ const R=ensureRooms(); if(k==='new'){ const n=Object.values(R.assign).reduce((a,x)=>Math.max(a,+x.slice(1)||0),0)+1; k='r'+n; } R.assign[pid]=k; save(); SFX.select(); toast(esc(person(pid).name)+' 님 방을 옮겼어요'); roomAll(1); }
 
-const APP_VER='12-03 12:08';
+const APP_VER='12-03 12:16';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=0;
 const KEY='sisa-ws-sticker-v4';
@@ -4103,7 +4103,7 @@ function feedView(){ feedSeed(); const m=me(), F=ui.ftag||'all', L=S.feed.filter
    +'</div>'+(FD.tagOpen?'':'<span class="fdacts"><button class="fdcx" onclick="FD.comp=false;FD.draft=\'\';FD.img=null;keepY(render)">취소</button><button class="fdgo" onclick="fdPost()">올리기</button></span>')+'</div></div></div>';
   h+='<div class="fdflt"><button class="'+(F==='all'?'on':'')+'" onclick="ui.ftag=\'all\';keepY(render)">전체</button>'+Object.keys(FD_TAG).map(k=>'<button class="'+(F===k?'on':'')+'" onclick="ui.ftag=\''+k+'\';keepY(render)">'+FD_TAG[k][0]+' '+FD_TAG[k][1]+'</button>').join('')+'</div>';
   h+='<div class="fdl">'+(L.length?L.map(x=>{ const p=person(x.pid)||{name:'?',team:TEAMS[0].id}, T=FD_TAG[x.tag]||FD_TAG.talk, lk=x.likes.includes(m.id), op=FD.open===x.id, can=x.pid===m.id||m.admin;
-    return '<div class="fdi" style="--tri:'+T[4]+'"><span class="fdtri" title="'+T[1]+'"><b>'+T[0]+'</b></span><button class="fdav" onclick="openProfile(\''+x.pid+'\')">'+avatar(p,'s')+'</button><div class="fdb"><div class="fdh"><b>'+esc(p.name)+'</b><u><i style="background:'+team(p.team).color+'"></i>'+esc(team(p.team).name)+'</u><span>· '+ago(x.ts)+'</span>'
+    return '<div class="fdi" style="--tri:'+T[4]+'"><span class="fdtri" title="'+T[1]+'"><b>'+T[0]+'</b></span><button class="fdav" onclick="openProfile(\''+x.pid+'\')">'+avatar(p,'s')+'</button><div class="fdb"><div class="fdh"><b>'+esc(p.name)+'</b><u style="--hc:'+team(p.team).color+'">'+esc(team(p.team).name)+'</u><span>· '+ago(x.ts)+'</span>'
      +'</div>'
      +'<p>'+fdText(x.text)+'</p>'+(x.img?'<button class="fdimg" style="background-image:url('+x.img+')" onclick="fdView(\''+x.id+'\')"></button>':'')
      +'<div class="fda"><button class="'+(lk?'on':'')+'" onclick="fdLike(\''+x.id+'\')">'+ic('heart','xs')+(x.likes.length||'')+'</button><button onclick="FD.open=FD.open===\''+x.id+'\'?null:\''+x.id+'\';keepY(render)">'+ic('chat','xs')+(x.cmts.length||'')+'</button>'+(can?'<span class="fdmw"><button class="fdmore" onclick="FD.menu=FD.menu===\''+x.id+'\'?null:\''+x.id+'\';keepY(render)" aria-label="더보기">⋯</button>'+(FD.menu===x.id?'<div class="fdmenu"><button onclick="fdDel(\''+x.id+'\')">🗑 삭제</button></div>':'')+'</span>':'')+'</div>'
