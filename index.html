@@ -1396,6 +1396,7 @@ p.bvv{display:flex;align-items:center;justify-content:center;border-color:#444;c
 .pksw{position:relative;display:grid;grid-template-columns:1fr 1fr;width:132px;height:36px;border-radius:99px;background:#EAE4D8;padding:3px;cursor:pointer;flex:none}
 .pksw i{position:absolute;top:3px;left:3px;width:calc(50% - 3px);height:30px;border-radius:99px;background:#1E1E1C;transition:transform .25s cubic-bezier(.3,1.4,.5,1)}.pksw.bk i{transform:translateX(100%)}
 .pksw span{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#8A8477;transition:color .2s}.pksw span.on{color:#fff}
+.rmg{background:none!important;padding:6px 4px}.rmg b i{font-style:normal;font-size:12.5px;font-weight:600;color:#8A8477}
 </style>
 </head>
 <body>
@@ -3126,7 +3127,7 @@ function roomAll(){ const R=ensureRooms(), G={}; Object.entries(R.assign).forEac
 function roomOpen(di){ const m=me(), rm=roommates(m.id), k=roomOf(m.id), no=k&&S.rooms.no[k], T=schToday(); SFX.select();
   modal('<h2>'+(di===T?'오늘 밤':(di+1)+'일차 밤')+' 룸메이트 🛏️</h2><div class="rmh"><div><small>숙소</small><b>'+esc(roomHotel(di))+'</b></div><div class="rmno"><small>방 번호</small><b>'+(no?esc(no)+'호':'미정')+'</b></div></div>'
    +(no?'':'<p class="rmnote">방 번호는 호텔에서 정해지면 알려드려요</p>')
-   +'<div class="rmgal">'+[m].concat(rm).map(p=>'<button class="rmg" onclick="openProfile(\''+p.id+'\')">'+avatar(p,'l')+'<b>'+esc(p.name)+(p.id===m.id?' <em>나</em>':'')+'</b><small>'+esc(SPECIAL[p.dept]?team(p.team).name:p.dept+' · '+team(p.team).name)+'</small></button>').join('')+'</div>'
+   +'<div class="rmgal">'+[m].concat(rm).map(p=>'<button class="rmg" onclick="openProfile(\''+p.id+'\')">'+avatar(p,'l')+'<b>'+esc(p.name)+(p.title?' <i>'+esc(p.title)+'</i>':'')+(p.id===m.id?' <em>나</em>':'')+'</b><small>'+esc(team(p.team).name)+'</small></button>').join('')+'</div>'
    +(m.admin?'<button class="nmore" style="margin:10px 0 0 auto" onclick="roomAll()">전체 방 배정 보기 ›</button>':'')); }
 
 /* ================= 준비물 체크 (개인용 · 부담 없이) ================= */
@@ -3148,7 +3149,7 @@ function schFabs(){ if(ui.tab!=='sched') return ''; ensureSched(); const N=S.sch
   if(di<N-1) b+='<button class="sfab" onclick="roomOpen('+di+')"><span>🛏️</span>룸메</button>';
   return b?'<div class="sfabs">'+b+'</div>':''; }
 
-const APP_VER='12-03 11:29';
+const APP_VER='12-03 11:30';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=0;
 const KEY='sisa-ws-sticker-v4';
