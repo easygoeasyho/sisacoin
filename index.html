@@ -1356,6 +1356,13 @@ p.bvv{display:flex;align-items:center;justify-content:center;border-color:#444;c
 .rmall{display:flex;flex-direction:column;gap:6px}.rmrow{display:flex;gap:10px;align-items:center;background:#fff;border-radius:12px;padding:8px 10px}.rmrow>b{flex:none;width:44px;font-size:13px}.rmrow span{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:13px;font-weight:700}.rmrow i{font-style:normal;color:#C9C3B6;margin:0 2px}
 .cal .hd{position:relative}.calzz{position:absolute;right:3px;top:50%;transform:translateY(-50%);font-size:12px;line-height:1;width:20px;height:20px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(255,255,255,.75);cursor:pointer}.rmlist.card{padding:4px 14px;margin-top:4px}
 .sheet .rmh>div{background:#fff}
+.ntc2:not(.fold){background:none!important;box-shadow:none!important;padding:2px 0 0;gap:10px}
+.ntc2:not(.fold) .ntic{margin-top:4px;width:36px;height:36px;background:#fff}
+.ntc2:not(.fold) .ntx{position:relative;background:#fff;border-radius:4px 18px 18px 18px;padding:10px 14px 11px;box-shadow:0 1px 0 #ECE6DA}
+.ntc2:not(.fold) .ntx:before{content:'';position:absolute;left:-7px;top:0;width:12px;height:14px;background:inherit;clip-path:polygon(100% 0,0 0,100% 100%)}
+.ntc2.urg:not(.fold) .ntx{background:#FFE9EC;box-shadow:none}
+.ntc2.urg:not(.fold) .ntic{background:#FFE9EC}
+.ntc2:not(.fold) h4{margin-top:2px}
 </style>
 </head>
 <body>
@@ -3088,7 +3095,7 @@ function roomOpen(di){ const m=me(), rm=roommates(m.id), k=roomOf(m.id), no=k&&S
    +'<div class="rmlist card">'+[m].concat(rm).map(p=>'<button class="rmp" onclick="openProfile(\''+p.id+'\')">'+avatar(p,'s')+'<span><b>'+esc(p.name)+(p.id===m.id?' <em>나</em>':'')+'</b><small>'+esc(SPECIAL[p.dept]?'':p.dept)+' · '+esc(team(p.team).name)+'</small></span></button>').join('')+'</div>'
    +(m.admin?'<button class="nmore" style="margin:10px 0 0 auto" onclick="roomAll()">전체 방 배정 보기 ›</button>':'')); }
 
-const APP_VER='12-03 10:45';
+const APP_VER='12-03 10:46';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=0;
 const KEY='sisa-ws-sticker-v4';
