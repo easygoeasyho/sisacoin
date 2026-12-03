@@ -1390,6 +1390,8 @@ p.bvv{display:flex;align-items:center;justify-content:center;border-color:#444;c
 .sfabs{left:auto;right:max(16px,calc(50vw - 224px))}.sfab{height:35px;padding:0 12px 0 9px;font-size:12px;gap:4px;box-shadow:0 4px 14px rgba(0,0,0,.16)}.sfab span{font-size:15px}.sfabs{gap:6px}
 .pki{padding:7px 2px;font-size:14px}.pki .cb{width:20px;height:20px;border-radius:6px}.pkl{padding:3px 12px}.pkg{margin:12px 2px 5px}
 .fdtri:before{opacity:.42;filter:saturate(.7) brightness(1.02)}
+.pkgi{font-size:12.5px;font-weight:900;color:#55514A;margin:0;padding:10px 2px 3px;border-top:1px solid #F1EEE6}.pkl>.pkgi:first-child{border-top:0;padding-top:8px}.pkgi b.r{color:#E5484D}.pkgi b.o{color:#F08A24}.pkgi+.pki{border-top:0}
+.pkh+.pkl{margin-top:4px}
 </style>
 </head>
 <body>
@@ -3133,7 +3135,7 @@ function pkDel(id){ const P=pkMine(); P.my=P.my.filter(x=>x.id!==id); delete P.g
 function pkOpen(side,q){ ui.pkSide=side||ui.pkSide||'go'; const sd=ui.pkSide, P=pkMine(), on=P[sd];
   const row=(id,n,sub,del)=>'<div class="pki'+(on[id]?' on':'')+'" onclick="pkToggle(\''+sd+'\',\''+id+'\')"><i class="cb">'+(on[id]?ic('check','xs'):'')+'</i><span>'+esc(n)+(sub?'<small>'+esc(sub)+'</small>':'')+'</span>'+(del?'<button class="pkx" onclick="event.stopPropagation();pkDel(\''+id+'\')" aria-label="삭제">'+ic('x','xs')+'</button>':'')+'</div>';
   let h='<h2>🧳 준비물</h2><div class="pkh"><button class="'+(sd==='go'?'on':'')+'" onclick="pkOpen(\'go\',1)">갈 때</button><button class="'+(sd==='back'?'on':'')+'" onclick="pkOpen(\'back\',1)">올 때</button></div>';
-  if(sd==='go') h+='<p class="pkg">꼭 챙기기</p><div class="pkl">'+PK_GO.filter(x=>x[3]).map(x=>row(x[0],x[1],x[2])).join('')+'</div><p class="pkg">챙기면 좋은 것</p><div class="pkl">'+PK_GO.filter(x=>!x[3]).map(x=>row(x[0],x[1],x[2])).join('')+'</div>';
+  if(sd==='go') h+='<div class="pkl"><p class="pkgi"><b class="r">※</b> 꼭 챙기기</p>'+PK_GO.filter(x=>x[3]).map(x=>row(x[0],x[1],x[2])).join('')+'<p class="pkgi"><b class="o">※</b> 챙기면 좋은 것</p>'+PK_GO.filter(x=>!x[3]).map(x=>row(x[0],x[1],x[2])).join('')+'</div>';
   else h+='<p class="pkg">체크아웃 전에 한 번 더! 두고 오기 쉬운 것</p><div class="pkl">'+PK_BACK.map(x=>row(x[0],x[1],x[2])).join('')+'</div>';
   h+='<p class="pkg">내 물건</p>'+(P.my.length?'<div class="pkl">'+P.my.map(x=>row(x.id,x.n,'',1)).join('')+'</div>':'')+'<div class="pkadd"><input id="pk_in" maxlength="30" placeholder="예) 렌즈 세척액" onkeydown="if(event.key===\'Enter\')pkAdd()"><button onclick="pkAdd()">추가</button></div><p class="pknote">나만 보는 체크리스트예요 · 내 물건은 갈 때·올 때 둘 다 보여요</p>';
   modal(h,q); }
@@ -3142,7 +3144,7 @@ function schFabs(){ if(ui.tab!=='sched') return ''; ensureSched(); const N=S.sch
   if(di<N-1) b+='<button class="sfab" onclick="roomOpen('+di+')"><span>🛏️</span>룸메</button>';
   return b?'<div class="sfabs">'+b+'</div>':''; }
 
-const APP_VER='12-03 11:21';
+const APP_VER='12-03 11:26';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=0;
 const KEY='sisa-ws-sticker-v4';
