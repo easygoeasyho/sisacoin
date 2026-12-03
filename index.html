@@ -1373,6 +1373,7 @@ p.bvv{display:flex;align-items:center;justify-content:center;border-color:#444;c
 .nadd .schtitle{margin:0}.nadd{margin:0 2px 10px}
 .ntnone{font-size:13px;color:#8A8477;margin:-2px 2px 4px}
 .nmore{margin-top:-6px!important}
+.rmgal{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:6px}.rmg{background:#fff;border-radius:18px;padding:16px 8px 14px;display:flex;flex-direction:column;align-items:center;gap:4px;color:#1E1E1C}.rmg .av{margin-bottom:6px}.rmg b{font-size:15px;font-weight:900}.rmg b em{font-style:normal;font-size:10.5px;background:#1E1E1C;color:#fff;border-radius:99px;padding:1px 6px;margin-left:3px;vertical-align:2px}.rmg small{font-size:12px;color:#8A8477;font-weight:600;text-align:center}
 </style>
 </head>
 <body>
@@ -3103,10 +3104,10 @@ function roomAll(){ const R=ensureRooms(), G={}; Object.entries(R.assign).forEac
 function roomOpen(di){ const m=me(), rm=roommates(m.id), k=roomOf(m.id), no=k&&S.rooms.no[k], T=schToday(); SFX.select();
   modal('<h2>'+(di===T?'오늘 밤':(di+1)+'일차 밤')+' 룸메이트 🛏️</h2><div class="rmh"><div><small>숙소</small><b>'+esc(roomHotel(di))+'</b></div><div class="rmno"><small>방 번호</small><b>'+(no?esc(no)+'호':'미정')+'</b></div></div>'
    +(no?'':'<p class="rmnote">방 번호는 호텔에서 정해지면 알려드려요</p>')
-   +'<div class="rmlist card">'+[m].concat(rm).map(p=>'<button class="rmp" onclick="openProfile(\''+p.id+'\')">'+avatar(p,'s')+'<span><b>'+esc(p.name)+(p.id===m.id?' <em>나</em>':'')+'</b><small>'+esc(SPECIAL[p.dept]?'':p.dept)+' · '+esc(team(p.team).name)+'</small></span></button>').join('')+'</div>'
+   +'<div class="rmgal">'+[m].concat(rm).map(p=>'<button class="rmg" onclick="openProfile(\''+p.id+'\')">'+avatar(p,'l')+'<b>'+esc(p.name)+(p.id===m.id?' <em>나</em>':'')+'</b><small>'+esc(SPECIAL[p.dept]?team(p.team).name:p.dept+' · '+team(p.team).name)+'</small></button>').join('')+'</div>'
    +(m.admin?'<button class="nmore" style="margin:10px 0 0 auto" onclick="roomAll()">전체 방 배정 보기 ›</button>':'')); }
 
-const APP_VER='12-03 10:52';
+const APP_VER='12-03 10:55';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=0;
 const KEY='sisa-ws-sticker-v4';
