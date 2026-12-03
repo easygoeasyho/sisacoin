@@ -1409,6 +1409,7 @@ p.bvv{display:flex;align-items:center;justify-content:center;border-color:#444;c
 #cfbox{position:fixed;inset:0;z-index:200;background:rgba(20,18,14,.45);display:flex;align-items:center;justify-content:center;padding:24px}.cfcard{width:100%;max-width:340px;background:#fff;border-radius:20px;padding:20px 18px 16px;box-shadow:0 12px 40px rgba(0,0,0,.25)}.cfcard p{margin:0 0 14px;font-size:15px;line-height:1.55;font-weight:600}.cfcard input{width:100%;height:46px;border-radius:12px;border:1.5px solid #E5DCCD;padding:0 12px;font-size:16px;margin:-4px 0 14px}.cfbt{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cfbt .btn{min-height:46px;font-size:15px}
 .tlm .i{color:#A8A397}.tlm.hot .i{color:#E8505B}
 .tlc .tlm.hot{color:#6A655A!important;font-weight:400!important;text-decoration:none}.tlm.hot .i{color:#E8505B;fill:#E8505B}
+.tli.cur .tld i{transform:scale(1.25);background:#1E1E1C;box-shadow:0 0 0 4px rgba(30,30,28,.12)}.tli.cur.meet .tld i{background:#E8505B;box-shadow:0 0 0 4px rgba(232,80,91,.18)}.tli.cur .tlt{font-weight:900}
 </style>
 </head>
 <body>
@@ -3015,10 +3016,10 @@ function schedView(){ ensureSched(); const N=S.sched.days.length, T=schToday(), 
   h+='<p class="schtitle">'+esc(D.title||'')+(ed?' <button class="schpen" onclick="schDayTitle()">'+ic('tool','xs')+'</button>':'')+'</p><div class="tlx">';
   const nowM=di===T?new Date().getHours()*60+new Date().getMinutes():-1; let nowDone=nowM<0;
   if(!D.items.length) h+='<p class="schempty">아직 등록된 일정이 없어요</p>';
-  D.items.forEach(it=>{ const past=nowM>=0&&hm2m(it.t)<nowM;
+  D.items.forEach((it,ii)=>{ const nx=D.items[ii+1], cur=nowM>=0&&hm2m(it.t)<=nowM&&(!nx||hm2m(nx.t)>nowM), past=nowM>=0&&hm2m(it.t)<nowM&&!cur;
     if(!nowDone&&hm2m(it.t)>=nowM){ nowDone=true; h+='<div class="nowln"><span>지금 '+String(Math.floor(nowM/60)).padStart(2,'0')+':'+String(nowM%60).padStart(2,'0')+'</span><i></i></div>'; }
     const g=it.game&&GAME_DEFS.find(x=>x.id===it.game);
-    h+='<div class="tli'+(past?' past':'')+(it.meet?' meet':'')+(ed?' ed':'')+'"'+(ed?' onclick="schItemForm(\''+it.id+'\')"':'')+'><div class="tlt">'+it.t+(it.old?'<s>'+it.old+'</s>':'')+'</div><div class="tld"><i></i></div><div class="tlc"><b>'+esc(it.title)+(it.meet?' <em class="mt">집합</em>':'')+(it.old?'<em class="chg">변경</em>':'')+(it.link?'<a class="tll" href="'+esc(it.link)+'" target="_blank" rel="noopener" aria-label="'+esc(it.title)+' 링크 열기" onclick="event.stopPropagation()">'+ic('link')+'</a>':'')+'</b>'+(it.place?'<small>'+ic('pin','xs')+esc(it.place)+'</small>':'')+(it.memo?'<small class="tlm'+(it.memoHot?' hot':'')+'">'+ic('mega')+esc(it.memo)+'</small>':'')+(g&&!ed?'<button class="tlg" onclick="openGame(\''+g.id+'\')"><img src="'+g.art+'" alt="">'+esc(g.name)+' 게임 ›</button>':(g?'<span class="tlg"><img src="'+g.art+'" alt="">'+esc(g.name)+'</span>':''))+'</div>'+(ed?'<span class="tlpen">'+ic('next','xs')+'</span>':'')+'</div>'; });
+    h+='<div class="tli'+(past?' past':'')+(cur?' cur':'')+(it.meet?' meet':'')+(ed?' ed':'')+'"'+(ed?' onclick="schItemForm(\''+it.id+'\')"':'')+'><div class="tlt">'+it.t+(it.old?'<s>'+it.old+'</s>':'')+'</div><div class="tld"><i></i></div><div class="tlc"><b>'+esc(it.title)+(it.meet?' <em class="mt">집합</em>':'')+(it.old?'<em class="chg">변경</em>':'')+(it.link?'<a class="tll" href="'+esc(it.link)+'" target="_blank" rel="noopener" aria-label="'+esc(it.title)+' 링크 열기" onclick="event.stopPropagation()">'+ic('link')+'</a>':'')+'</b>'+(it.place?'<small>'+ic('pin','xs')+esc(it.place)+'</small>':'')+(it.memo?'<small class="tlm'+(it.memoHot?' hot':'')+'">'+ic('mega')+esc(it.memo)+'</small>':'')+(g&&!ed?'<button class="tlg" onclick="openGame(\''+g.id+'\')"><img src="'+g.art+'" alt="">'+esc(g.name)+' 게임 ›</button>':(g?'<span class="tlg"><img src="'+g.art+'" alt="">'+esc(g.name)+'</span>':''))+'</div>'+(ed?'<span class="tlpen">'+ic('next','xs')+'</span>':'')+'</div>'; });
   if(!nowDone&&nowM>=0) h+='<div class="nowln"><span>지금</span><i></i></div>';
   if(ed) h+='<button class="schadd" onclick="schItemForm(null)">+ 일정 추가</button>';
   return h+'</div>';
@@ -3171,7 +3172,7 @@ function roomMove(pid){ const R=ensureRooms(), G=roomGroups(), p=person(pid), cu
    +'<button class="rmrow rmpick new" onclick="roomMoveTo(\''+pid+'\',\'new\')"><b>＋</b><span>새 방 만들기</span></button></div><button class="btn ghost full" style="margin-top:12px" onclick="roomAll(1)">뒤로</button>',1); }
 function roomMoveTo(pid,k){ const R=ensureRooms(); if(k==='new'){ const n=Object.values(R.assign).reduce((a,x)=>Math.max(a,+x.slice(1)||0),0)+1; k='r'+n; } R.assign[pid]=k; save(); SFX.select(); toast(esc(person(pid).name)+' 님 방을 옮겼어요'); roomAll(1); }
 
-const APP_VER='12-03 12:06';
+const APP_VER='12-03 12:08';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=0;
 const KEY='sisa-ws-sticker-v4';
