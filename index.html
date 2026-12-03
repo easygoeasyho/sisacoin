@@ -3280,7 +3280,7 @@ function roomMove(pid){ const R=ensureRooms(), G=roomGroups(), p=person(pid), cu
    +'<button class="rmrow rmpick new" onclick="roomMoveTo(\''+pid+'\',\'new\')"><b>＋</b><span>새 방 만들기</span></button></div><button class="btn ghost full" style="margin-top:12px" onclick="roomAll(1)">뒤로</button>',1); }
 function roomMoveTo(pid,k){ const R=ensureRooms(); if(k==='new'){ const n=Object.values(R.assign).reduce((a,x)=>Math.max(a,+x.slice(1)||0),0)+1; k='r'+n; } R.assign[pid]=k; save(); SFX.select(); toast(esc(person(pid).name)+' 님 방을 옮겼어요'); roomAll(1); }
 
-const APP_VER='12-03 14:34';
+const APP_VER='12-03 14:40';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=0;
 const KEY='sisa-ws-sticker-v4';
@@ -3839,7 +3839,7 @@ const rankOf=p=>{ const s=(SPECIAL[p.dept]?p.dept:'')+(p.title||''); const i=RAN
 function lineupHTML(id){ const t=team(id), mem=S.people.filter(p=>p.team===id).sort((x,y)=>(y.gleader?1:0)-(x.gleader?1:0)||rankOf(x)-rankOf(y)||x.name.localeCompare(y.name,'ko'));
   if(!mem.length) return '<p class="cnone">아직 조원이 없어요</p>';
   return '<div class="lineup"><span class="lflag"><svg viewBox="0 0 30 84" overflow="visible"><path d="M5 3v80" stroke="#1E1E1C" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M6.5 5l22 9-22 9z" fill="'+t.color+'" stroke="#1E1E1C" stroke-width="2.2" stroke-linejoin="round"/></svg></span>'
-   +mem.map(p=>'<button class="lm '+(p.gleader?'lead':'')+(MASCOT_KEYS.includes(p.mascot)?'':' hum')+'" onclick="ui.backTeam=\''+id+'\';openProfile(\''+p.id+'\')"><span class="stk">'+charHTML(chO(p),{full:true})+'</span><small>'+esc(p.name)+'</small></button>').join('')+'</div><p class="lhint">캐릭터를 누르면 프로필을 볼 수 있어요</p>'; }
+   +mem.map(p=>'<button class="lm '+(p.gleader?'lead':'')+(MASCOT_KEYS.includes(p.mascot)?'':' hum')+'" onclick="ui.backTeam=\''+id+'\';openProfile(\''+p.id+'\')"><span class="stk">'+charHTML(chO(p),{full:true})+'</span><small>'+esc(p.name)+'</small></button>').join('')+'</div>'; }
 function openTeam(id){
   const t=team(id), b=balances(), mem=S.people.filter(p=>p.team===id), ld=leaderOf(id);
   const ls=S.logs.filter(l=>l.from===id||l.to===id).reverse();
