@@ -1387,6 +1387,7 @@ p.bvv{display:flex;align-items:center;justify-content:center;border-color:#444;c
 .pkx{color:#B5AFA2;width:28px;height:28px;display:flex;align-items:center;justify-content:center}
 .pkadd{display:flex;gap:6px;margin-top:10px}.pkadd input{flex:1;height:42px;border-radius:12px;border:1.5px solid #E5DCCD;padding:0 12px;font-size:14px;background:#fff}.pkadd button{background:#1E1E1C;color:#fff;border-radius:12px;padding:0 14px;font-weight:800}
 .pknote{font-size:12px;color:#8A8477;text-align:center;margin:12px 0 0}
+.sfabs{left:auto;right:max(16px,calc(50vw - 224px))}.sfab{height:35px;padding:0 12px 0 9px;font-size:12px;gap:4px;box-shadow:0 4px 14px rgba(0,0,0,.16)}.sfab span{font-size:15px}.sfabs{gap:6px}
 </style>
 </head>
 <body>
@@ -3140,7 +3141,7 @@ function schFabs(){ if(ui.tab!=='sched') return ''; ensureSched(); const N=S.sch
   if(di<N-1) b+='<button class="sfab" onclick="roomOpen('+di+')"><span>🛏️</span>룸메</button>';
   return b?'<div class="sfabs">'+b+'</div>':''; }
 
-const APP_VER='12-03 11:10';
+const APP_VER='12-03 11:13';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=0;
 const KEY='sisa-ws-sticker-v4';
@@ -3349,7 +3350,7 @@ function render(){
   if(ui.tab==='sched') body=schedView();
   if(ui.tab==='mine') body=mineView();
   if(ui.tab==='admin'&&me().admin) body=adminView();
-  app.innerHTML=topView()+'<main class="wrap'+(ui.tab==='admin'?' adm':'')+(me().admin?' hasfab':'')+'">'+body+'</main>'+navView()+schFabs()+(me().admin?'<button class="cfab" onclick="qcOpen()" aria-label="코인 바로 주기"><img src="'+COIN3D+'" alt="">코인</button>':'');
+  app.innerHTML=topView()+'<main class="wrap'+(ui.tab==='admin'?' adm':'')+(me().admin?' hasfab':'')+'">'+body+'</main>'+navView()+schFabs()+(me().admin&&ui.tab!=='sched'?'<button class="cfab" onclick="qcOpen()" aria-label="코인 바로 주기"><img src="'+COIN3D+'" alt="">코인</button>':'');
   ui.flash={}; checkStamp(); rankFlip(); setTimeout(noticePopCheck,400);
 }
 let rankPos={};
