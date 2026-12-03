@@ -1478,6 +1478,13 @@ p.bvv{display:flex;align-items:center;justify-content:center;border-color:#444;c
 .fdl .fdi{border-bottom:1px solid #F1EEE7!important;padding:14px 0 10px!important}
 .fdl .fdi:last-child{border-bottom:0!important}
 .fdl .fdtri{right:-14px}
+.srow:has(>.search){padding:0;align-items:stretch;margin-bottom:10px}
+.srow:has(>.search)>*{height:50px;min-height:50px;border-radius:16px;box-sizing:border-box}
+.srow>.search input{min-height:0;height:100%}
+.fdc{height:50px;box-sizing:border-box;padding:0 12px;align-items:center;border-radius:16px}
+.filter{margin-bottom:12px}
+.fdflt3{margin:0 -16px 12px;padding:0 16px 2px}
+.filter .fchip,.fdflt3 button{height:34px;box-sizing:border-box;padding:0 13px;font-size:13px;font-weight:500;display:flex;align-items:center;gap:6px;border-radius:99px}
 </style>
 </head>
 <body>
@@ -3251,7 +3258,7 @@ function roomMove(pid){ const R=ensureRooms(), G=roomGroups(), p=person(pid), cu
    +'<button class="rmrow rmpick new" onclick="roomMoveTo(\''+pid+'\',\'new\')"><b>＋</b><span>새 방 만들기</span></button></div><button class="btn ghost full" style="margin-top:12px" onclick="roomAll(1)">뒤로</button>',1); }
 function roomMoveTo(pid,k){ const R=ensureRooms(); if(k==='new'){ const n=Object.values(R.assign).reduce((a,x)=>Math.max(a,+x.slice(1)||0),0)+1; k='r'+n; } R.assign[pid]=k; save(); SFX.select(); toast(esc(person(pid).name)+' 님 방을 옮겼어요'); roomAll(1); }
 
-const APP_VER='12-03 13:55';
+const APP_VER='12-03 14:01';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=0;
 const KEY='sisa-ws-sticker-v4';
