@@ -1521,7 +1521,7 @@ p.bvv{display:flex;align-items:center;justify-content:center;border-color:#444;c
 @keyframes hcb{0%{transform:scale(.5) rotate(-10deg)}100%{transform:scale(1) rotate(0)}}
 .hbstamp .stp .stpic.mini{width:27px!important;margin-top:1px}
 .hbstamp .stp b{position:relative;top:-3px;font-size:9.5px}
-.stage .sthead h3{background:none;box-shadow:none;padding:2px 4px;font-size:16px;font-weight:900;color:#1E1E1C;text-shadow:-1.5px -1.5px 0 #fff,1.5px -1.5px 0 #fff,-1.5px 1.5px 0 #fff,1.5px 1.5px 0 #fff,0 -2px 0 #fff,0 2px 0 #fff,-2px 0 0 #fff,2px 0 0 #fff,0 2px 6px rgba(0,0,0,.25)}
+.stage .sthead h3{background:none;box-shadow:none;padding:2px 4px;font-size:16px;font-weight:900;color:#1E1E1C;-webkit-text-stroke:3px #fff;paint-order:stroke fill;text-shadow:0 1px 5px rgba(0,0,0,.18)}
 .sgsw{position:relative;width:66px;height:32px;border-radius:99px;background:rgba(255,255,255,.92);box-shadow:0 1px 4px rgba(0,0,0,.16);display:flex;align-items:center;justify-content:space-between;padding:0 8px;transition:background .3s}
 .sgsw i{position:relative;z-index:1;display:flex;color:#A8A397;transition:color .3s}
 .sgsw i .i{width:15px;height:15px}
@@ -1536,6 +1536,10 @@ p.bvv{display:flex;align-items:center;justify-content:center;border-color:#444;c
 .tlc small .i,.tlc small.tlm .i{color:#A8A397!important;fill:none}
 .tlc small.tlm.hot{color:#E8505B!important;font-weight:600!important}
 .tlc small.tlm.hot .i{color:#E8505B!important;fill:#E8505B!important}
+.pkstk{display:grid}
+.pkstk>.pkside{grid-area:1/1;visibility:hidden}
+.pkstk>.pkside.on{visibility:visible}
+.pkstk>.pkside>.pkg:first-child{margin-top:0}
 </style>
 </head>
 <body>
@@ -3285,10 +3289,10 @@ function pkToggle(side,id){ const P=pkMine(); P[side][id]=!P[side][id]; SFX.sele
 function pkAdd(){ const v=($('#pk_in')||{}).value||''; if(!v.trim()) return; const P=pkMine(); P.my.push({id:'m'+Date.now(),n:v.trim().slice(0,30)}); save(); SFX.select(); pkOpen(ui.pkSide||'go',1); }
 function pkDel(id){ const P=pkMine(); P.my=P.my.filter(x=>x.id!==id); delete P.go[id]; delete P.back[id]; save(); pkOpen(ui.pkSide||'go',1); }
 function pkOpen(side,q){ ui.pkSide=side||ui.pkSide||'go'; const sd=ui.pkSide, P=pkMine(), on=P[sd];
-  const row=(id,n,sub,del)=>'<div class="pki'+(on[id]?' on':'')+'" onclick="pkToggle(\''+sd+'\',\''+id+'\')"><i class="cb">'+(on[id]?ic('check','xs'):'')+'</i><span>'+esc(n)+(sub?'<small>'+esc(sub)+'</small>':'')+'</span>'+(del?'<button class="pkx" onclick="event.stopPropagation();pkDel(\''+id+'\')" aria-label="삭제">'+ic('x','xs')+'</button>':'')+'</div>';
+  const row=(id,n,sub,del,S2)=>{ const z=S2||sd, o=P[z]; return '<div class="pki'+(o[id]?' on':'')+'" onclick="pkToggle(\''+z+'\',\''+id+'\')"><i class="cb">'+(o[id]?ic('check','xs'):'')+'</i><span>'+esc(n)+(sub?'<small>'+esc(sub)+'</small>':'')+'</span>'+(del?'<button class="pkx" onclick="event.stopPropagation();pkDel(\''+id+'\')" aria-label="삭제">'+ic('x','xs')+'</button>':'')+'</div>'; };
   let h='<div class="pkhd"><h2>🧳 준비물</h2><div class="pksw'+(sd==='back'?' bk':'')+'" onclick="if(!ui.pkSwiped)pkOpen(\''+(sd==='go'?'back':'go')+'\',1);ui.pkSwiped=0" ontouchstart="ui.pkX=event.touches[0].clientX" ontouchend="const dx=event.changedTouches[0].clientX-(ui.pkX||0); if(Math.abs(dx)>18){ ui.pkSwiped=1; pkOpen(dx>0?\'back\':\'go\',1); }" role="switch" aria-checked="'+(sd==='back')+'"><i></i><span class="'+(sd==='go'?'on':'')+'">갈 때</span><span class="'+(sd==='back'?'on':'')+'">올 때</span></div></div>';
-  if(sd==='go') h+='<div class="pkl"><p class="pkgi"><b class="r">※</b> 꼭 챙기기</p>'+PK_GO.filter(x=>x[3]).map(x=>row(x[0],x[1],x[2])).join('')+'<p class="pkgi"><b class="o">※</b> 챙기면 좋은 것</p>'+PK_GO.filter(x=>!x[3]).map(x=>row(x[0],x[1],x[2])).join('')+'</div>';
-  else h+='<p class="pkg">체크아웃 전에 한 번 더! 두고 오기 쉬운 것</p><div class="pkl">'+PK_BACK.map(x=>row(x[0],x[1],x[2])).join('')+'</div>';
+  h+='<div class="pkstk"><div class="pkside'+(sd==='go'?' on':'')+'"><div class="pkl"><p class="pkgi"><b class="r">※</b> 꼭 챙기기</p>'+PK_GO.filter(x=>x[3]).map(x=>row(x[0],x[1],x[2],0,'go')).join('')+'<p class="pkgi"><b class="o">※</b> 챙기면 좋은 것</p>'+PK_GO.filter(x=>!x[3]).map(x=>row(x[0],x[1],x[2],0,'go')).join('')+'</div></div>'
+   +'<div class="pkside'+(sd==='back'?' on':'')+'"><p class="pkg">체크아웃 전에 한 번 더! 두고 오기 쉬운 것</p><div class="pkl">'+PK_BACK.map(x=>row(x[0],x[1],x[2],0,'back')).join('')+'</div></div></div>';
   h+='<p class="pkg">내 물건</p>'+(P.my.length?'<div class="pkl">'+P.my.map(x=>row(x.id,x.n,'',1)).join('')+'</div>':'')+'<div class="pkadd"><input id="pk_in" maxlength="30" placeholder="예) 렌즈 세척액" onkeydown="if(event.key===\'Enter\')pkAdd()"><button onclick="pkAdd()">추가</button></div><p class="pknote">나만 보는 체크리스트예요 · 내 물건은 갈 때·올 때 둘 다 보여요</p>';
   modal(h,q); }
 function schFabs(){ if(ui.tab!=='sched') return ''; ensureSched(); const N=S.sched.days.length, di=ui.schDay==null?0:ui.schDay; let b='';
@@ -3309,7 +3313,7 @@ function roomMove(pid){ const R=ensureRooms(), G=roomGroups(), p=person(pid), cu
    +'<button class="rmrow rmpick new" onclick="roomMoveTo(\''+pid+'\',\'new\')"><b>＋</b><span>새 방 만들기</span></button></div><button class="btn ghost full" style="margin-top:12px" onclick="roomAll(1)">뒤로</button>',1); }
 function roomMoveTo(pid,k){ const R=ensureRooms(); if(k==='new'){ const n=Object.values(R.assign).reduce((a,x)=>Math.max(a,+x.slice(1)||0),0)+1; k='r'+n; } R.assign[pid]=k; save(); SFX.select(); toast(esc(person(pid).name)+' 님 방을 옮겼어요'); roomAll(1); }
 
-const APP_VER='12-04 07:20';
+const APP_VER='12-04 07:27';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=0;
 const KEY='sisa-ws-sticker-v4';
