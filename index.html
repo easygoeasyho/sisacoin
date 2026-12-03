@@ -1388,6 +1388,7 @@ p.bvv{display:flex;align-items:center;justify-content:center;border-color:#444;c
 .pkadd{display:flex;gap:6px;margin-top:10px}.pkadd input{flex:1;height:42px;border-radius:12px;border:1.5px solid #E5DCCD;padding:0 12px;font-size:14px;background:#fff}.pkadd button{background:#1E1E1C;color:#fff;border-radius:12px;padding:0 14px;font-weight:800}
 .pknote{font-size:12px;color:#8A8477;text-align:center;margin:12px 0 0}
 .sfabs{left:auto;right:max(16px,calc(50vw - 224px))}.sfab{height:35px;padding:0 12px 0 9px;font-size:12px;gap:4px;box-shadow:0 4px 14px rgba(0,0,0,.16)}.sfab span{font-size:15px}.sfabs{gap:6px}
+.pki{padding:7px 2px;font-size:14px}.pki .cb{width:20px;height:20px;border-radius:6px}.pkl{padding:3px 12px}.pkg{margin:12px 2px 5px}
 </style>
 </head>
 <body>
@@ -3122,9 +3123,8 @@ function roomOpen(di){ const m=me(), rm=roommates(m.id), k=roomOf(m.id), no=k&&S
    +(m.admin?'<button class="nmore" style="margin:10px 0 0 auto" onclick="roomAll()">전체 방 배정 보기 ›</button>':'')); }
 
 /* ================= 준비물 체크 (개인용 · 부담 없이) ================= */
-const PK_GO=[['passport','여권','유효기간 6개월 이상 남았는지',1],['sim','USIM / eSIM','미리 개통해 두면 편해요',1],['money','엔화 · 해외결제 카드','',1],['ticket','항공권 · 일정표','일정은 앱에서도 볼 수 있어요',1],['med','상비약','',1],
- ['plug','돼지코 어댑터','일본은 110V',0],['charge','충전기 · 보조배터리','',0],['tee','단체복','',0],['shoes','편한 신발 · 우산','',0],['wash','잠옷 · 세면도구','',0]];
-const PK_BACK=[['passport','여권 · 지갑',''],['plug','콘센트에 꽂아 둔 충전기 · 어댑터',''],['safe','호텔 금고 속 물건',''],['closet','옷장 · 욕실에 둔 물건',''],['battery','보조배터리','기내 반입만 가능해요'],['gift','기념품','']];
+const PK_GO=[['passport','여권','',1],['sim','USIM 또는 eSIM','',1],['tee','단체복','',1],['money','엔화 또는 해외 결제 카드','',1],['plug','돼지코 어댑터 (110V)','',0],['battery','보조 배터리','',0]];
+const PK_BACK=[['passport','여권 · 지갑',''],['plug','콘센트에 꽂아 둔 충전기 · 어댑터',''],['safe','호텔 금고 속 물건',''],['closet','옷장 · 욕실에 둔 물건',''],['battery','보조 배터리',''],['gift','기념품','']];
 function pkMine(){ S.pack=S.pack||{}; const k=S.me; return S.pack[k]=S.pack[k]||{go:{},back:{},my:[]}; }
 function pkToggle(side,id){ const P=pkMine(); P[side][id]=!P[side][id]; SFX.select(); save(); pkOpen(side,1); }
 function pkAdd(){ const v=($('#pk_in')||{}).value||''; if(!v.trim()) return; const P=pkMine(); P.my.push({id:'m'+Date.now(),n:v.trim().slice(0,30)}); save(); SFX.select(); pkOpen(ui.pkSide||'go',1); }
@@ -3141,7 +3141,7 @@ function schFabs(){ if(ui.tab!=='sched') return ''; ensureSched(); const N=S.sch
   if(di<N-1) b+='<button class="sfab" onclick="roomOpen('+di+')"><span>🛏️</span>룸메</button>';
   return b?'<div class="sfabs">'+b+'</div>':''; }
 
-const APP_VER='12-03 11:13';
+const APP_VER='12-03 11:19';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=0;
 const KEY='sisa-ws-sticker-v4';
