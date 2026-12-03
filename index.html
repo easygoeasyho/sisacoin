@@ -1507,6 +1507,18 @@ p.bvv{display:flex;align-items:center;justify-content:center;border-color:#444;c
 .thead::after{content:'';order:3;flex-basis:100%}
 .thead .bubble{order:4;margin:8px 0 4px}
 .thead+.lineup{margin-top:0;padding-top:4px;margin-bottom:18px}
+.hjet{position:fixed;z-index:999;pointer-events:none;color:#FF5C8A;line-height:0}
+.hjet .i{width:22px;height:22px;fill:#FF5C8A;stroke:#FF5C8A}
+.fullc{position:relative}
+.fullc.hgot{animation:hgot .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes hgot{0%{transform:scale(1)}30%{transform:scale(1.12,.9) translateY(3px)}60%{transform:scale(.95,1.08) translateY(-6px)}100%{transform:scale(1)}}
+.fullc.hgot:after{content:'';position:absolute;inset:18% 10% 30%;border-radius:50%;background:radial-gradient(circle at 30% 60%,rgba(255,110,150,.45),transparent 22%),radial-gradient(circle at 70% 60%,rgba(255,110,150,.45),transparent 22%);animation:fade .9s reverse forwards;pointer-events:none}
+.hpop{position:absolute;top:-4px;font-size:20px;pointer-events:none;animation:hpop .9s ease-out forwards;z-index:3}
+@keyframes hpop{0%{transform:translateY(8px) scale(.4);opacity:0}25%{transform:translateY(-6px) scale(1.15);opacity:1}100%{transform:translateY(-34px) scale(.9);opacity:0}}
+.pf2h{position:relative;overflow:visible}
+.hcombo{position:absolute;right:-4px;top:-20px;font-style:normal;font-size:13px;font-weight:900;color:#fff;background:#FF5C8A;border-radius:99px;padding:2px 8px;box-shadow:0 3px 8px rgba(255,92,138,.4);pointer-events:none;white-space:nowrap}
+.hcombo.go{animation:hcb .35s cubic-bezier(.3,1.8,.5,1)}
+@keyframes hcb{0%{transform:scale(.5) rotate(-10deg)}100%{transform:scale(1) rotate(0)}}
 </style>
 </head>
 <body>
@@ -3280,7 +3292,7 @@ function roomMove(pid){ const R=ensureRooms(), G=roomGroups(), p=person(pid), cu
    +'<button class="rmrow rmpick new" onclick="roomMoveTo(\''+pid+'\',\'new\')"><b>＋</b><span>새 방 만들기</span></button></div><button class="btn ghost full" style="margin-top:12px" onclick="roomAll(1)">뒤로</button>',1); }
 function roomMoveTo(pid,k){ const R=ensureRooms(); if(k==='new'){ const n=Object.values(R.assign).reduce((a,x)=>Math.max(a,+x.slice(1)||0),0)+1; k='r'+n; } R.assign[pid]=k; save(); SFX.select(); toast(esc(person(pid).name)+' 님 방을 옮겼어요'); roomAll(1); }
 
-const APP_VER='12-03 14:43';
+const APP_VER='12-03 14:48';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=0;
 const KEY='sisa-ws-sticker-v4';
@@ -4131,7 +4143,24 @@ function giveHeart(to,ev){
   ensureSocial(); const k=m.id+'>'+to; S.hearts[k]=(S.hearts[k]||0)+1; save();
   tone([[880+Math.random()*200,.08,1320]],'sine',.08); buzz(15);
   const n=$('#hcount'); if(n) n.textContent=fmt(heartsRecv(to));
-  const btn=ev&&ev.currentTarget; if(btn){ const f=document.createElement('span'); f.className='hfly'; f.style.left=(30+Math.random()*40)+'%'; f.innerHTML=ic('heart'); btn.appendChild(f); setTimeout(()=>f.remove(),900); btn.classList.remove('beat'); void btn.offsetWidth; btn.classList.add('beat'); }
+  const btn=ev&&ev.currentTarget; if(btn){ btn.classList.remove('beat'); void btn.offsetWidth; btn.classList.add('beat'); heartFx(btn,ev,to); }
+}
+/* 하트 연출: 누른 자리 → 캐릭터로 날아가 흡수, 캐릭터 반응 + 콤보 */
+function heartFx(btn,ev,to){
+  const C=heartFx.c=heartFx.c||{}, now=Date.now(); if(C.to!==to||now-C.t>1100) C.n=0; C.to=to; C.t=now; C.n++;
+  const ch=document.querySelector('.pf2top .fullc'), br=btn.getBoundingClientRect();
+  const sx=ev&&ev.clientX?ev.clientX:br.left+br.width/2, sy=ev&&ev.clientY?ev.clientY:br.top+br.height/2;
+  if(ch){ const cr=ch.getBoundingClientRect(), tx=cr.left+cr.width/2, ty=cr.top+cr.height*.45;
+    const h=document.createElement('i'); h.className='hjet'; h.innerHTML=ic('heart'); h.style.left=sx+'px'; h.style.top=sy+'px'; document.body.appendChild(h);
+    const dx=tx-sx, dy=ty-sy, mx=dx*.5+(Math.random()*60-30), my=dy*.5-60;
+    h.animate([{transform:'translate(-50%,-50%) scale(.6)',opacity:1},{transform:'translate(calc(-50% + '+mx+'px),calc(-50% + '+my+'px)) scale(1.3)',opacity:1,offset:.55},{transform:'translate(calc(-50% + '+dx+'px),calc(-50% + '+dy+'px)) scale(.3)',opacity:.2}],{duration:520,easing:'cubic-bezier(.3,.7,.4,1)'}).onfinish=()=>{ h.remove();
+      ch.classList.remove('hgot'); void ch.offsetWidth; ch.classList.add('hgot');
+      const pop=document.createElement('span'); pop.className='hpop'; pop.textContent=['💗','💕','💖','😍'][C.n%4]; pop.style.left=(35+Math.random()*30)+'%'; ch.appendChild(pop); setTimeout(()=>pop.remove(),900); };
+  }
+  let cb=btn.querySelector('.hcombo'); if(C.n>=2){ if(!cb){ cb=document.createElement('em'); cb.className='hcombo'; btn.appendChild(cb); } cb.textContent=(C.n>=10?'MAX ':'x')+(C.n>=10?'💗':C.n); cb.classList.remove('go'); void cb.offsetWidth; cb.classList.add('go'); clearTimeout(heartFx.tm); heartFx.tm=setTimeout(()=>{ if(cb) cb.remove(); },1300); }
+  if(C.n===5||C.n===10){ const big=C.n===10, n=big?14:8; for(let k=0;k<n;k++){ const s=document.createElement('i'); s.className='hjet'; s.innerHTML=ic('heart'); s.style.left=sx+'px'; s.style.top=sy+'px'; document.body.appendChild(s); const a=Math.PI*2*k/n, r=(big?110:70)+Math.random()*30;
+      s.animate([{transform:'translate(-50%,-50%) scale(.4)',opacity:1},{transform:'translate(calc(-50% + '+Math.cos(a)*r+'px),calc(-50% + '+Math.sin(a)*r+'px)) scale('+(big?1.4:1)+')',opacity:0}],{duration:big?800:600,easing:'cubic-bezier(.2,.8,.3,1)'}).onfinish=()=>s.remove(); }
+    buzz(big?[40,30,80]:[30]); tone(big?[[880,.1,1320],[1320,.14,1760]]:[[990,.1,1480]],'triangle',.1); }
 }
 /* 댓글 */
 function addComment(to){
