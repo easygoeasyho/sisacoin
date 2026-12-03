@@ -3220,7 +3220,7 @@ function roomMove(pid){ const R=ensureRooms(), G=roomGroups(), p=person(pid), cu
    +'<button class="rmrow rmpick new" onclick="roomMoveTo(\''+pid+'\',\'new\')"><b>＋</b><span>새 방 만들기</span></button></div><button class="btn ghost full" style="margin-top:12px" onclick="roomAll(1)">뒤로</button>',1); }
 function roomMoveTo(pid,k){ const R=ensureRooms(); if(k==='new'){ const n=Object.values(R.assign).reduce((a,x)=>Math.max(a,+x.slice(1)||0),0)+1; k='r'+n; } R.assign[pid]=k; save(); SFX.select(); toast(esc(person(pid).name)+' 님 방을 옮겼어요'); roomAll(1); }
 
-const APP_VER='12-03 13:27';
+const APP_VER='12-03 13:32';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=0;
 const KEY='sisa-ws-sticker-v4';
@@ -3458,7 +3458,7 @@ function topView(){
      +'<button class="hbstamp" onclick="openStamp()" aria-label="50주년 스탬프"><span class="stp">'+stampPic(L.length,sd,'mini')+'<b>'+(sd?'완성':L.length+'/'+SN)+'</b></span></button></div></div></div>'
      +'<div class="hbcoin'+(z?' zero':'')+'"><div class="hbbank"><span>'+(z?ic('swords','sm')+' 은행 코인이 모두 풀렸어요':'은행 남은 코인 <b>'+fmt(b.bank)+'</b> / '+fmt(TOTAL))+'<button class="hbi" onclick="coinRules()" aria-label="시사코인 규칙">'+ic('info')+'</button></span>'+(z?'':'<em>'+left+'%</em>')+'</div>'
      +'<div class="meter"><i style="width:'+(z?0:left)+'%"></i></div></div></header>'; }
-  return '<header class="bar"><h2>'+t+'</h2><button class="me" onclick="openProfile(\''+m.id+'\')">'+avatar(m,'s')+'</button></header>';
+  return '<header class="bar"><h2>'+t+'</h2>'+(ui.tab==='mine'?'<button class="sndb fsb'+(BIG()?' on':'')+'" onclick="fontToggle();render();toast(BIG()?\'글자를 크게 했어요\':\'글자를 보통으로 했어요\')" aria-label="글자 '+(BIG()?'보통으로':'크게')+'">가</button><button class="sndb'+(muted?' off':'')+'" onclick="toggleMute();render();toast(muted?\'효과음을 껐어요\':\'효과음을 켰어요\')" aria-label="효과음 '+(muted?'켜기':'끄기')+'">'+ic(muted?'mute':'sound')+'</button>':'')+'<button class="me" onclick="openProfile(\''+m.id+'\')">'+avatar(m,'s')+'</button></header>';
 }
 function navView(){
   const tabs=[['home','trophy','현황'],['sched','cal','일정'],['games','dice','게임'],['people','users','사람들'],['mine','user','내 정보']];
@@ -3668,7 +3668,6 @@ function mineView(){
    +(()=>{ const ls=myLogs(m.id); return '<details class="pf2log mylog"'+(ui.mlogOpen?' open':'')+' ontoggle="ui.mlogOpen=this.open"><summary>'+ic('list','sm')+' 개인 기록 <em>'+ls.length+'</em></summary>'+(ls.length?ls.map(l=>'<div class="feed">'+logIcon(l)+'<div><p>'+esc(l.reason)+'</p><small>'+ago(l.ts)+' · '+esc(label(l.to))+'</small></div><b class="plus">+'+fmt(l.amount)+'</b></div>').join(''):emptyBox('trophy','아직 기록이 없어요','게임에서 활약하면 여기에 쌓여요'))+'</details>'; })()
    +'</section><section class="card"><h3>'+ic('star','sm')+' 내 배지 <small class="hhint">누르면 얻는 방법이 보여요</small><span class="bcount">'+badgesOf(m).length+'/'+Object.keys(BADGES).length+'</span></h3>'+myBadgeShelf(m)+'</section>'
    +(m.gleader&&!ui.gopen?'<button class="card gfrow" onclick="ui.gopen=1;SFX.select();keepY(render)">'+ic('flag','sm')+'<span>우리 조 정보 수정<small>조장 메뉴 · 조 이름·구호·색깔</small></span><em>›</em></button>':'')+(m.gleader&&ui.gopen?'<section class="card adm'+(ui.mcolor&&ui.mcolor!==t.color?' dirty':'')+'" oninput="dirtyShow(this)"><h3>'+ic('flag','sm')+' 우리 조 (조장 메뉴)<button class="gfx" onclick="ui.gopen=0;SFX.select();keepY(render)">접기 ▴</button></h3>'+field('조 이름','<input id="m_gtitle" maxlength="10" value="'+esc(t.title)+'">',"'팀'은 빼고 써주세요. 앱에서는 '"+esc(t.title||'나루토')+" 팀'처럼 보여요.")+field('조 구호','<input id="m_gmotto" maxlength="30" value="'+esc(t.motto)+'">')+'<div class="f"><span>조 색깔</span>'+colorPicker(t.id,ui.mcolor&&!colorOwner(ui.mcolor,t.id)?ui.mcolor:t.color,'mine')+'<small>다른 조장이 고른 색은 고를 수 없어요. 저장하면 바뀌어요.</small></div>'+'<button class="btn primary full lsave" onclick="saveProfile()">조 정보 저장하기</button></section>':'')
-   +'<section class="card"><h3>'+ic('tool','sm')+' 설정</h3><div class="ntog" onclick="fontToggle();render()"><div><b>글자 크게</b><small>앱 전체 글자를 한 단계 키워요</small></div><i class="sw'+(BIG()?' on':'')+'"></i></div><div class="ntog" onclick="toggleMute();toast(muted?\'효과음을 껐어요\':\'효과음을 켰어요\')"><div><b>효과음</b><small>코인·버튼 소리</small></div><i class="sw'+(muted?'':' on')+'"></i></div></section>'
    +'<div class="actions col"><button class="btn ghost" onclick="logout()">로그아웃 (다른 사람으로 체험)</button></div>';
 }
 function saveProfile(){
