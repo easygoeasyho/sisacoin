@@ -1562,6 +1562,9 @@ p.bvv{display:flex;align-items:center;justify-content:center;border-color:#444;c
 .bdgh em .coin{flex:none;position:static;margin:0 3px 0 0}
 .bdgh em{white-space:nowrap}
 .bdgh .bdin em{min-width:0;font-size:12.5px;font-weight:600;color:var(--sub);display:inline}
+.fdat.fdtm{background:color-mix(in srgb,var(--hc) 40%,#fff);border-radius:5px;padding:0 4px;color:#2A2723}
+.fdsgt i{width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;flex:none}
+.fdsgt i .i{width:12px;height:12px}
 </style>
 </head>
 <body>
@@ -3357,7 +3360,7 @@ function roomMove(pid){ const R=ensureRooms(), G=roomGroups(), p=person(pid), cu
    +'<button class="rmrow rmpick new" onclick="roomMoveTo(\''+pid+'\',\'new\')"><b>＋</b><span>새 방 만들기</span></button></div><button class="btn ghost full" style="margin-top:12px" onclick="roomAll(1)">뒤로</button>',1); }
 function roomMoveTo(pid,k){ const R=ensureRooms(); if(k==='new'){ const n=Object.values(R.assign).reduce((a,x)=>Math.max(a,+x.slice(1)||0),0)+1; k='r'+n; } R.assign[pid]=k; ui.rmSel=null; save(); SFX.select(); toast(esc(person(pid).name)+' 님 방을 옮겼어요'); roomAll(1); }
 
-const APP_VER='12-04 13:28';
+const APP_VER='12-04 13:34';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=0;
 const KEY='sisa-ws-sticker-v4';
@@ -4333,11 +4336,12 @@ const FD={tag:'talk',img:null,open:null,draft:'',comp:false,tagOpen:false,menu:n
 function ensureFeed(){ if(!S.feed) S.feed=[]; }
 function feedSeed(){ ensureFeed(); if(S.feed.length||S._feedSeeded) return; S._feedSeeded=1; const P=S.people.filter(p=>!p.role), pk=k=>P[k%P.length].id, n=Date.now(), nm=k=>P[k%P.length].name;
   [['food','호텔 앞 우동집 진짜 미쳤어요… 줄 서도 먹을 가치 있음. 붓카케 강추!!',12],['view','나루토 해협 소용돌이 실물 처음 봄 🌀',31],['cheer','@'+nm(9)+' 님이 버스에서 길 잃은 저 데리러 와주셨어요. 진짜 감사해요!',44],['talk','버스에서 보물찾기 레이더 켜놨는데 계속 울려서 다들 깜짝 놀람ㅋㅋ',55],['food','스다치 사이다 생각보다 상큼해요. 편의점에 있어요',80]].forEach((x,k)=>S.feed.push({id:'f'+k,pid:pk(k*7+3),tag:x[0],text:x[1],img:null,ts:n-x[2]*60000,likes:P.slice(0,(k*5+3)%12).map(p=>p.id),cmts:[]})); save(); }
-function fdText(t){ const names=S.people.map(p=>p.name).sort((a,b)=>b.length-a.length); let h=esc(t); names.forEach(nm=>{ const p=S.people.find(x=>x.name===nm); h=h.split('@'+esc(nm)).join('<button class="fdat" onclick="event.stopPropagation();openProfile(\''+p.id+'\')">@'+esc(nm)+'</button>'); }); return h; }
+function fdText(t){ const names=S.people.map(p=>p.name).sort((a,b)=>b.length-a.length); let h=esc(t);
+  TEAMS.slice().sort((a,b)=>b.name.length-a.name.length).forEach(g=>{ h=h.split('@'+esc(g.name)).join('<button class="fdat fdtm" style="--hc:'+g.color+'" onclick="event.stopPropagation();openTeam(\''+g.id+'\')">@'+esc(g.name)+'</button>'); }); names.forEach(nm=>{ const p=S.people.find(x=>x.name===nm); h=h.split('@'+esc(nm)).join('<button class="fdat" onclick="event.stopPropagation();openProfile(\''+p.id+'\')">@'+esc(nm)+'</button>'); }); return h; }
 function feedView(){ feedSeed(); const m=me(), F=ui.ftag||'all', L=S.feed.filter(x=>F==='all'||x.tag===F).sort((a,b)=>b.ts-a.ts), T0=FD_TAG[FD.tag];
   let h;
   if(!FD.comp) h='<button class="fdc fdc0" onclick="FD.comp=true;keepY(render);setTimeout(()=>{const t=$(\'#fd_t\');if(t)t.focus()},30)">'+avatar(m,'s')+'<span class="fdph0"><em class="caret"></em>시사 패밀리와 소식을 공유해주세요.</span><i>'+ic('camera','sm')+'</i></button>';
-  else h='<div class="fdc">'+avatar(m,'s')+'<div class="fdcin"><div class="fdtw"><textarea id="fd_t" maxlength="'+FD_MAX+'" rows="3" placeholder="시사 패밀리와 소식을 공유해주세요. (@로 사람 태그)" oninput="fdInput(this)">'+esc(FD.draft||'')+'</textarea><span id="fd_n" class="fdn">'+(FD.draft||'').length+'/'+FD_MAX+'</span></div><div id="fd_sug" class="fdsug"></div>'
+  else h='<div class="fdc">'+avatar(m,'s')+'<div class="fdcin"><div class="fdtw"><textarea id="fd_t" maxlength="'+FD_MAX+'" rows="3" placeholder="시사 패밀리와 소식을 공유해주세요. (@로 사람·팀 태그)" oninput="fdInput(this)">'+esc(FD.draft||'')+'</textarea><span id="fd_n" class="fdn">'+(FD.draft||'').length+'/'+FD_MAX+'</span></div><div id="fd_sug" class="fdsug"></div>'
    +(FD.img?'<div class="fdpv" style="background-image:url('+FD.img+')"><button onclick="fdKeep();FD.img=null;keepY(render)" aria-label="사진 빼기">'+ic('x')+'</button></div>':'')
    +'<div class="fdft"><div class="fdbar">'+(FD.tagOpen?Object.keys(FD_TAG).map(k=>'<button class="fdtg'+(FD.tag===k?' on':'')+'" onclick="fdKeep();FD.tag=\''+k+'\';FD.tagOpen=false;keepY(render)">'+FD_TAG[k][0]+' '+FD_TAG[k][1]+'</button>').join('')
    :'<button class="fdtg on" style="background:'+T0[2]+';color:'+T0[3]+'" onclick="fdKeep();FD.tagOpen=true;keepY(render)">'+T0[0]+' '+T0[1]+' ▾</button><label class="fdph" aria-label="사진 추가">'+ic('camera','sm')+'<input type="file" accept="image/*" hidden onchange="fdPick(this)"></label>')
@@ -4353,9 +4357,10 @@ function feedView(){ feedSeed(); const m=me(), F=ui.ftag||'all', L=S.feed.filter
   return h; }
 function fdKeep(){ const t=$('#fd_t'); if(t) FD.draft=t.value; }
 function fdInput(el){ FD.draft=el.value; $('#fd_n').textContent=el.value.length+'/'+FD_MAX; const pre=el.value.slice(0,el.selectionStart), mm=pre.match(/@([^\s@]{0,10})$/), box=$('#fd_sug');
-  if(!mm){ box.innerHTML=''; return; } const q=mm[1], L=S.people.filter(p=>!q||p.name.includes(q)).slice(0,5);
-  box.innerHTML=L.map(p=>'<button onmousedown="event.preventDefault()" onclick="fdMention(\''+p.id+'\')">'+avatar(p,'xs')+'<b>'+esc(p.name)+'</b><small>'+esc(team(p.team).name)+'</small></button>').join(''); }
+  if(!mm){ box.innerHTML=''; return; } const q=mm[1], TL=TEAMS.filter(g=>!q||g.name.replace(/\s/g,'').includes(q)).slice(0,q?3:TEAMS.length), L=S.people.filter(p=>!q||p.name.includes(q)).slice(0,q?5:3);
+  box.innerHTML=TL.map(g=>'<button class="fdsgt" onmousedown="event.preventDefault()" onclick="fdMentionT(\''+g.id+'\')"><i style="background:'+g.color+'">'+ic('flag','xs')+'</i><b>'+esc(g.name)+'</b><small>팀 전체</small></button>').join('')+L.map(p=>'<button onmousedown="event.preventDefault()" onclick="fdMention(\''+p.id+'\')">'+avatar(p,'xs')+'<b>'+esc(p.name)+'</b><small>'+esc(team(p.team).name)+'</small></button>').join(''); }
 function fdMention(pid){ const el=$('#fd_t'), p=person(pid); if(!el||!p) return; const c=el.selectionStart, pre=el.value.slice(0,c).replace(/@([^\s@]{0,10})$/,'@'+p.name+' '); el.value=(pre+el.value.slice(c)).slice(0,FD_MAX); el.focus(); el.setSelectionRange(pre.length,pre.length); fdInput(el); $('#fd_sug').innerHTML=''; }
+function fdMentionT(gid){ const el=$('#fd_t'), g=TEAMS.find(x=>x.id===gid); if(!el||!g) return; const c=el.selectionStart, pre=el.value.slice(0,c).replace(/@([^\s@]{0,10})$/,'@'+g.name+' '); el.value=(pre+el.value.slice(c)).slice(0,FD_MAX); el.focus(); el.setSelectionRange(pre.length,pre.length); fdInput(el); $('#fd_sug').innerHTML=''; }
 function fdPick(inp){ fdKeep(); const f=inp.files&&inp.files[0]; if(!f) return; const rd=new FileReader(); rd.onload=()=>{ const im=new Image(); im.onload=()=>{ const M=900, s=Math.min(1,M/Math.max(im.width,im.height)), c=document.createElement('canvas'); c.width=Math.round(im.width*s); c.height=Math.round(im.height*s); c.getContext('2d').drawImage(im,0,0,c.width,c.height); FD.img=c.toDataURL('image/jpeg',.72); keepY(render); }; im.src=rd.result; }; rd.readAsDataURL(f); }
 function fdPost(){ const v=(($('#fd_t')||{}).value||'').trim().slice(0,FD_MAX); if(!v&&!FD.img){ toast('내용을 써주세요'); return; } ensureFeed(); S.feed.push({id:'f'+Date.now(),pid:me().id,tag:FD.tag,text:v,img:FD.img,ts:Date.now(),likes:[],cmts:[]}); FD.img=null; FD.draft=''; FD.comp=false; FD.tag='talk'; ui.ftag='all'; save(); SFX.select(); buzz([15]); render(); }
 function fdLike(id){ const x=S.feed.find(f=>f.id===id), m=me(); if(!x) return; const k=x.likes.indexOf(m.id); if(k>=0) x.likes.splice(k,1); else x.likes.push(m.id); save(); SFX.select(); keepY(render); }
