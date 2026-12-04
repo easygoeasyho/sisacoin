@@ -1565,8 +1565,11 @@ p.bvv{display:flex;align-items:center;justify-content:center;border-color:#444;c
 .fdat.fdtm{background:color-mix(in srgb,var(--hc) 40%,#fff);border-radius:5px;padding:0 4px;color:#2A2723}
 .fdsgt i{width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;flex:none}
 .fdsgt i .i{width:12px;height:12px}
-.filter .fchip.tc{background:color-mix(in srgb,var(--hc) 30%,#fff)!important;color:#3A3732!important;box-shadow:none}
-.filter .fchip.tc.on{background:var(--hc)!important;color:#1E1E1C!important;font-weight:800;box-shadow:inset 0 0 0 2px #1E1E1C}
+.filter{padding-top:2px;padding-bottom:6px!important}
+.filter .fchip{box-shadow:0 1px 3px rgba(60,50,30,.14),0 1px 1px rgba(60,50,30,.06)!important;transition:transform .15s,box-shadow .15s}
+.filter .fchip:active{transform:translateY(1px);box-shadow:0 0 1px rgba(60,50,30,.2)!important}
+.filter .fchip.tc{background:color-mix(in srgb,var(--hc) 30%,#fff)!important;color:#3A3732!important}
+.filter .fchip.tc.on{background:var(--hc)!important;color:#1E1E1C!important;font-weight:800;box-shadow:0 3px 8px color-mix(in srgb,var(--hc) 55%,rgba(0,0,0,.25)),0 1px 2px rgba(0,0,0,.12)!important;transform:translateY(-1px)}
 </style>
 </head>
 <body>
@@ -3362,7 +3365,7 @@ function roomMove(pid){ const R=ensureRooms(), G=roomGroups(), p=person(pid), cu
    +'<button class="rmrow rmpick new" onclick="roomMoveTo(\''+pid+'\',\'new\')"><b>＋</b><span>새 방 만들기</span></button></div><button class="btn ghost full" style="margin-top:12px" onclick="roomAll(1)">뒤로</button>',1); }
 function roomMoveTo(pid,k){ const R=ensureRooms(); if(k==='new'){ const n=Object.values(R.assign).reduce((a,x)=>Math.max(a,+x.slice(1)||0),0)+1; k='r'+n; } R.assign[pid]=k; ui.rmSel=null; save(); SFX.select(); toast(esc(person(pid).name)+' 님 방을 옮겼어요'); roomAll(1); }
 
-const APP_VER='12-04 15:25';
+const APP_VER='12-04 15:27';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=0;
 const KEY='sisa-ws-sticker-v4';
