@@ -1570,6 +1570,18 @@ p.bvv{display:flex;align-items:center;justify-content:center;border-color:#444;c
 .filter .fchip:active{transform:translateY(1px);box-shadow:0 0 1px rgba(60,50,30,.2)!important}
 .filter .fchip.tc{background:color-mix(in srgb,var(--hc) 30%,#fff)!important;color:#3A3732!important}
 .filter .fchip.tc.on{background:var(--hc)!important;color:#1E1E1C!important;font-weight:800;box-shadow:0 3px 8px color-mix(in srgb,var(--hc) 55%,rgba(0,0,0,.25)),0 1px 2px rgba(0,0,0,.12)!important;transform:translateY(-1px)}
+.schsw{display:grid;gap:4px;background:#E9E4D9;border-radius:16px;padding:10px 4px 4px;margin:14px 0 14px}
+.schsw button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;height:50px;border-radius:12px;background:none;color:#8A8477;border:2px solid transparent;transition:background .2s,transform .2s}
+.schsw .ring{display:none;position:absolute;top:-7px;width:6px;height:12px;border:2px solid #C9B89E;border-radius:5px;background:#fff}
+.schsw .ring.l{left:13%}.schsw .ring.r{right:13%}
+.schsw .hd{font-size:11.5px;font-weight:800}
+.schsw .dt{font-size:12px;font-weight:600}
+.schsw .dt b{font-size:15px;font-weight:800;color:#6B665C}
+.schsw button.on{background:#fff;border-color:#C9B89E;color:#5A4636;box-shadow:0 3px 0 #D9CDBB;overflow:visible}
+.schsw button.on .ring{display:block}
+.schsw button.on .hd{align-self:stretch;background:#EFE7D3;border-radius:9px 9px 0 0;border-bottom:2px solid #C9B89E;padding:2px 0 1px;margin-top:-2px}
+.schsw button.on .dt b{color:#1E1E1C}
+.schsw button.td .dt b{color:#E8505B}
 </style>
 </head>
 <body>
@@ -3190,7 +3202,7 @@ function schedView(){ ensureSched(); const N=S.sched.days.length, T=schToday(), 
   let h=(me().admin?'<div class="schhd"><span></span>'+('<button class="schedit'+(ed?' on':'')+'" onclick="schEditTog()">'+(ed?'편집 끝내기':ic('tool','xs')+' 일정 편집')+'</button>')+'</div>':'');
   const V=visNotices(), pin=V.find(n=>n.pin)||null;
   if(ed) h+='<section class="card schset"><div class="fsrow2"><span>1일차 날짜</span><input type="date" value="'+S.sched.start+'" onchange="S.sched.start=this.value;save();render()"></div></section>';
-  h+='<div class="schdays" style="grid-template-columns:repeat('+N+',1fr)">'+S.sched.days.map((x,i)=>{ const d=schDate(i); return '<button class="cal'+(i===di?' on':'')+'" onclick="ui.schDay='+i+';SFX.select();render()" aria-label="'+(i+1)+'일차 '+(d.getMonth()+1)+'월 '+d.getDate()+'일'+(i===T?' 오늘':'')+'"><div class="calp"><i class="ring l"></i><i class="ring r"></i><div class="hd">'+(i+1)+'일차'+'</div><div class="dt"><span'+(i===T?' class="td"':'')+'>'+d.getDate()+'</span></div><div class="wd">'+SCH_W[d.getDay()]+'</div></div></button>'; }).join('')+'</div>';
+  h+='<div class="schsw" style="grid-template-columns:repeat('+N+',1fr)">'+S.sched.days.map((x,i)=>{ const d=schDate(i); return '<button class="'+(i===di?'on':'')+(i===T?' td':'')+'" onclick="ui.schDay='+i+';SFX.select();render()" aria-label="'+(i+1)+'일차 '+(d.getMonth()+1)+'월 '+d.getDate()+'일'+(i===T?' 오늘':'')+'"><i class="ring l"></i><i class="ring r"></i><span class="hd">'+(i+1)+'일차</span><span class="dt"><b>'+(d.getMonth()+1)+'.'+d.getDate()+'</b> '+SCH_W[d.getDay()]+'</span></button>'; }).join('')+'</div>';
   if(V.length||me().admin){ const rest=V.length-1; h+='<hr class="schsep"><div class="nadd"><p class="schtitle">공지</p><span class="nadr">'+(rest>0?'<button class="nmore2" onclick="noticeList()">지난 공지 '+rest+'개 ›</button>':'')+(me().admin?'<button onclick="noticeCompose()">＋ 공지 올리기</button>':'')+'</span></div>';
   if(pin) h+=noticeCard(pin); else if(V.length) h+=noticeCard(V[0]);
   if(!V.length) h+='<p class="ntnone">아직 올라온 공지가 없어요</p>'; }
@@ -3365,7 +3377,7 @@ function roomMove(pid){ const R=ensureRooms(), G=roomGroups(), p=person(pid), cu
    +'<button class="rmrow rmpick new" onclick="roomMoveTo(\''+pid+'\',\'new\')"><b>＋</b><span>새 방 만들기</span></button></div><button class="btn ghost full" style="margin-top:12px" onclick="roomAll(1)">뒤로</button>',1); }
 function roomMoveTo(pid,k){ const R=ensureRooms(); if(k==='new'){ const n=Object.values(R.assign).reduce((a,x)=>Math.max(a,+x.slice(1)||0),0)+1; k='r'+n; } R.assign[pid]=k; ui.rmSel=null; save(); SFX.select(); toast(esc(person(pid).name)+' 님 방을 옮겼어요'); roomAll(1); }
 
-const APP_VER='12-04 17:26';
+const APP_VER='12-04 17:32';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=0;
 const KEY='sisa-ws-sticker-v4';
