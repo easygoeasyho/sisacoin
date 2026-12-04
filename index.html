@@ -1559,6 +1559,9 @@ p.bvv{display:flex;align-items:center;justify-content:center;border-color:#444;c
 .rgcard .rgd{font-size:13px;color:#5B574E;line-height:1.5;margin:0 0 8px}
 .rgcard input{margin-top:4px}
 .rgcard .btn:disabled{opacity:.35}
+.bdgh em .coin{flex:none;position:static;margin:0 3px 0 0}
+.bdgh em{white-space:nowrap}
+.bdgh .bdin em{min-width:0;font-size:12.5px;font-weight:600;color:var(--sub);display:inline}
 </style>
 </head>
 <body>
@@ -3072,7 +3075,7 @@ function budView(){ const B=ensureBud(), st=envStat(), o=budPlan();
    +'<div class="bdrow"><span>회사 지원 상금</span>'+num('won',B.won,'원')+'</div>'
    +'<div class="bdrow"><span>차수</span>'+num('rounds',B.rounds,'차수')+'</div>'
    +'<div class="bdrow"><span>1코인 가치</span>'+num('wpc',B.wpc,'원')+'</div>'
-   +'<div class="bdsum"><div><small>차수당 발행</small><b>'+coinIc+fmt(budBase())+'</b></div><div><small>시작 코인</small><b>0</b></div><div><small>은행 지금</small><b>'+fmt(balances().bank)+'</b></div></div></section>';
+   +'<div class="bdsum"><div><small>차수당 발행</small><b>'+coinIc+fmt(budBase())+'</b></div><div><small>은행 지금</small><b>'+fmt(balances().bank)+'</b></div></div></section>';
   h+='<section class="card"><h3>② 봉투 · 게임별 상금 주머니</h3><p class="sub">게임은 자기 봉투에서만 상금을 줘요. 게임이 끝나고 남은 코인은 곳간으로 가요.</p>'
    +BUD_GAMES.concat('guer').map(k=>'<div class="bdg'+(k==='guer'?' res':'')+'"><div class="bdgh"><b>'+ic(ENV_IC[k],'sm')+' '+ENV_NAME[k]+(envDone(k)?' <em class="bddone">끝남</em>':'')+'</b>'+pctIn(k)+'<em>'+coinIc+fmt(st.A[k])+'</em></div>'+bar(k)+(k!=='guer'&&!envDone(k)&&S.games&&S.games[k]?'<button class="mini bdclose" onclick="gClose(\''+k+'\')">마감 → 곳간</button>':'')+'</div>').join('')
    +'<div class="bdg barn"><div class="bdgh"><b>'+ic('gift','sm')+' 곳간</b><em>'+coinIc+fmt(st.barn)+'</em></div><small class="bdu">차감 '+fmt(st.ded)+' + 끝난 봉투 남은 코인 '+fmt(st.leftover)+' − 지급 '+fmt(st.U.barn)+' − 돌발 예산으로 '+fmt(budMoved())+'</small></div></section>';
@@ -3343,7 +3346,7 @@ function roomMove(pid){ const R=ensureRooms(), G=roomGroups(), p=person(pid), cu
    +'<button class="rmrow rmpick new" onclick="roomMoveTo(\''+pid+'\',\'new\')"><b>＋</b><span>새 방 만들기</span></button></div><button class="btn ghost full" style="margin-top:12px" onclick="roomAll(1)">뒤로</button>',1); }
 function roomMoveTo(pid,k){ const R=ensureRooms(); if(k==='new'){ const n=Object.values(R.assign).reduce((a,x)=>Math.max(a,+x.slice(1)||0),0)+1; k='r'+n; } R.assign[pid]=k; ui.rmSel=null; save(); SFX.select(); toast(esc(person(pid).name)+' 님 방을 옮겼어요'); roomAll(1); }
 
-const APP_VER='12-04 10:41';
+const APP_VER='12-04 10:45';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=0;
 const KEY='sisa-ws-sticker-v4';
