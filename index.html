@@ -3343,7 +3343,7 @@ function roomMove(pid){ const R=ensureRooms(), G=roomGroups(), p=person(pid), cu
    +'<button class="rmrow rmpick new" onclick="roomMoveTo(\''+pid+'\',\'new\')"><b>＋</b><span>새 방 만들기</span></button></div><button class="btn ghost full" style="margin-top:12px" onclick="roomAll(1)">뒤로</button>',1); }
 function roomMoveTo(pid,k){ const R=ensureRooms(); if(k==='new'){ const n=Object.values(R.assign).reduce((a,x)=>Math.max(a,+x.slice(1)||0),0)+1; k='r'+n; } R.assign[pid]=k; ui.rmSel=null; save(); SFX.select(); toast(esc(person(pid).name)+' 님 방을 옮겼어요'); roomAll(1); }
 
-const APP_VER='12-04 10:26';
+const APP_VER='12-04 10:30';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=0;
 const KEY='sisa-ws-sticker-v4';
@@ -3802,7 +3802,7 @@ function saveProfile(){
 
 /* --- 운영진 --- */
 function adminView(){
-  let h='<div class="tabs">'+[['home','한눈에'],['ntc','공지'],['coin','코인'],['bud','예산'],['guer','돌발 게임'],['log','기록'],['team','사람'],['tool','체험']].map(t=>'<button class="'+(ui.adminTab===t[0]?'on':'')+'" onclick="ui.adminTab=\''+t[0]+'\';render()">'+t[1]+'</button>').join('')+'</div>';
+  let h='<div class="tabs">'+[['home','한눈에'],['ntc','공지'],['coin','코인'],['bud','예산'],['guer','돌발 게임'],['log','기록'],['team','사람'],['round','차수·보관'],['tool','체험']].map(t=>'<button class="'+(ui.adminTab===t[0]?'on':'')+'" onclick="ui.adminTab=\''+t[0]+'\';render()">'+t[1]+'</button>').join('')+'</div>';
   if(ui.adminTab==='home') h+=admHome();
   if(ui.adminTab==='ntc') h+=noticeAdmin();
   if(ui.adminTab==='coin') h+=auditLine()+coinForm();
@@ -3810,6 +3810,7 @@ function adminView(){
   if(ui.adminTab==='guer') h+=guerrillaView();
   if(ui.adminTab==='log') h+=logList();
   if(ui.adminTab==='team') h+=teamAssign();
+  if(ui.adminTab==='round') h+=roundCard();
   if(ui.adminTab==='tool') h+=toolView();
   return h;
 }
@@ -4085,7 +4086,6 @@ function admHome(){ ensureGames(); ensureSched(); const b=balances(), T=schToday
     if(es.barn>0) td.push(['gift','곳간 '+fmt(es.barn)+'코인','돌발 게임 상금으로 쓸 수 있어요','나눠 주기',"ui.gg=null;ui.adminTab='guer';render();setTimeout(()=>ggSrc('barn'),0)",0]); }
   live.forEach(g=>td.push(['dice',esc(g.name)+' 진행 중',esc(g.place||''),'바로가기 ›','go(\'games\');openGame(\''+g.id+'\')',0]));
   allGames().filter(g=>kindOf(g.id)==='bet').forEach(g=>{ const k=withSlot(g.id,()=>((S.bet&&S.bet.topics)||[]).filter(t=>betStat(t)==='closed').length); if(k) td.push(['flag',esc(g.name)+' 정답 입력 '+k+'개','마감됐어요 · 정답을 넣어야 정산돼요','정산 ›','go(\'games\');openGame(\''+g.id+'\')',0]); });
-  h+=roundCard();
   h+='<p class="ahh">지금 챙길 일</p><div class="ahtd">'+(td.length?td.map(x=>'<div><i>'+ic(x[0])+'</i><span>'+x[1]+'<small>'+x[2]+'</small></span><button class="'+(x[5]?'':'l')+'" onclick="'+x[4]+'">'+x[3]+'</button></div>').join(''):'<p class="ahnone">지금 챙길 일이 없어요 👍</p>')+'</div>';
   const G=[['mega','공지','보낸 공지 '+(S.notices||[]).length+'개 · 확인 현황',"ui.adminTab='ntc';render()"],['coin','코인','지급 · 차감',"ui.adminTab='coin';render()"],['cal','일정 편집','일정 탭에서 바로 고쳐요',"ui.schEdit=true;go('sched')"],['bolt','돌발 게임','현장 미션 열기',"ui.adminTab='guer';render()"],['chart','예산','봉투 · 곳간 · 충전',"ui.adminTab='bud';render()"],['list','기록','코인 내역 · 되돌리기',"ui.adminTab='log';render()"],['users','사람','조 배정 · 운영진 지정',"ui.adminTab='team';render()"],['tool','체험','테스트 도구',"ui.adminTab='tool';render()"]];
   h+='<p class="ahh">관리</p><div class="ahgr">'+G.map(x=>'<button onclick="'+x[3]+';window.scrollTo(0,0)"><em>'+ic(x[0])+'</em>'+x[1]+'<small>'+x[2]+'</small></button>').join('')+'</div>';
