@@ -1565,6 +1565,8 @@ p.bvv{display:flex;align-items:center;justify-content:center;border-color:#444;c
 .fdat.fdtm{background:color-mix(in srgb,var(--hc) 40%,#fff);border-radius:5px;padding:0 4px;color:#2A2723}
 .fdsgt i{width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;flex:none}
 .fdsgt i .i{width:12px;height:12px}
+.filter .fchip.tc{background:color-mix(in srgb,var(--hc) 30%,#fff)!important;color:#3A3732!important;box-shadow:none}
+.filter .fchip.tc.on{background:var(--hc)!important;color:#1E1E1C!important;font-weight:800;box-shadow:inset 0 0 0 2px #1E1E1C}
 </style>
 </head>
 <body>
@@ -3360,7 +3362,7 @@ function roomMove(pid){ const R=ensureRooms(), G=roomGroups(), p=person(pid), cu
    +'<button class="rmrow rmpick new" onclick="roomMoveTo(\''+pid+'\',\'new\')"><b>＋</b><span>새 방 만들기</span></button></div><button class="btn ghost full" style="margin-top:12px" onclick="roomAll(1)">뒤로</button>',1); }
 function roomMoveTo(pid,k){ const R=ensureRooms(); if(k==='new'){ const n=Object.values(R.assign).reduce((a,x)=>Math.max(a,+x.slice(1)||0),0)+1; k='r'+n; } R.assign[pid]=k; ui.rmSel=null; save(); SFX.select(); toast(esc(person(pid).name)+' 님 방을 옮겼어요'); roomAll(1); }
 
-const APP_VER='12-04 15:00';
+const APP_VER='12-04 15:25';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=0;
 const KEY='sisa-ws-sticker-v4';
@@ -3788,7 +3790,7 @@ function peopleList(){
   if(met){ const v={}; ps.forEach(p=>v[p.id]=met(p)); ps.sort((a,b)=>v[b.id]-v[a.id]||a.name.localeCompare(b.name,'ko')); let r=0,prev=null; ps.forEach((p,k)=>{ if(v[p.id]!==prev){ r=k+1; prev=v[p.id]; } p._rk=v[p.id]>0?r:0; }); }
   else { ps.sort((a,b)=>(ui.filter==='all'&&!ui.q?tOrd(a.team)-tOrd(b.team):0)||(b.role?1:0)-(a.role?1:0)||a.name.localeCompare(b.name,'ko')); ps.forEach(p=>p._rk=0); }
   let h='<div class="search">'+ic('search')+'<input placeholder="이름·부서·취향·MBTI로 찾기" value="'+esc(ui.q)+'" oninput="ui.q=this.value;reSearch()"></div>';
-  h+='<div class="filter"><button class="fchip '+(ui.filter===myT?'on':'')+'" onclick="setFilter(\''+myT+'\')"><i style="background:'+team(myT).color+'"></i>우리 조</button><button class="fchip '+(ui.filter==='all'?'on':'')+'" onclick="setFilter(\'all\')">전체 '+S.people.length+'</button>'+TEAMS.concat(myT==='staff'?[]:[STAFF]).filter(t=>t.id!==myT).map(t=>'<button class="fchip '+(ui.filter===t.id?'on':'')+'" onclick="setFilter(\''+t.id+'\')"><i style="background:'+t.color+'"></i>'+esc(t.name)+'</button>').join('')+'</div>';
+  h+='<div class="filter"><button class="fchip tc '+(ui.filter===myT?'on':'')+'" style="--hc:'+team(myT).color+'" onclick="setFilter(\''+myT+'\')">우리 조</button><button class="fchip '+(ui.filter==='all'?'on':'')+'" onclick="setFilter(\'all\')">전체 '+S.people.length+'</button>'+TEAMS.concat(myT==='staff'?[]:[STAFF]).filter(t=>t.id!==myT).map(t=>'<button class="fchip tc '+(ui.filter===t.id?'on':'')+'" style="--hc:'+t.color+'" onclick="setFilter(\''+t.id+'\')">'+esc(t.name)+'</button>').join('')+'</div>';
   const SL={name:['이름순',''],heart:['하트순',ic('heart','sm')],badge:['배지순','🏅'],coin:['코인순','<img src="'+COIN3D+'" alt="">']};
   h=h.replace('<div class="search">','<div class="srow"><div class="search">').replace('reSearch()"></div>','reSearch()"></div><div class="psort"><button class="pso'+(met?' on':'')+'" onclick="event.stopPropagation();ui.sortOpen=!ui.sortOpen;render()">'+SL[SO][1]+'<b>'+SL[SO][0]+'</b>▾</button>'+(ui.sortOpen?'<div class="psm">'+Object.keys(SL).map(k=>'<button class="'+(SO===k?'on':'')+'" onclick="ui.sort=\''+k+'\';ui.sortOpen=0;SFX.select();render()">'+SL[k][1]+SL[k][0]+'</button>').join('')+'</div>':'')+'</div></div>');
   let lastT=null; const grp=!met&&ui.filter==='all'&&!ui.q;
