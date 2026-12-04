@@ -1543,6 +1543,14 @@ p.bvv{display:flex;align-items:center;justify-content:center;border-color:#444;c
 .tli.cur .tld i{left:-1px;top:-3px;width:18px;height:18px;border:0;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#1E1E1C;box-shadow:0 3px 6px rgba(0,0,0,.18);z-index:2}
 .tli.cur .tld i:after{content:'';position:absolute;left:5.5px;top:5.5px;width:7px;height:7px;border-radius:50%;background:#fff}
 .tli.cur.meet .tld i{background:#E8505B;box-shadow:0 3px 6px rgba(232,80,91,.3)}
+.rmbar{display:flex;align-items:center;gap:6px;background:#1E1E1C;color:#fff;border-radius:12px;padding:10px 12px;font-size:12.5px;font-weight:600;margin:0 0 10px}
+.rmbar b{color:#FFD84D}
+.rmbar button{margin-left:auto;flex:none;font-size:12px;font-weight:700;color:#fff;background:rgba(255,255,255,.16);border-radius:99px;padding:4px 10px}
+.rmch.sel{border:2px solid #1E1E1C!important;background:#FFF3C4!important;box-shadow:0 3px 8px rgba(0,0,0,.12);transform:translateY(-2px)}
+.rmch{transition:transform .15s}
+.rmrow.tgt{outline:2px dashed #FFC93C;outline-offset:-2px;background:#FFFBEA;cursor:pointer}
+.rmrow .rmhint{font-style:normal;font-size:11px;font-weight:800;color:#C99A00;margin-left:auto;flex:none;white-space:nowrap}
+.rmrow.rmnew{justify-content:center;color:#8A8477;font-size:13px;font-weight:700;width:100%}
 </style>
 </head>
 <body>
@@ -3305,18 +3313,29 @@ function schFabs(){ if(ui.tab!=='sched') return ''; ensureSched(); const N=S.sch
 
 /* 운영진: 방 배정 직접 수정 */
 function roomGroups(){ const R=ensureRooms(), G={}; Object.entries(R.assign).forEach(([pid,k])=>{ if(person(pid)) (G[k]=G[k]||[]).push(person(pid)); }); return G; }
-function roomAll(q){ const R=ensureRooms(), G=roomGroups(), ad=me().admin, keys=Object.keys(G).sort((a,b)=>(+a.slice(1))-(+b.slice(1)));
-  const un=S.people.filter(p=>!R.assign[p.id]);
-  modal('<h2>방 배정 <span class="cnt2">'+keys.length+'</span></h2>'+(ad?'<p class="rmtip">사람을 누르면 다른 방으로 옮길 수 있어요 · 방 번호는 칸에 바로 입력해요</p>':'')
-   +'<div class="rmall">'+keys.map(k=>'<div class="rmrow">'+(ad?'<input class="rmnoin" value="'+esc(R.no[k]||'')+'" placeholder="미정" onchange="roomNo(\''+k+'\',this.value)">':'<b>'+(R.no[k]?esc(R.no[k])+'호':'미정')+'</b>')+'<span>'+G[k].map(p=>(ad?'<button class="rmch" onclick="roomMove(\''+p.id+'\')">':'<span class="rmch">')+avatar(p,'xs')+esc(p.name)+(ad?'</button>':'</span>')).join('')+'</span></div>').join('')+'</div>'
-   +(un.length?'<p class="pkg">방이 없는 사람 '+un.length+'명</p><div class="rmrow"><span>'+un.map(p=>'<button class="rmch" onclick="roomMove(\''+p.id+'\')">'+avatar(p,'xs')+esc(p.name)+'</button>').join('')+'</span></div>':''),q); }
+function roomAll(q){ const sh0=document.querySelector('.sheet'), sc0=sh0?sh0.scrollTop:null; const R=ensureRooms(), G=roomGroups(), ad=me().admin, keys=Object.keys(G).sort((a,b)=>(+a.slice(1))-(+b.slice(1)));
+  const un=S.people.filter(p=>!R.assign[p.id]), sel=ad&&ui.rmSel&&person(ui.rmSel)?ui.rmSel:null, selK=sel?R.assign[sel]:null;
+  const chip=p=>ad?'<button class="rmch'+(p.id===sel?' sel':'')+'" onclick="event.stopPropagation();roomTap(\''+p.id+'\')">'+avatar(p,'xs')+esc(p.name)+'</button>':'<span class="rmch">'+avatar(p,'xs')+esc(p.name)+'</span>';
+  modal('<h2>방 배정 <span class="cnt2">'+keys.length+'</span></h2>'
+   +(ad?(sel?'<div class="rmbar"><b>'+esc(person(sel).name)+'</b> 님 선택됨 · 바꿀 사람이나 옮길 방을 누르세요<button onclick="ui.rmSel=null;roomAll(1)">취소</button></div>':'<p class="rmtip">사람을 누르고 → 다른 사람을 누르면 자리 교환, 방 줄을 누르면 그 방으로 이동해요</p>'):'')
+   +'<div class="rmall">'+keys.map(k=>{ const tg=sel&&k!==selK; return '<div class="rmrow'+(tg?' tgt':'')+'"'+(tg?' onclick="roomMoveTo(\''+sel+'\',\''+k+'\')"':'')+'>'+(ad?'<input class="rmnoin" value="'+esc(R.no[k]||'')+'" placeholder="미정" onclick="event.stopPropagation()" onchange="roomNo(\''+k+'\',this.value)">':'<b>'+(R.no[k]?esc(R.no[k])+'호':'미정')+'</b>')+'<span>'+G[k].map(chip).join('')+'</span>'+(tg?'<em class="rmhint">＋ 여기로</em>':'')+'</div>'; }).join('')
+   +(sel?'<button class="rmrow rmnew" onclick="roomMoveTo(\''+sel+'\',\'new\')">＋ 새 방 만들기</button>':'')+'</div>'
+   +(un.length?'<p class="pkg">방이 없는 사람 '+un.length+'명</p><div class="rmrow"><span>'+un.map(chip).join('')+'</span></div>':''),q);
+  if(q&&sc0!=null){ const sh=document.querySelector('.sheet'); if(sh) sh.scrollTop=sc0; } }
+function roomTap(pid){ const R=ensureRooms(), sel=ui.rmSel;
+  if(!sel||!person(sel)||sel===pid){ ui.rmSel=sel===pid?null:pid; SFX.select(); return roomAll(1); }
+  const a=R.assign[sel], b=R.assign[pid];
+  if(a&&a===b){ ui.rmSel=pid; SFX.select(); return roomAll(1); }
+  if(b) R.assign[sel]=b; else delete R.assign[sel];
+  if(a) R.assign[pid]=a; else delete R.assign[pid];
+  ui.rmSel=null; save(); SFX.success&&SFX.success(); toast(esc(person(sel).name)+' ⇄ '+esc(person(pid).name)+' 자리를 바꿨어요'); roomAll(1); }
 function roomNo(k,v){ const R=ensureRooms(); v=v.trim().replace(/호$/,''); if(v) R.no[k]=v; else delete R.no[k]; save(); toast(v?'방 번호를 '+esc(v)+'호로 저장했어요':'방 번호를 지웠어요'); }
 function roomMove(pid){ const R=ensureRooms(), G=roomGroups(), p=person(pid), cur=R.assign[pid], keys=Object.keys(G).sort((a,b)=>(+a.slice(1))-(+b.slice(1)));
   modal('<h2>'+esc(p.name)+' 님 방 옮기기</h2><div class="rmall">'+keys.filter(k=>k!==cur).map(k=>'<button class="rmrow rmpick" onclick="roomMoveTo(\''+pid+'\',\''+k+'\')"><b>'+(R.no[k]?esc(R.no[k])+'호':'미정')+'</b><span>'+G[k].map(x=>avatar(x,'xs')+esc(x.name)).join('<i>·</i>')+'</span><em>'+G[k].length+'명</em></button>').join('')
    +'<button class="rmrow rmpick new" onclick="roomMoveTo(\''+pid+'\',\'new\')"><b>＋</b><span>새 방 만들기</span></button></div><button class="btn ghost full" style="margin-top:12px" onclick="roomAll(1)">뒤로</button>',1); }
-function roomMoveTo(pid,k){ const R=ensureRooms(); if(k==='new'){ const n=Object.values(R.assign).reduce((a,x)=>Math.max(a,+x.slice(1)||0),0)+1; k='r'+n; } R.assign[pid]=k; save(); SFX.select(); toast(esc(person(pid).name)+' 님 방을 옮겼어요'); roomAll(1); }
+function roomMoveTo(pid,k){ const R=ensureRooms(); if(k==='new'){ const n=Object.values(R.assign).reduce((a,x)=>Math.max(a,+x.slice(1)||0),0)+1; k='r'+n; } R.assign[pid]=k; ui.rmSel=null; save(); SFX.select(); toast(esc(person(pid).name)+' 님 방을 옮겼어요'); roomAll(1); }
 
-const APP_VER='12-04 10:13';
+const APP_VER='12-04 10:16';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=0;
 const KEY='sisa-ws-sticker-v4';
