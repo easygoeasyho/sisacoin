@@ -1551,6 +1551,8 @@ p.bvv{display:flex;align-items:center;justify-content:center;border-color:#444;c
 .rmrow.tgt{outline:2px dashed #FFC93C;outline-offset:-2px;background:#FFFBEA;cursor:pointer}
 .rmrow .rmhint{font-style:normal;font-size:11px;font-weight:800;color:#C99A00;margin-left:auto;flex:none;white-space:nowrap}
 .rmrow.rmnew{justify-content:center;color:#8A8477;font-size:13px;font-weight:700;width:100%}
+.rdact>button:nth-child(3){grid-column:1/-1}
+.rdnote{font-size:11.5px;color:#8A8477;margin:8px 2px 0;line-height:1.45}
 </style>
 </head>
 <body>
@@ -3335,7 +3337,7 @@ function roomMove(pid){ const R=ensureRooms(), G=roomGroups(), p=person(pid), cu
    +'<button class="rmrow rmpick new" onclick="roomMoveTo(\''+pid+'\',\'new\')"><b>＋</b><span>새 방 만들기</span></button></div><button class="btn ghost full" style="margin-top:12px" onclick="roomAll(1)">뒤로</button>',1); }
 function roomMoveTo(pid,k){ const R=ensureRooms(); if(k==='new'){ const n=Object.values(R.assign).reduce((a,x)=>Math.max(a,+x.slice(1)||0),0)+1; k='r'+n; } R.assign[pid]=k; ui.rmSel=null; save(); SFX.select(); toast(esc(person(pid).name)+' 님 방을 옮겼어요'); roomAll(1); }
 
-const APP_VER='12-04 10:20';
+const APP_VER='12-04 10:24';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=0;
 const KEY='sisa-ws-sticker-v4';
@@ -4015,9 +4017,35 @@ function exportAll(){ const out={app:'시사코인 대항전',exportedAt:new Dat
   const dt=new Date(), fn='시사코인_워크샵기록_'+dt.getFullYear()+String(dt.getMonth()+1).padStart(2,'0')+String(dt.getDate()).padStart(2,'0')+'.json', data=JSON.stringify(out), done=()=>toast('A조·B조 기록을 파일로 내보냈어요 (사진 포함)');
   const viaLink=()=>{ const blob=new Blob([data],{type:'application/json'}), a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=fn; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },500); done(); };
   if(window.claude&&window.claude.use){ window.claude.use('downloads').then(dl=>{ if(!dl) return viaLink(); dl.save({filename:fn,data}).then(done).catch(()=>toast('내보내기를 취소했어요')); }).catch(viaLink); } else viaLink(); }
+/* 워크샵 앨범: 빙고·한마디 사진을 차수/일자별 폴더로 묶은 zip */
+const CRC_T=(()=>{ const t=new Uint32Array(256); for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c=c&1?0xEDB88320^(c>>>1):c>>>1; t[n]=c>>>0; } return t; })();
+function crc32(b){ let c=0xFFFFFFFF; for(let i=0;i<b.length;i++) c=CRC_T[(c^b[i])&255]^(c>>>8); return (c^0xFFFFFFFF)>>>0; }
+function makeZip(files){ const enc=new TextEncoder(), parts=[], cen=[]; let off=0; const d=new Date(), dt=((d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1)), dd=(((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate());
+  files.forEach(f=>{ const nm=enc.encode(f.name), data=f.data, crc=crc32(data), h=new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true); h.setUint16(4,20,true); h.setUint16(6,0x0800,true); h.setUint16(8,0,true); h.setUint16(10,dt,true); h.setUint16(12,dd,true); h.setUint32(14,crc,true); h.setUint32(18,data.length,true); h.setUint32(22,data.length,true); h.setUint16(26,nm.length,true); h.setUint16(28,0,true);
+    parts.push(h,nm,data); const c=new DataView(new ArrayBuffer(46));
+    c.setUint32(0,0x02014b50,true); c.setUint16(4,20,true); c.setUint16(6,20,true); c.setUint16(8,0x0800,true); c.setUint16(10,0,true); c.setUint16(12,dt,true); c.setUint16(14,dd,true); c.setUint32(16,crc,true); c.setUint32(20,data.length,true); c.setUint32(24,data.length,true); c.setUint16(28,nm.length,true); c.setUint32(42,off,true);
+    cen.push(c,nm); off+=30+nm.length+data.length; });
+  const csz=cen.reduce((a,x)=>a+(x.byteLength||x.length),0), e=new DataView(new ArrayBuffer(22)); e.setUint32(0,0x06054b50,true); e.setUint16(8,files.length,true); e.setUint16(10,files.length,true); e.setUint32(12,csz,true); e.setUint32(16,off,true);
+  return new Blob([...parts,...cen,e],{type:'application/zip'}); }
+function dataUrlBytes(u){ const m=/^data:image\/(\w+)[^,]*;base64,(.*)$/.exec(u||''); if(!m) return null; const bin=atob(m[2]), a=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) a[i]=bin.charCodeAt(i); return {ext:m[1]==='jpeg'?'jpg':m[1],data:a}; }
+function albumFiles(){ const out=[], csv=[['차수','일자','종류','조','이름','내용','시각','파일']], safe=t=>String(t||'').replace(/[\\/:*?"<>|\n\r]+/g,' ').trim().slice(0,30)||'사진', used={};
+  Object.keys(ROUNDS).forEach(r=>{ const x=r===S.round?roundSnap():roundStored(r); if(!x) return; const R0=ROUNDS[r], st=new Date(R0.start+'T00:00:00').getTime(), P=id=>(x.people||[]).find(p=>p.id===id)||person(id)||{name:'?'}, T=id=>{ const g=(x.groups||[]).find(g=>g.id===id); return g?gName(g):(id==='staff'?'STAFF':team(id).name); };
+    const day=ts=>{ const k=Math.floor((ts-st)/864e5)+1; if(k<1||k>4) return '기타'; const dt=new Date(st+(k-1)*864e5); return k+'일차_'+(dt.getMonth()+1)+'월'+dt.getDate()+'일'; };
+    const hm=ts=>{ const t=new Date(ts); return String(t.getHours()).padStart(2,'0')+String(t.getMinutes()).padStart(2,'0'); };
+    const add=(ts,kind,tm,pn,txt,img)=>{ const b=dataUrlBytes(img); if(!b) return; const dir=R0.label+'/'+day(ts)+'/'; let base=hm(ts)+'_'+kind+'_'+safe(tm)+'_'+safe(pn)+(txt?'_'+safe(txt):''), nm=dir+base+'.'+b.ext, k=2; while(used[nm]) nm=dir+base+'_'+(k++)+'.'+b.ext; used[nm]=1;
+      out.push({name:nm,data:b.data}); const t=new Date(ts); csv.push([R0.label,day(ts),kind,tm,pn,txt||'',t.getMonth()+1+'/'+t.getDate()+' '+hm(ts).replace(/(..)(..)/,'$1:$2'),nm]); };
+    ((x.bingo&&x.bingo.photos)||[]).forEach(ph=>{ const c=BG_CELLS[ph.cell]||{}; add(ph.ts,'빙고',T(ph.team),P(ph.pid).name,c.t+(ph.cm?' - '+ph.cm:''),ph.img); });
+    (x.feed||[]).forEach(f=>{ if(!f.img) return; const pp=P(f.pid); add(f.ts,'한마디',T(pp.team),pp.name,f.text,f.img); }); });
+  if(out.length){ const body='﻿'+csv.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n'); out.unshift({name:'사진목록.csv',data:new TextEncoder().encode(body)}); }
+  return out; }
+function exportAlbum(){ const F=albumFiles(), n=F.length?F.length-1:0; if(!n){ SFX.error(); return toast('아직 올라온 사진이 없어요'); }
+  const blob=makeZip(F), dt=new Date(), fn='시사50주년_워크샵앨범_'+dt.getFullYear()+String(dt.getMonth()+1).padStart(2,'0')+String(dt.getDate()).padStart(2,'0')+'.zip', done=()=>toast('📸 사진 '+n+'장을 앨범으로 내보냈어요');
+  const viaLink=()=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=fn; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1000); done(); };
+  if(window.claude&&window.claude.use){ window.claude.use('downloads').then(dl=>{ if(!dl) return viaLink(); dl.save({filename:fn,data:blob}).then(done).catch(e=>toast(e&&e.code==='declined'?'내보내기를 취소했어요':'이 화면에서는 내려받을 수 없어요')); }).catch(viaLink); } else viaLink(); }
 function roundCard(){ const cur=S.round||'A', oth=cur==='A'?'B':'A', R0=ROUNDS[cur], has=!!roundStored(oth);
   return '<section class="card rdcard"><div class="rdh"><span class="rdb">'+R0.label+'</span><div><b>지금 '+R0.label+' 진행 중</b><small>'+R0.range+' · 코인·사진·기록은 차수마다 따로 보관돼요</small></div></div>'
-   +'<div class="rdact"><button class="btn ghost" onclick="roundSwitch(\''+oth+'\')">'+(has?ROUNDS[oth].label+' 기록으로 전환':ROUNDS[oth].label+' 시작하기')+'</button><button class="btn ghost" onclick="exportAll()">'+ic('down','sm')+' 전체 기록 내보내기</button></div></section>'; }
+   +'<div class="rdact"><button class="btn ghost" onclick="roundSwitch(\''+oth+'\')">'+(has?ROUNDS[oth].label+' 기록으로 전환':ROUNDS[oth].label+' 시작하기')+'</button><button class="btn ghost" onclick="exportAll()">'+ic('down','sm')+' 전체 기록 내보내기</button><button class="btn ghost" onclick="exportAlbum()">📸 워크샵 앨범 내보내기</button></div><p class="rdnote">앨범: 포토 빙고·한마디 사진을 A조/B조 › 일차별 폴더로 묶은 zip이에요 (사진 목록 표 포함)</p></section>'; }
 /* 게임 마감: 남은 상금은 곳간으로 */
 function gClose(k){ ensureGames(); const g=gdef(k), st=S.games[k]; if(!st||gStatus(k)==='done') return; const left=envLeft(k);
   let warn=''; if(k==='bet'){ const n=((S.bet&&S.bet.topics)||[]).filter(t=>betStat(t)!=='done').length; if(n) warn='\n아직 정답을 안 낸 주제 '+n+'개는 정산 없이 닫혀요.'; }
