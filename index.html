@@ -1553,6 +1553,12 @@ p.bvv{display:flex;align-items:center;justify-content:center;border-color:#444;c
 .rmrow.rmnew{justify-content:center;color:#8A8477;font-size:13px;font-weight:700;width:100%}
 .rdact>button:nth-child(3){grid-column:1/-1}
 .rdnote{font-size:11.5px;color:#8A8477;margin:8px 2px 0;line-height:1.45}
+.rgcard{text-align:left}
+.rgcard .rgt{font-size:17px;font-weight:900;margin:0 0 10px}
+.rgcard .rgw{background:#FFE9E7;color:#C0392B;border-radius:10px;padding:9px 11px;font-size:13px;margin:0 0 10px}
+.rgcard .rgd{font-size:13px;color:#5B574E;line-height:1.5;margin:0 0 8px}
+.rgcard input{margin-top:4px}
+.rgcard .btn:disabled{opacity:.35}
 </style>
 </head>
 <body>
@@ -3337,7 +3343,7 @@ function roomMove(pid){ const R=ensureRooms(), G=roomGroups(), p=person(pid), cu
    +'<button class="rmrow rmpick new" onclick="roomMoveTo(\''+pid+'\',\'new\')"><b>＋</b><span>새 방 만들기</span></button></div><button class="btn ghost full" style="margin-top:12px" onclick="roomAll(1)">뒤로</button>',1); }
 function roomMoveTo(pid,k){ const R=ensureRooms(); if(k==='new'){ const n=Object.values(R.assign).reduce((a,x)=>Math.max(a,+x.slice(1)||0),0)+1; k='r'+n; } R.assign[pid]=k; ui.rmSel=null; save(); SFX.select(); toast(esc(person(pid).name)+' 님 방을 옮겼어요'); roomAll(1); }
 
-const APP_VER='12-04 10:24';
+const APP_VER='12-04 10:26';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=0;
 const KEY='sisa-ws-sticker-v4';
@@ -4009,10 +4015,20 @@ const RKEY=r=>KEY+'-round-'+r;
 const roundSnap=()=>{ const {me,...rest}=S; return rest; };
 const roundStored=r=>{ try{ const x=localStorage.getItem(RKEY(r)); return x?JSON.parse(x):null; }catch(e){ return null; } };
 function roundFresh(to,prev){ const n=seed(); n.round=to; n.logs=[]; n.badgeEvents=[]; n.notices=[]; n.feed=[]; n.comments=[]; n.hearts={}; n.adminPin=prev.adminPin; if(prev.budget){ n.budget=JSON.parse(JSON.stringify(prev.budget)); n.budget.moves=[]; n.budget.topups=[]; } n.coinCfg=null; if(prev.sched){ n.sched=JSON.parse(JSON.stringify(prev.sched)); n.sched.start=ROUNDS[to].start; } return n; }
-function roundSwitch(to){ if(to===S.round) return; const has=!!roundStored(to), L=ROUNDS[to].label, C=ROUNDS[S.round].label;
-  if(!cf(has?L+' 기록으로 전환할까요?\n'+C+' 기록은 그대로 보관돼요.':L+'를 새로 시작할까요?\n'+C+' 기록(코인·사진·한마디·공지)은 지우지 않고 그대로 보관돼요.\n'+L+'는 0코인, 빈 기록에서 시작해요.',()=>roundSwitch(to))) return;
+function roundGuard(to){ const has=!!roundStored(to), L=ROUNDS[to].label, C=ROUNDS[S.round].label, word=L+(has?' 전환':' 시작'), cur=ROUNDS[S.round];
+  const cs=new Date(cur.start+'T00:00:00').getTime(), now=Date.now(), inCur=now>=cs&&now<cs+4*864e5;
+  cfHide(); const el=document.createElement('div'); el.id='cfbox'; el.innerHTML='<div class="cfcard rgcard"><p class="rgt">⚠️ '+esc(L)+(has?' 기록으로 전환':' 시작하기')+'</p>'
+   +(inCur?'<p class="rgw">지금은 <b>'+esc(C)+' 워크샵 기간('+esc(cur.range)+')</b>이에요!</p>':'')
+   +'<p class="rgd">전환하면 <b>모든 참가자 화면</b>이 '+esc(L)+(has?' 기록으로':'의 새 기록(0코인)으로')+' 바뀌어요. '+esc(C)+' 기록은 지워지지 않고 보관돼서 언제든 되돌릴 수 있어요.</p>'
+   +'<p class="rgd">계속하려면 아래에 <b>'+esc(word)+'</b>이라고 입력해 주세요.</p><input id="cf_in" maxlength="10" placeholder="'+esc(word)+'" autocomplete="off"><div class="cfbt"><button class="btn ghost" id="cf_no">취소</button><button class="btn primary" id="cf_ok" disabled>'+esc(has?'전환':'시작')+'</button></div></div>';
+  document.body.appendChild(el); const inp=el.querySelector('#cf_in'), ok=el.querySelector('#cf_ok'); setTimeout(()=>inp.focus(),50);
+  inp.oninput=()=>{ ok.disabled=inp.value.replace(/\s/g,'')!==word.replace(/\s/g,''); };
+  ok.onclick=()=>{ if(ok.disabled) return; cfHide(); ui.rgPass=to; roundSwitch(to); };
+  el.querySelector('#cf_no').onclick=cfHide; el.onclick=e=>{ if(e.target===el) cfHide(); }; }
+function roundSwitch(to){ if(to===S.round) return; const L=ROUNDS[to].label;
+  if(ui.rgPass!==to) return roundGuard(to); ui.rgPass=null;
   try{ localStorage.setItem(RKEY(S.round),JSON.stringify(roundSnap())); }catch(e){ SFX.error(); return toast('저장 공간이 부족해서 전환할 수 없어요. 먼저 기록을 내보내 주세요'); }
-  const keep=S.me, prev=S, st0=roundStored(to); S=st0||roundFresh(to,prev); S.round=to; if(!st0&&typeof checkBadges==='function'){ checkBadges(true); S.badgeEvents=[]; } refreshGroups(); if(typeof syncSlots==='function') syncSlots(); syncTotal(); S.me=(S.people||[]).some(p=>p.id===keep)?keep:((S.people||[]).find(p=>p.admin)||{}).id||null; ui.adminTab='home'; save(); SFX.fanfare(); render(); toast('<b>'+L+'</b>로 전환했어요'); }
+  const keep=S.me, prev=S, st0=roundStored(to); S=st0||roundFresh(to,prev); S.round=to; if(!st0&&typeof checkBadges==='function'){ checkBadges(true); S.badgeEvents=[]; } refreshGroups(); if(typeof syncSlots==='function') syncSlots(); syncTotal(); S.me=(S.people||[]).some(p=>p.id===keep)?keep:((S.people||[]).find(p=>p.admin)||{}).id||null; (S.roundLog=S.roundLog||[]).push({ts:Date.now(),to,by:(person(keep)||{}).name||'운영진'}); ui.adminTab='home'; save(); SFX.fanfare(); render(); toast('<b>'+L+'</b>로 전환했어요'); }
 function exportAll(){ const out={app:'시사코인 대항전',exportedAt:new Date().toISOString(),rounds:{}}; Object.keys(ROUNDS).forEach(r=>{ const x=r===S.round?roundSnap():roundStored(r); if(x) out.rounds[r]=x; });
   const dt=new Date(), fn='시사코인_워크샵기록_'+dt.getFullYear()+String(dt.getMonth()+1).padStart(2,'0')+String(dt.getDate()).padStart(2,'0')+'.json', data=JSON.stringify(out), done=()=>toast('A조·B조 기록을 파일로 내보냈어요 (사진 포함)');
   const viaLink=()=>{ const blob=new Blob([data],{type:'application/json'}), a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=fn; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },500); done(); };
