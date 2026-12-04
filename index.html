@@ -1540,6 +1540,9 @@ p.bvv{display:flex;align-items:center;justify-content:center;border-color:#444;c
 .pkstk>.pkside{grid-area:1/1;visibility:hidden}
 .pkstk>.pkside.on{visibility:visible}
 .pkstk>.pkside>.pkg:first-child{margin-top:0}
+.tli.cur .tld i{left:-1px;top:-3px;width:18px;height:18px;border:0;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#1E1E1C;box-shadow:0 3px 6px rgba(0,0,0,.18);z-index:2}
+.tli.cur .tld i:after{content:'';position:absolute;left:5.5px;top:5.5px;width:7px;height:7px;border-radius:50%;background:#fff}
+.tli.cur.meet .tld i{background:#E8505B;box-shadow:0 3px 6px rgba(232,80,91,.3)}
 </style>
 </head>
 <body>
@@ -3313,7 +3316,7 @@ function roomMove(pid){ const R=ensureRooms(), G=roomGroups(), p=person(pid), cu
    +'<button class="rmrow rmpick new" onclick="roomMoveTo(\''+pid+'\',\'new\')"><b>＋</b><span>새 방 만들기</span></button></div><button class="btn ghost full" style="margin-top:12px" onclick="roomAll(1)">뒤로</button>',1); }
 function roomMoveTo(pid,k){ const R=ensureRooms(); if(k==='new'){ const n=Object.values(R.assign).reduce((a,x)=>Math.max(a,+x.slice(1)||0),0)+1; k='r'+n; } R.assign[pid]=k; save(); SFX.select(); toast(esc(person(pid).name)+' 님 방을 옮겼어요'); roomAll(1); }
 
-const APP_VER='12-04 07:27';
+const APP_VER='12-04 10:13';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=0;
 const KEY='sisa-ws-sticker-v4';
