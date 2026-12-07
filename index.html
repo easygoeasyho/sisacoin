@@ -3381,7 +3381,7 @@ function roomMove(pid){ const R=ensureRooms(), G=roomGroups(), p=person(pid), cu
    +'<button class="rmrow rmpick new" onclick="roomMoveTo(\''+pid+'\',\'new\')"><b>＋</b><span>새 방 만들기</span></button></div><button class="btn ghost full" style="margin-top:12px" onclick="roomAll(1)">뒤로</button>',1); }
 function roomMoveTo(pid,k){ const R=ensureRooms(); if(k==='new'){ const n=Object.values(R.assign).reduce((a,x)=>Math.max(a,+x.slice(1)||0),0)+1; k='r'+n; } R.assign[pid]=k; ui.rmSel=null; save(); SFX.select(); toast(esc(person(pid).name)+' 님 방을 옮겼어요'); roomAll(1); }
 
-const APP_VER='12-07 09:32';
+const APP_VER='12-07 09:33';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=0;
 const KEY='sisa-ws-sticker-v4';
@@ -3658,7 +3658,7 @@ function regInfo(R){
   const t=team(R.team), ld=leaderOf(R.team), mk=R.dept?(R.mascot||DEPT_MASCOT[R.dept]):'';
   let h='<section class="card"><h3>정보 입력</h3>'
    +field('부서','<select onchange="setDept(this.value)"><option value="">부서를 골라주세요</option>'+DEPTS.map(d=>'<option '+(R.dept===d?'selected':'')+'>'+d+'</option>').join('')+'</select>')
-   +(mk?'<div class="match">'+'<span class="av s">'+stickerBG(1,'#FFF1C9')+'<span class="stk">'+charHTML({mascot:mk,expr:1})+'</span></span><p>'+(SPECIAL[R.dept]?'<b>'+({ceo:'대표님',lead:'그룹장',son:'윤우'}[mk]||esc(MASCOTS[mk].name))+'</b> 전용 캐릭터가 적용돼요':'<b>'+esc(MASCOTS[mk].name)+'</b>(이)가 내 캐릭터예요!')+(R.dept==='기타'?'<br><small>기타 부서는 마스코트가 랜덤으로 정해져요</small>':'')+'</p>'+(R.dept==='기타'?'<button class="mini" onclick="reroll()">'+ic('shuffle')+'다시 뽑기</button>':'')+'</div>':'')
+   +(mk?'<div class="match">'+'<span class="av s">'+stickerBG(1,'#FFF1C9')+'<span class="stk">'+charHTML({mascot:mk,expr:1})+'</span></span><p>'+(SPECIAL[R.dept]?'<b>'+({ceo:'대표님',lead:'그룹장님',son:'윤우'}[mk]||esc(MASCOTS[mk].name))+'</b> 전용 캐릭터가 적용돼요':'<b>'+esc(MASCOTS[mk].name)+'</b>(이)가 내 캐릭터예요!')+(R.dept==='기타'?'<br><small>기타 부서는 마스코트가 랜덤으로 정해져요</small>':'')+'</p>'+(R.dept==='기타'?'<button class="mini" onclick="reroll()">'+ic('shuffle')+'다시 뽑기</button>':'')+'</div>':'')
    +field('직급 <em class="opt">선택</em>','<input id="r_title" maxlength="10" placeholder="대리" value="'+esc(R.title)+'" oninput="ui.reg.title=this.value">',"'님'은 빼고 써주세요. 예: 대리, 팀장, 실장, 사원. 직급이 없으면 비워두세요.")
    +field('이름','<input id="r_name" maxlength="10" placeholder="홍길동" value="'+esc(R.name)+'" oninput="ui.reg.name=this.value">')
    +'</section><section class="card"><h3>워크샵 조</h3>'
