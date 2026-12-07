@@ -1601,6 +1601,12 @@ p.bvv{display:flex;align-items:center;justify-content:center;border-color:#444;c
 .btex{margin-top:10px;display:flex;flex-wrap:wrap;gap:5px;justify-content:center}
 .btex span{font-size:11.5px;background:#fff;border:1px dashed #D9D3C6;border-radius:99px;padding:3px 9px;color:#6B665C}
 #app{padding-top:calc(6px + env(safe-area-inset-top))}
+#app:has(> .start){padding-top:0}
+.scsw{position:absolute;right:12px;top:12px;z-index:3;cursor:pointer}
+.scene.night .scsw{background:rgba(40,44,70,.9)}
+.scene.night .scsw .kn{left:37px;background:#E8E6FF}
+.scene.night .scsw .su{color:#8C8FB0}
+.scene.night .scsw .mo{color:#3A3D63}
 </style>
 </head>
 <body>
@@ -1976,7 +1982,7 @@ function startScene(){
    +'<div class="mode m-night">'+(BG_IMG.night?'':'<div class="stars">'+starsSVG()+'</div>')+landTrack('night')+'</div>'
    +'<div class="sky-txt"><p class="sisa">SISA</p><p class="anniv">50th anniversary</p></div>'
    +paradeHTML()
-   +'<div class="place-tag"><span class="pt-d">도쿠시마 · 낮</span><span class="pt-n">고베 · 밤</span></div>'
+   +'<div class="sgsw scsw" role="button" aria-label="낮·밤 바꾸기"><b class="kn"></b><i class="su">'+ic('sun')+'</i><i class="mo">'+ic('moon')+'</i></div>'
    +'</div>';
 }
 function flipScene(e){
@@ -3396,7 +3402,7 @@ function roomMove(pid){ const R=ensureRooms(), G=roomGroups(), p=person(pid), cu
    +'<button class="rmrow rmpick new" onclick="roomMoveTo(\''+pid+'\',\'new\')"><b>＋</b><span>새 방 만들기</span></button></div><button class="btn ghost full" style="margin-top:12px" onclick="roomAll(1)">뒤로</button>',1); }
 function roomMoveTo(pid,k){ const R=ensureRooms(); if(k==='new'){ const n=Object.values(R.assign).reduce((a,x)=>Math.max(a,+x.slice(1)||0),0)+1; k='r'+n; } R.assign[pid]=k; ui.rmSel=null; save(); SFX.select(); toast(esc(person(pid).name)+' 님 방을 옮겼어요'); roomAll(1); }
 
-const APP_VER='12-07 10:00';
+const APP_VER='12-07 10:03';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=0;
 const KEY='sisa-ws-sticker-v4';
