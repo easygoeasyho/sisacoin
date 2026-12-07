@@ -1590,10 +1590,21 @@ p.bvv{display:flex;align-items:center;justify-content:center;border-color:#444;c
 .f+.note,.note.warn{margin-top:12px}
 .f .seg2{padding:3px;gap:3px;box-sizing:border-box;height:45px}
 .f .seg2 button{min-height:0;height:39px;font-size:14px}
+.btemp{text-align:center;padding:6px 4px 2px}
+.btemp .bte-i{font-size:34px;line-height:1;margin:2px 0 6px}
+.btemp>b{display:block;font-size:15px}
+.btemp>small{display:block;font-size:12.5px;color:var(--sub);margin-top:3px}
+.btsteps{display:flex;gap:6px;margin:14px 0 4px;text-align:left}
+.btsteps div{flex:1;background:#F6F3EC;border-radius:12px;padding:9px 8px}
+.btsteps i{font-style:normal;display:inline-flex;width:18px;height:18px;border-radius:50%;background:#1E1E1C;color:#fff;font-size:11px;font-weight:800;align-items:center;justify-content:center}
+.btsteps p{margin:5px 0 0;font-size:12px;line-height:1.4;color:#4A463F}
+.btex{margin-top:10px;display:flex;flex-wrap:wrap;gap:5px;justify-content:center}
+.btex span{font-size:11.5px;background:#fff;border:1px dashed #D9D3C6;border-radius:99px;padding:3px 9px;color:#6B665C}
+#app{padding-top:calc(6px + env(safe-area-inset-top))}
 </style>
 </head>
 <body>
-<div class="proto">프로토타입 · 임시 데이터로 동작해요 (실제 서버 연결 전)</div>
+
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="stk1" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="1.35" result="b"/><feComponentTransfer in="b" result="o"><feFuncA type="linear" slope="40" intercept="-1.6"/></feComponentTransfer><feFlood flood-color="#fff"/><feComposite in2="o" operator="in" result="w"/><feGaussianBlur in="o" stdDeviation="0.80" result="sb"/><feOffset in="sb" dy="0.60" result="so"/><feFlood flood-color="#28200a" flood-opacity=".16"/><feComposite in2="so" operator="in" result="sh"/><feMerge><feMergeNode in="sh"/><feMergeNode in="w"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="stk2" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="2.70" result="b"/><feComponentTransfer in="b" result="o"><feFuncA type="linear" slope="40" intercept="-1.6"/></feComponentTransfer><feFlood flood-color="#fff"/><feComposite in2="o" operator="in" result="w"/><feGaussianBlur in="o" stdDeviation="1.60" result="sb"/><feOffset in="sb" dy="1.20" result="so"/><feFlood flood-color="#28200a" flood-opacity=".16"/><feComposite in2="so" operator="in" result="sh"/><feMerge><feMergeNode in="sh"/><feMergeNode in="w"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="stk3" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="4.05" result="b"/><feComponentTransfer in="b" result="o"><feFuncA type="linear" slope="40" intercept="-1.6"/></feComponentTransfer><feFlood flood-color="#fff"/><feComposite in2="o" operator="in" result="w"/><feGaussianBlur in="o" stdDeviation="2.40" result="sb"/><feOffset in="sb" dy="1.80" result="so"/><feFlood flood-color="#28200a" flood-opacity=".16"/><feComposite in2="so" operator="in" result="sh"/><feMerge><feMergeNode in="sh"/><feMergeNode in="w"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="stk5" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="6.75" result="b"/><feComponentTransfer in="b" result="o"><feFuncA type="linear" slope="40" intercept="-1.6"/></feComponentTransfer><feFlood flood-color="#fff"/><feComposite in2="o" operator="in" result="w"/><feGaussianBlur in="o" stdDeviation="4.00" result="sb"/><feOffset in="sb" dy="3.00" result="so"/><feFlood flood-color="#28200a" flood-opacity=".16"/><feComposite in2="so" operator="in" result="sh"/><feMerge><feMergeNode in="sh"/><feMergeNode in="w"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs></svg>
 <div id="app"></div>
 <div id="layer"></div>
@@ -2787,7 +2798,7 @@ function betList(){ const m=me(), T=S.bet.topics;
      +'<div class="bt2m"><span class="bt2c">'+(t.mode==='pot'?'💰 판돈 '+(t.pt==='team'?'조당 ':'1인 ')+t.stake:'🥇 '+t.prize[0]+(t.prize[1]?' <i>·</i> 🥈 '+t.prize[1]:''))+'</span><span class="bt2c">👥 '+n+'명</span><span class="bt2sp"></span>'+(s==='open'&&t.dl?'<em>⏰ '+betLeft(t)+'</em>':'')+'</div>'
      +'<div class="bt2a'+(s==='done'?' done':my?' mine':s==='open'?' go':'')+'">'+(s==='done'?'정답 <b>'+betNum(t.ans)+t.unit+'</b>'+(wn?' · 🏆 '+wn:''):my?'내 답 <b>'+betNum(my.v)+t.unit+'</b>':s==='open'?'답하러 가기 ›':'답을 내지 않았어요')+'</div></button>'; };
   let h='<section class="card flat"><h3>🎯 베팅 주제 '+(open.length?'<span class="bgnum">'+open.length+'</span>':'')+'</h3>'
-   +(open.length?open.map(card).join(''):'<p class="sub">지금 열린 주제가 없어요. 운영진이 새 주제를 올리면 여기에 떠요.</p>')+'</section>';
+   +(open.length?open.map(card).join(''):'<div class="btemp"><div class="bte-i">🔮</div><b>지금 열린 주제가 없어요</b><small>운영진이 새 주제를 올리면 여기에 떠요</small>'+(done.length?'':'<div class="btsteps"><div><i>1</i><p>운영진이 <b>숫자로 답하는</b> 주제를 올려요</p></div><div><i>2</i><p>마감 전까지 <b>내 예상</b>을 적어요</p></div><div><i>3</i><p>정답에 <b>가장 가까운</b> 사람의 조가 코인!</p></div></div><div class="btex"><span>1일차 걸음 수는?</span><span>저녁 메뉴 개수는?</span><span>버스 도착 시각은?</span></div>')+'</div>')+'</section>';
   if(done.length) h+='<section class="card flat"><h3>📜 지난 베팅</h3>'+done.map(card).join('')+'</section>';
   return h; }
 
@@ -3385,7 +3396,7 @@ function roomMove(pid){ const R=ensureRooms(), G=roomGroups(), p=person(pid), cu
    +'<button class="rmrow rmpick new" onclick="roomMoveTo(\''+pid+'\',\'new\')"><b>＋</b><span>새 방 만들기</span></button></div><button class="btn ghost full" style="margin-top:12px" onclick="roomAll(1)">뒤로</button>',1); }
 function roomMoveTo(pid,k){ const R=ensureRooms(); if(k==='new'){ const n=Object.values(R.assign).reduce((a,x)=>Math.max(a,+x.slice(1)||0),0)+1; k='r'+n; } R.assign[pid]=k; ui.rmSel=null; save(); SFX.select(); toast(esc(person(pid).name)+' 님 방을 옮겼어요'); roomAll(1); }
 
-const APP_VER='12-07 09:48';
+const APP_VER='12-07 09:57';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=0;
 const KEY='sisa-ws-sticker-v4';
@@ -3835,7 +3846,7 @@ function mineView(){
    +(()=>{ const ls=myLogs(m.id); return '<details class="pf2log mylog"'+(ui.mlogOpen?' open':'')+' ontoggle="ui.mlogOpen=this.open"><summary>'+ic('list','sm')+' 개인 기록 <em>'+ls.length+'</em></summary>'+(ls.length?ls.map(l=>'<div class="feed">'+logIcon(l)+'<div><p>'+esc(l.reason)+'</p><small>'+ago(l.ts)+' · '+esc(label(l.to))+'</small></div><b class="plus">+'+fmt(l.amount)+'</b></div>').join(''):emptyBox('trophy','아직 기록이 없어요','게임에서 활약하면 여기에 쌓여요'))+'</details>'; })()
    +'</section><section class="card"><h3>'+ic('star','sm')+' 내 배지 <small class="hhint">누르면 얻는 방법이 보여요</small><span class="bcount">'+badgesOf(m).length+'/'+Object.keys(BADGES).length+'</span></h3>'+myBadgeShelf(m)+'</section>'
    +(m.gleader&&!ui.gopen?'<button class="card gfrow" onclick="ui.gopen=1;SFX.select();keepY(render)">'+ic('flag','sm')+'<span>우리 조 정보 수정<small>조장 메뉴 · 조 이름·구호·색깔</small></span><em>›</em></button>':'')+(m.gleader&&ui.gopen?'<section class="card adm'+(ui.mcolor&&ui.mcolor!==t.color?' dirty':'')+'" oninput="dirtyShow(this)"><h3>'+ic('flag','sm')+' 우리 조 (조장 메뉴)<button class="gfx" onclick="ui.gopen=0;SFX.select();keepY(render)">접기 ▴</button></h3>'+field('조 이름','<input id="m_gtitle" maxlength="10" value="'+esc(t.title)+'">',"'팀'은 빼고 써주세요. 앱에서는 '"+esc(t.title||'나루토')+" 팀'처럼 보여요.")+field('조 구호','<input id="m_gmotto" maxlength="30" value="'+esc(t.motto)+'">')+'<div class="f"><span>조 색깔</span>'+colorPicker(t.id,ui.mcolor&&!colorOwner(ui.mcolor,t.id)?ui.mcolor:t.color,'mine')+'<small>다른 조장이 고른 색은 고를 수 없어요. 저장하면 바뀌어요.</small></div>'+'<button class="btn primary full lsave" onclick="saveProfile()">조 정보 저장하기</button></section>':'')
-   +'<div class="actions col"><button class="btn ghost" onclick="logout()">로그아웃 (다른 사람으로 체험)</button></div>';
+   +'<div class="actions col"><button class="btn ghost" onclick="logout()">로그아웃</button></div>';
 }
 function saveProfile(){
   keepIntro(draft); const m=me();
