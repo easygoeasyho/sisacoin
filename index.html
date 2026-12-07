@@ -3381,7 +3381,7 @@ function roomMove(pid){ const R=ensureRooms(), G=roomGroups(), p=person(pid), cu
    +'<button class="rmrow rmpick new" onclick="roomMoveTo(\''+pid+'\',\'new\')"><b>＋</b><span>새 방 만들기</span></button></div><button class="btn ghost full" style="margin-top:12px" onclick="roomAll(1)">뒤로</button>',1); }
 function roomMoveTo(pid,k){ const R=ensureRooms(); if(k==='new'){ const n=Object.values(R.assign).reduce((a,x)=>Math.max(a,+x.slice(1)||0),0)+1; k='r'+n; } R.assign[pid]=k; ui.rmSel=null; save(); SFX.select(); toast(esc(person(pid).name)+' 님 방을 옮겼어요'); roomAll(1); }
 
-const APP_VER='12-07 09:33';
+const APP_VER='12-07 09:37';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=0;
 const KEY='sisa-ws-sticker-v4';
@@ -4344,7 +4344,7 @@ initBadges();
 function myBadgeShelf(p){
   const have=badgesOf(p);
   return '<div class="shelf">'+Object.keys(BADGES).map(k=>{ const b=BADGES[k], on=have.includes(k), st=on?'on':b.hidden?'hid':'off';
-    return '<button class="bslot '+st+'" onclick="badgeInfo(\''+k+'\',\''+p.id+'\')">'+medal(k,st)+'<b>'+(on||!b.hidden?b.name:'???')+'</b>'+(b.hidden&&on?'<small class="hb">히든</small>':'')+'</button>'; }).join('')+'</div>';
+    return '<button class="bslot '+st+'" onclick="badgeInfo(\''+k+'\',\''+p.id+'\')">'+medal(k,st)+'<b>'+(on||!b.hidden?b.name:'???')+'</b>'+'</button>'; }).join('')+'</div>';
 }
 /* 접속 횟수 (지박령) */
 function trackVisit(){ if(!S.me||!me()) return; const now=Date.now(); if(now-(trackVisit.t||0)<60000) return; trackVisit.t=now; S.visits=S.visits||{}; S.visits[S.me]=(S.visits[S.me]||0)+1; save(); }
