@@ -2798,7 +2798,7 @@ function betList(){ const m=me(), T=S.bet.topics;
      +'<div class="bt2m"><span class="bt2c">'+(t.mode==='pot'?'💰 판돈 '+(t.pt==='team'?'조당 ':'1인 ')+t.stake:'🥇 '+t.prize[0]+(t.prize[1]?' <i>·</i> 🥈 '+t.prize[1]:''))+'</span><span class="bt2c">👥 '+n+'명</span><span class="bt2sp"></span>'+(s==='open'&&t.dl?'<em>⏰ '+betLeft(t)+'</em>':'')+'</div>'
      +'<div class="bt2a'+(s==='done'?' done':my?' mine':s==='open'?' go':'')+'">'+(s==='done'?'정답 <b>'+betNum(t.ans)+t.unit+'</b>'+(wn?' · 🏆 '+wn:''):my?'내 답 <b>'+betNum(my.v)+t.unit+'</b>':s==='open'?'답하러 가기 ›':'답을 내지 않았어요')+'</div></button>'; };
   let h='<section class="card flat"><h3>🎯 베팅 주제 '+(open.length?'<span class="bgnum">'+open.length+'</span>':'')+'</h3>'
-   +(open.length?open.map(card).join(''):'<div class="btemp"><div class="bte-i">🔮</div><b>지금 열린 주제가 없어요</b><small>운영진이 새 주제를 올리면 여기에 떠요</small>'+(done.length?'':'<div class="btsteps"><div><i>1</i><p>운영진이 <b>숫자로 답하는</b> 주제를 올려요</p></div><div><i>2</i><p>마감 전까지 <b>내 예상</b>을 적어요</p></div><div><i>3</i><p>정답에 <b>가장 가까운</b> 사람의 조가 코인!</p></div></div><div class="btex"><span>1일차 걸음 수는?</span><span>저녁 메뉴 개수는?</span><span>버스 도착 시각은?</span></div>')+'</div>')+'</section>';
+   +(open.length?open.map(card).join(''):'<div class="btemp"><div class="bte-i">🔮</div><b>지금 열린 주제가 없어요</b><small>운영진이 새 주제를 올리면 여기에 떠요</small>'+(done.length?'':'<div class="btsteps"><div><i>1</i><p>운영진이 <b>숫자로 답하는</b> 주제를 올려요</p></div><div><i>2</i><p>마감 전까지 <b>내 예상</b>을 적어요</p></div><div><i>3</i><p>정답에 <b>가장 가까운</b> 사람의 조가 코인을 가져가요!</p></div></div><div class="btex"><span>1일차 걸음 수는?</span><span>저녁 메뉴 개수는?</span><span>버스 도착 시각은?</span></div>')+'</div>')+'</section>';
   if(done.length) h+='<section class="card flat"><h3>📜 지난 베팅</h3>'+done.map(card).join('')+'</section>';
   return h; }
 
@@ -3396,7 +3396,7 @@ function roomMove(pid){ const R=ensureRooms(), G=roomGroups(), p=person(pid), cu
    +'<button class="rmrow rmpick new" onclick="roomMoveTo(\''+pid+'\',\'new\')"><b>＋</b><span>새 방 만들기</span></button></div><button class="btn ghost full" style="margin-top:12px" onclick="roomAll(1)">뒤로</button>',1); }
 function roomMoveTo(pid,k){ const R=ensureRooms(); if(k==='new'){ const n=Object.values(R.assign).reduce((a,x)=>Math.max(a,+x.slice(1)||0),0)+1; k='r'+n; } R.assign[pid]=k; ui.rmSel=null; save(); SFX.select(); toast(esc(person(pid).name)+' 님 방을 옮겼어요'); roomAll(1); }
 
-const APP_VER='12-07 09:57';
+const APP_VER='12-07 10:00';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=0;
 const KEY='sisa-ws-sticker-v4';
