@@ -1716,6 +1716,7 @@ html.bigtxt .hbgap{max-width:calc(min(100vw, 480px) / 1.1 - 222px)}
 .plist.grpd .tgh em{margin-left:auto;font-style:normal;font-size:11px;font-weight:800;color:#fff;background:#1E1E1C;border-radius:99px;padding:2px 8px}
 .plist.grpd .tgb{padding:2px 12px 4px}
 .plist.grpd .tgb .prow:last-child{border-bottom:none}
+#fd_n.max{color:#D93A2B;font-weight:800}
 </style>
 </head>
 <body>
@@ -3512,7 +3513,7 @@ function roomMove(pid){ const R=ensureRooms(), G=roomGroups(), p=person(pid), cu
    +'<button class="rmrow rmpick new" onclick="roomMoveTo(\''+pid+'\',\'new\')"><b>＋</b><span>새 방 만들기</span></button></div><button class="btn ghost full" style="margin-top:12px" onclick="roomAll(1)">뒤로</button>',1); }
 function roomMoveTo(pid,k){ const R=ensureRooms(); if(k==='new'){ const n=Object.values(R.assign).reduce((a,x)=>Math.max(a,+x.slice(1)||0),0)+1; k='r'+n; } R.assign[pid]=k; ui.rmSel=null; save(); SFX.select(); toast(esc(person(pid).name)+' 님 방을 옮겼어요'); roomAll(1); }
 
-const APP_VER='12-08 22:44';
+const APP_VER='12-08 22:51';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=0;
 const KEY='sisa-ws-sticker-v4';
@@ -3636,6 +3637,10 @@ const SFX={
   undo:()=>tone([[700,.08,400]],'sine',.08)
 };
 document.addEventListener('click',e=>{ if(e.target.closest('button,.pcard,.trow')) SFX.tap(); },true);
+/* 글자 수 제한: 한글 조합 입력은 maxlength를 넘길 수 있어서, 넘친 글자를 잘라냄 */
+function clampLen(el){ try{ const mx=el&&el.maxLength; if(!(mx>0)||el.value.length<=mx) return false; const c=el.selectionStart; el.value=el.value.slice(0,mx); try{ el.setSelectionRange(Math.min(c,mx),Math.min(c,mx)); }catch(e){} if(!el._clampT||Date.now()-el._clampT>1500){ el._clampT=Date.now(); toast(mx+'자까지 쓸 수 있어요'); buzz(30); } return true; }catch(e){ return false; } }
+['input','compositionend'].forEach(ev=>document.addEventListener(ev,e=>{ const el=e.target; if(!el||!/^(INPUT|TEXTAREA)$/.test(el.tagName)) return; if(ev==='input'&&e.isComposing) return; if(clampLen(el)&&ev==='compositionend') el.dispatchEvent(new Event('input',{bubbles:true})); },true));
+
 function toggleMute(){ muted=!muted; try{localStorage.setItem(KEY+'-mute',muted?'1':'0');}catch(e){} if(!muted) SFX.coin(); render(); }
 
 /* ================= 데이터 ================= */
@@ -4562,7 +4567,7 @@ function feedView(){ feedSeed(); const m=me(), F=ui.ftag||'all', L=S.feed.filter
      +'</div></div>'; }).join(''):emptyBox('chat','아직 글이 없어요','첫 글을 남겨보세요!'))+'</div>';
   return h; }
 function fdKeep(){ const t=$('#fd_t'); if(t) FD.draft=t.value; }
-function fdInput(el){ FD.draft=el.value; $('#fd_n').textContent=el.value.length+'/'+FD_MAX; const pre=el.value.slice(0,el.selectionStart), mm=pre.match(/@([^\s@]{0,10})$/), box=$('#fd_sug');
+function fdInput(el){ FD.draft=el.value; const nn=$('#fd_n'); if(nn){ nn.textContent=Math.min(el.value.length,FD_MAX)+'/'+FD_MAX; nn.classList.toggle('max',el.value.length>=FD_MAX); } const pre=el.value.slice(0,el.selectionStart), mm=pre.match(/@([^\s@]{0,10})$/), box=$('#fd_sug');
   if(!mm){ box.innerHTML=''; return; } const q=mm[1], TL=TEAMS.filter(g=>!q||g.name.replace(/\s/g,'').includes(q)).slice(0,q?3:TEAMS.length), L=S.people.filter(p=>!q||p.name.includes(q)).slice(0,q?5:3);
   box.innerHTML=TL.map(g=>'<button class="fdsgt" onmousedown="event.preventDefault()" onclick="fdMentionT(\''+g.id+'\')"><i style="background:'+g.color+'">'+ic('flag','xs')+'</i><b>'+esc(g.name)+'</b><small>팀 전체</small></button>').join('')+L.map(p=>'<button onmousedown="event.preventDefault()" onclick="fdMention(\''+p.id+'\')">'+avatar(p,'xs')+'<b>'+esc(p.name)+'</b><small>'+esc(team(p.team).name)+'</small></button>').join(''); }
 function fdMention(pid){ const el=$('#fd_t'), p=person(pid); if(!el||!p) return; const c=el.selectionStart, pre=el.value.slice(0,c).replace(/@([^\s@]{0,10})$/,'@'+p.name+' '); el.value=(pre+el.value.slice(c)).slice(0,FD_MAX); el.focus(); el.setSelectionRange(pre.length,pre.length); fdInput(el); $('#fd_sug').innerHTML=''; }
