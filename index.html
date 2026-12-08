@@ -3512,7 +3512,7 @@ function roomMove(pid){ const R=ensureRooms(), G=roomGroups(), p=person(pid), cu
    +'<button class="rmrow rmpick new" onclick="roomMoveTo(\''+pid+'\',\'new\')"><b>＋</b><span>새 방 만들기</span></button></div><button class="btn ghost full" style="margin-top:12px" onclick="roomAll(1)">뒤로</button>',1); }
 function roomMoveTo(pid,k){ const R=ensureRooms(); if(k==='new'){ const n=Object.values(R.assign).reduce((a,x)=>Math.max(a,+x.slice(1)||0),0)+1; k='r'+n; } R.assign[pid]=k; ui.rmSel=null; save(); SFX.select(); toast(esc(person(pid).name)+' 님 방을 옮겼어요'); roomAll(1); }
 
-const APP_VER='12-08 22:32';
+const APP_VER='12-08 22:34';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=0;
 const KEY='sisa-ws-sticker-v4';
@@ -4480,7 +4480,7 @@ function addComment(to,byKey){
   openProfile(to,true);
 }
 function delComment(id,to){ ensureSocial(); const c0=S.comments.find(c=>c.id===id); if(!c0) return; const au=person(c0.from), mine=c0.from===(me()||{}).id;
-  if(!cf((mine?'내 댓글을 삭제할까요?':(au?au.name+'님이 쓴 댓글을 삭제할까요?':'이 댓글을 삭제할까요?'))+'\n“'+String(c0.text||'').slice(0,40)+'”\n삭제하면 되돌릴 수 없어요.',()=>delComment(id,to))) return; S.comments=S.comments.filter(c=>c.id!==id); save(); SFX.undo(); openProfile(to,true); }
+  if(!cf((mine?'내 댓글을 삭제할까요?':(au?au.name+'님이 쓴 댓글을 삭제할까요?':'이 댓글을 삭제할까요?'))+'\n“'+String(c0.text||'').slice(0,40)+(String(c0.text||'').length>40?'…':'')+'”\n삭제하면 되돌릴 수 없어요.',()=>delComment(id,to))) return; S.comments=S.comments.filter(c=>c.id!==id); save(); SFX.undo(); openProfile(to,true); }
 const BQ=[];
 function badgeToast(k){ BQ.push(k); if(!$('#bpop')) nextBadge(); }
 /* 게임 연출(보물 상자·자물쇠·도장 등) 중에는 배지 축하 창을 미뤘다가 끝나면 띄워요 */
@@ -4571,7 +4571,7 @@ function fdPick(inp){ fdKeep(); const f=inp.files&&inp.files[0]; if(!f) return; 
 function fdPost(){ const v=(($('#fd_t')||{}).value||'').trim().slice(0,FD_MAX); if(!v&&!FD.img){ toast('내용을 써주세요'); return; } ensureFeed(); S.feed.push({id:'f'+Date.now(),pid:me().id,tag:FD.tag,text:v,img:FD.img,ts:Date.now(),likes:[],cmts:[]}); FD.img=null; FD.draft=''; FD.comp=false; FD.tag='talk'; ui.ftag='all'; save(); SFX.select(); buzz([15]); render(); }
 function fdLike(id){ const x=S.feed.find(f=>f.id===id), m=me(); if(!x) return; const k=x.likes.indexOf(m.id); if(k>=0) x.likes.splice(k,1); else x.likes.push(m.id); save(); SFX.select(); keepY(render); }
 function fdCmt(id){ const x=S.feed.find(f=>f.id===id), el=$('#fdc_'+id); if(!x||!el) return; const v=el.value.trim(); if(!v) return; x.cmts.push({pid:me().id,text:v.slice(0,80),ts:Date.now()}); FD.open=null; save(); SFX.select(); keepY(render); }
-function fdDel(id){ FD.menu=null; if(!cf('이 글을 지울까요?',()=>fdDel(id))){ keepY(render); return; } S.feed=S.feed.filter(f=>f.id!==id); save(); SFX.undo(); keepY(render); }
+function fdDel(id){ FD.menu=null; const f0=(S.feed||[]).find(f=>f.id===id), au=f0&&person(f0.pid), mine=f0&&f0.pid===(me()||{}).id; if(!cf((mine?'내 글을 삭제할까요?':(au?au.name+'님이 쓴 글을 삭제할까요?':'이 글을 삭제할까요?'))+(f0&&f0.text?'\n“'+String(f0.text).slice(0,40)+(String(f0.text).length>40?'…':'')+'”':'')+'\n삭제하면 되돌릴 수 없어요.',()=>fdDel(id))){ keepY(render); return; } S.feed=S.feed.filter(f=>f.id!==id); save(); SFX.undo(); keepY(render); }
 function fdView(id){ const x=S.feed.find(f=>f.id===id); if(!x||!x.img) return; const p=person(x.pid)||{name:''}, el=document.createElement('div'); el.className='bgview'; el.onclick=e=>{ if(!e.target.closest('img')) el.remove(); };
   el.innerHTML='<div class="bvh"><i style="background:'+team(p.team).color+'"></i><div><b>'+esc(p.name)+'</b><span>'+ago(x.ts)+'</span></div><button aria-label="닫기">'+ic('x')+'</button></div><div class="bvim"><img src="'+x.img+'" alt=""></div>'+(x.text?'<p class="bvc">'+esc(x.text)+'</p>':'')+'<div style="height:24px"></div>'; document.body.appendChild(el); SFX.open(); }
 
