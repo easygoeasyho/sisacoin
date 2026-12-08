@@ -1697,6 +1697,15 @@ html:has(.start.night),body:has(.start.night),#app:has(> .start.night){backgroun
 .parade.pwalk{display:block;width:min(93%,460px);height:auto;gap:0;bottom:10px}
 .start .scene{height:max(380px,calc(100dvh - 400px))}
 .start .sky-txt{top:max(16px,calc((100dvh - 780px)*.5 + 16px))}
+.start{overflow-x:clip}
+.bq.boarding .bq-m{position:relative}
+.bq.boarding .bq-s{transform-origin:0 100%;animation:bqTear .55s cubic-bezier(.5,0,.75,.35) forwards}
+@keyframes bqTear{0%{transform:none}22%{transform:rotate(-4deg)}100%{transform:translate(46px,150px) rotate(30deg);opacity:0}}
+.bq-stamp{position:absolute;right:10px;top:68px;border:2.5px solid #D93A2B;color:#D93A2B;border-radius:9px;padding:3px 9px 4px;font-weight:900;font-size:16px;letter-spacing:1.5px;line-height:1.05;text-align:center;background:rgba(255,255,255,.55);opacity:0;transform:rotate(-12deg) scale(2.2);animation:bqStamp .26s .4s cubic-bezier(.3,1.5,.5,1) forwards;pointer-events:none}
+.bq-stamp small{display:block;font-size:8.5px;letter-spacing:.4px;font-weight:700;margin-top:1px}
+@keyframes bqStamp{to{opacity:.95;transform:rotate(-12deg) scale(1)}}
+.bq-plane{position:absolute;left:-40px;bottom:30%;z-index:6;font-style:normal;font-size:34px;color:#1E1E1C;text-shadow:0 0 0 #fff,2px 2px 0 #fff,-2px -2px 0 #fff,2px -2px 0 #fff,-2px 2px 0 #fff;animation:bqFly .7s .45s cubic-bezier(.5,0,.6,1) forwards;transform:rotate(-25deg)}
+@keyframes bqFly{to{left:110%;bottom:95%;transform:rotate(-25deg) scale(.6)}}
 </style>
 </head>
 <body>
@@ -3493,7 +3502,7 @@ function roomMove(pid){ const R=ensureRooms(), G=roomGroups(), p=person(pid), cu
    +'<button class="rmrow rmpick new" onclick="roomMoveTo(\''+pid+'\',\'new\')"><b>＋</b><span>새 방 만들기</span></button></div><button class="btn ghost full" style="margin-top:12px" onclick="roomAll(1)">뒤로</button>',1); }
 function roomMoveTo(pid,k){ const R=ensureRooms(); if(k==='new'){ const n=Object.values(R.assign).reduce((a,x)=>Math.max(a,+x.slice(1)||0),0)+1; k='r'+n; } R.assign[pid]=k; ui.rmSel=null; save(); SFX.select(); toast(esc(person(pid).name)+' 님 방을 옮겼어요'); roomAll(1); }
 
-const APP_VER='12-08 14:11';
+const APP_VER='12-08 17:57';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=0;
 const KEY='sisa-ws-sticker-v4';
@@ -3768,7 +3777,7 @@ function startView(){
    +'<div class="bq-t"><small>FLIGHT</small>시사코인 <span>대항전</span></div>'
    +'<div class="bq-f"><div><small>DATE</small><b>'+(d0.getMonth()+1)+'.'+d0.getDate()+'–'+(d1.getMonth()+1)+'.'+d1.getDate()+'</b></div><div><small>ROUND</small><b>'+esc(RD.label)+'</b></div><div><small>PAX</small><b>'+n+'명</b></div></div>'
    +'</div><div class="bq-s"><small>GATE</small><b>50</b><small class="sn">SINCE 1977</small><div class="bq-bc">'+bars+'</div></div></div>'
-   +'<div class="start-btns"><button class="btn primary" onclick="regGo(1)">탑승하기 ✈</button><button class="btn ghost" onclick="ui.reg.step=\'re\';render()">이미 등록했어요</button></div>'
+   +'<div class="start-btns"><button class="btn primary" onclick="boardGo(this)">탑승하기 ✈</button><button class="btn ghost" onclick="ui.reg.step=\'re\';render()">이미 등록했어요</button></div>'
    +'<div class="demo2">체험용 <button onclick="quick(\'p0\')">운영진</button><button onclick="quick(\'ceo\')">대표님</button><button onclick="quick(\'random\')">참가자</button></div></div>';
 }
 function field(label,inner,hint){ return '<label class="f"><span>'+label+'</span>'+inner+(hint?'<small>'+hint+'</small>':'')+'</label>'; }
@@ -4289,6 +4298,20 @@ function cfHide(){ const x=document.getElementById('cfbox'); if(x) x.remove(); }
 function askText(title,val,cb,max){ cfHide(); const el=document.createElement('div'); el.id='cfbox'; el.innerHTML='<div class="cfcard"><p><b>'+esc(title)+'</b></p><input id="cf_in" maxlength="'+(max||30)+'" value="'+esc(val||'')+'"><div class="cfbt"><button class="btn ghost" id="cf_no">취소</button><button class="btn primary" id="cf_ok">저장</button></div></div>'; document.body.appendChild(el);
   const inp=el.querySelector('#cf_in'); setTimeout(()=>{ inp.focus(); inp.select(); },50); const ok=()=>{ const v=inp.value; cfHide(); cb(v); };
   el.querySelector('#cf_no').onclick=cfHide; el.querySelector('#cf_ok').onclick=ok; inp.onkeydown=e=>{ if(e.key==='Enter') ok(); }; el.onclick=e=>{ if(e.target===el) cfHide(); }; }
+
+/* --- 탑승 연출: 화면 장식만, 1.1초 뒤 기존 regGo(1) 호출 --- */
+function boardGo(btn){ if(window._boarding) return;
+  const bq=document.querySelector('.start .bq'), sc=document.querySelector('.start .scene');
+  let reduce=false; try{ reduce=matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
+  if(!bq||reduce){ regGo(1); return; }
+  window._boarding=1;
+  const done=()=>{ if(window._boarding!==1) return; window._boarding=0; regGo(1); };
+  try{ if(btn) btn.style.transform='scale(.97)';
+    const m=bq.querySelector('.bq-m'); if(m) m.insertAdjacentHTML('beforeend','<div class="bq-stamp">BOARDED<small>2027.03.'+(((S.round||'A')==='B')?'21':'14')+' · ICN</small></div>');
+    if(sc) sc.insertAdjacentHTML('beforeend','<i class="bq-plane">✈</i>');
+    bq.classList.add('boarding');
+  }catch(e){}
+  setTimeout(done,1150); }
 
 /* ================= 개인 코인 · 하트 · 댓글 · 배지 ================= */
 const BADGE_RULE={champ:300,ace:100,warm:30,cmt:10,star:30};
