@@ -1639,20 +1639,23 @@ p.bvv{display:flex;align-items:center;justify-content:center;border-color:#444;c
 .bp-vs{position:absolute;right:-2px;bottom:10px;transform:rotate(-9deg);border:2.5px solid #C8414B;border-radius:10px;padding:5px 10px 4px;text-align:center;color:#C8414B;opacity:.88;box-shadow:inset 0 0 0 2px #fff,inset 0 0 0 3.5px #C8414B;mix-blend-mode:multiply;-webkit-mask-image:radial-gradient(circle at 30% 40%,#000 55%,rgba(0,0,0,.75) 70%,#000 85%)}
 .bp-vs small{display:block;font-size:8.5px;font-weight:800;letter-spacing:1.2px}
 .bp-vs p{margin:2px 0;font-size:12px;font-weight:800;line-height:1.3}
-html:has(.start.day),body:has(.start.day),#app:has(> .start.day){background:#F4DEB1}
-html:has(.start.night),body:has(.start.night),#app:has(> .start.night){background:#645883}
+html:has(.start.day),body:has(.start.day),#app:has(> .start.day){background:#F1DBAE}
+html:has(.start.night),body:has(.start.night),#app:has(> .start.night){background:#61567F}
 .start{min-height:100vh;box-sizing:border-box;transition:background .5s}
-.start.day{background:#F4DEB1}.start.night{background:#645883}
+.start.day{background:#F1DBAE}.start.night{background:#61567F}
 .start .scene{margin-bottom:0}
 .start .bp{margin-top:6px;box-shadow:0 10px 24px rgba(60,40,10,.22)}
-.start .bp-cut:before,.start .bp-cut:after{background:#F4DEB1;transition:background .5s}
-.start.night .bp-cut:before,.start.night .bp-cut:after{background:#645883}
+.start .bp-cut:before,.start .bp-cut:after{background:#F1DBAE;transition:background .5s}
+.start.night .bp-cut:before,.start.night .bp-cut:after{background:#61567F}
 .start.night .bp{box-shadow:0 10px 26px rgba(10,5,30,.45)}
 .start .btn.ghost{background:rgba(255,255,255,.55)}
 .start.night .btn.ghost{background:rgba(255,255,255,.16);color:#fff}
 .start.night .btn.primary{background:#FFD84D;color:#1E1E1C}
 .start.night .demo2,.start.night .demo2 button{color:#D9D3EE}
 .start.day .demo2,.start.day .demo2 button{color:#8A7652}
+.start .scene:after{content:"";position:absolute;left:0;right:0;bottom:0;height:18px;z-index:3;pointer-events:none;background:linear-gradient(rgba(241,219,174,0),#F1DBAE);transition:opacity .5s}
+.start .scene:before{content:"";position:absolute;left:0;right:0;bottom:0;height:18px;z-index:3;pointer-events:none;background:linear-gradient(rgba(97,86,127,0),#61567F);opacity:0;transition:opacity .5s}
+.start.night .scene:after{opacity:0}.start.night .scene:before{opacity:1}
 </style>
 </head>
 <body>
@@ -3449,7 +3452,7 @@ function roomMove(pid){ const R=ensureRooms(), G=roomGroups(), p=person(pid), cu
    +'<button class="rmrow rmpick new" onclick="roomMoveTo(\''+pid+'\',\'new\')"><b>＋</b><span>새 방 만들기</span></button></div><button class="btn ghost full" style="margin-top:12px" onclick="roomAll(1)">뒤로</button>',1); }
 function roomMoveTo(pid,k){ const R=ensureRooms(); if(k==='new'){ const n=Object.values(R.assign).reduce((a,x)=>Math.max(a,+x.slice(1)||0),0)+1; k='r'+n; } R.assign[pid]=k; ui.rmSel=null; save(); SFX.select(); toast(esc(person(pid).name)+' 님 방을 옮겼어요'); roomAll(1); }
 
-const APP_VER='12-08 11:51';
+const APP_VER='12-08 11:53';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=0;
 const KEY='sisa-ws-sticker-v4';
