@@ -1687,7 +1687,6 @@ html:has(.start.night),body:has(.start.night),#app:has(> .start.night){backgroun
 .track{animation-direction:reverse!important}
 .sky-txt .anniv{font-size:19px}
 .sky-txt .anniv{text-shadow:2.5px 0px 0 #FFF8E7,-2.5px 0px 0 #FFF8E7,0px 2.5px 0 #FFF8E7,0px -2.5px 0 #FFF8E7,1.8px 1.8px 0 #FFF8E7,-1.8px 1.8px 0 #FFF8E7,1.8px -1.8px 0 #FFF8E7,-1.8px -1.8px 0 #FFF8E7}
-.scene:not(.night) .sisa{filter:drop-shadow(2.5px 0 0 #FFF8E7) drop-shadow(-2.5px 0 0 #FFF8E7) drop-shadow(0 2.5px 0 #FFF8E7) drop-shadow(0 -2.5px 0 #FFF8E7)}
 .night .sky-txt .anniv{text-shadow:2.5px 0px 0 #16214F,-2.5px 0px 0 #16214F,0px 2.5px 0 #16214F,0px -2.5px 0 #16214F,1.8px 1.8px 0 #16214F,-1.8px 1.8px 0 #16214F,1.8px -1.8px 0 #16214F,-1.8px -1.8px 0 #16214F}
 .sky-txt .anniv.slg{font-size:min(24px,5.9vw);font-weight:700;margin-top:6px;transform:rotate(-4deg);white-space:nowrap}
 .sky-txt .slg b{font-weight:700;color:#E89B00}
@@ -3492,7 +3491,7 @@ function roomMove(pid){ const R=ensureRooms(), G=roomGroups(), p=person(pid), cu
    +'<button class="rmrow rmpick new" onclick="roomMoveTo(\''+pid+'\',\'new\')"><b>＋</b><span>새 방 만들기</span></button></div><button class="btn ghost full" style="margin-top:12px" onclick="roomAll(1)">뒤로</button>',1); }
 function roomMoveTo(pid,k){ const R=ensureRooms(); if(k==='new'){ const n=Object.values(R.assign).reduce((a,x)=>Math.max(a,+x.slice(1)||0),0)+1; k='r'+n; } R.assign[pid]=k; ui.rmSel=null; save(); SFX.select(); toast(esc(person(pid).name)+' 님 방을 옮겼어요'); roomAll(1); }
 
-const APP_VER='12-08 14:05';
+const APP_VER='12-08 14:06';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=0;
 const KEY='sisa-ws-sticker-v4';
