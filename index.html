@@ -3502,7 +3502,7 @@ function roomMove(pid){ const R=ensureRooms(), G=roomGroups(), p=person(pid), cu
    +'<button class="rmrow rmpick new" onclick="roomMoveTo(\''+pid+'\',\'new\')"><b>＋</b><span>새 방 만들기</span></button></div><button class="btn ghost full" style="margin-top:12px" onclick="roomAll(1)">뒤로</button>',1); }
 function roomMoveTo(pid,k){ const R=ensureRooms(); if(k==='new'){ const n=Object.values(R.assign).reduce((a,x)=>Math.max(a,+x.slice(1)||0),0)+1; k='r'+n; } R.assign[pid]=k; ui.rmSel=null; save(); SFX.select(); toast(esc(person(pid).name)+' 님 방을 옮겼어요'); roomAll(1); }
 
-const APP_VER='12-08 17:57';
+const APP_VER='12-08 18:03';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=0;
 const KEY='sisa-ws-sticker-v4';
@@ -3582,6 +3582,37 @@ function thud(){ if(muted) return;
     const n=AC.sampleRate*.08, buf=AC.createBuffer(1,n,AC.sampleRate), d=buf.getChannelData(0); for(let i=0;i<n;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);
     const s=AC.createBufferSource(), f=AC.createBiquadFilter(), ng=AC.createGain(); s.buffer=buf; f.type='lowpass'; f.frequency.value=900; ng.gain.value=.55; s.connect(f).connect(ng).connect(out); s.start(t);
   }catch(e){} }
+/* 탑승권 절취선 뜯는 소리: 미싱 구멍이 하나씩 끊기는 짧은 '틱틱틱' + 종이 결 */
+function sfxTearOn(ctx,t0){ const out=ctx.createGain(); out.gain.value=.9; out.connect(ctx.destination);
+  const nb=(len,pow)=>{ const n=Math.max(1,Math.floor(ctx.sampleRate*len)), b=ctx.createBuffer(1,n,ctx.sampleRate), d=b.getChannelData(0); for(let i=0;i<n;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/n,pow); return b; };
+  /* 배경 종이 결: 고역 노이즈가 살짝 깔림 */
+  const bed=ctx.createBufferSource(), bf=ctx.createBiquadFilter(), bg=ctx.createGain(); bed.buffer=nb(.46,.6); bf.type='bandpass'; bf.frequency.value=3200; bf.Q.value=.7;
+  bg.gain.setValueAtTime(0.0001,t0); bg.gain.exponentialRampToValueAtTime(.16,t0+.05); bg.gain.setValueAtTime(.16,t0+.36); bg.gain.exponentialRampToValueAtTime(0.0001,t0+.46);
+  bed.connect(bf).connect(bg).connect(out); bed.start(t0);
+  /* 구멍 사이가 끊기는 클릭: 처음엔 천천히, 점점 빨라짐 */
+  let t=t0+.01, gap=.042;
+  for(let k=0;k<15;k++){ const s=ctx.createBufferSource(), f=ctx.createBiquadFilter(), g=ctx.createGain();
+    s.buffer=nb(.012+Math.random()*.006,2.2); f.type='bandpass'; f.frequency.value=1900+Math.random()*2200; f.Q.value=1.4;
+    g.gain.value=(.5+Math.random()*.35)*(k<2?.8:1); s.connect(f).connect(g).connect(out); s.start(t);
+    t+=gap*(.85+Math.random()*.3); gap=Math.max(.019,gap*.9); }
+  /* 마지막에 툭 떨어지는 소리 */
+  const e=ctx.createBufferSource(), ef=ctx.createBiquadFilter(), eg=ctx.createGain(); e.buffer=nb(.05,3); ef.type='bandpass'; ef.frequency.value=1300; ef.Q.value=.9; eg.gain.value=.55; e.connect(ef).connect(eg).connect(out); e.start(t+.01); }
+/* 도장 '쾅': 손바닥으로 누르는 무게감 + 책상 울림 + 고무 눌림 */
+function sfxStampOn(ctx,t){ const out=ctx.createGain(); out.gain.value=.78; out.connect(ctx.destination);
+  const comp=ctx.createDynamicsCompressor(); comp.threshold.value=-14; comp.ratio.value=4; comp.connect(out);
+  const nb=(len,pow)=>{ const n=Math.floor(ctx.sampleRate*len), b=ctx.createBuffer(1,n,ctx.sampleRate), d=b.getChannelData(0); for(let i=0;i<n;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/n,pow); return b; };
+  /* 깊은 몸통: 95Hz → 34Hz */
+  const o=ctx.createOscillator(), g=ctx.createGain(); o.type='sine'; o.frequency.setValueAtTime(95,t); o.frequency.exponentialRampToValueAtTime(34,t+.38);
+  g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(1,t+.006); g.gain.exponentialRampToValueAtTime(0.0001,t+.55); o.connect(g).connect(comp); o.start(t); o.stop(t+.6);
+  /* 책상 나무 울림: 짧은 공명 */
+  const o2=ctx.createOscillator(), g2=ctx.createGain(); o2.type='triangle'; o2.frequency.setValueAtTime(210,t); o2.frequency.exponentialRampToValueAtTime(150,t+.12);
+  g2.gain.setValueAtTime(0.0001,t); g2.gain.exponentialRampToValueAtTime(.35,t+.004); g2.gain.exponentialRampToValueAtTime(0.0001,t+.16); o2.connect(g2).connect(comp); o2.start(t); o2.stop(t+.2);
+  /* 부딪히는 '탁' 어택 */
+  const s=ctx.createBufferSource(), f=ctx.createBiquadFilter(), sg=ctx.createGain(); s.buffer=nb(.07,4); f.type='lowpass'; f.frequency.value=1600; sg.gain.value=.9; s.connect(f).connect(sg).connect(comp); s.start(t);
+  /* 고무가 종이에 눌리는 '풉' */
+  const s2=ctx.createBufferSource(), f2=ctx.createBiquadFilter(), g3=ctx.createGain(); s2.buffer=nb(.12,1.5); f2.type='bandpass'; f2.frequency.value=480; f2.Q.value=1.2;
+  g3.gain.setValueAtTime(0.0001,t+.01); g3.gain.exponentialRampToValueAtTime(.4,t+.03); g3.gain.exponentialRampToValueAtTime(0.0001,t+.14); s2.connect(f2).connect(g3).connect(comp); s2.start(t+.01); }
+function sfxAt(fn,delay){ if(muted) return; try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended') AC.resume(); fn(AC,AC.currentTime+(delay||0)); }catch(e){} }
 function buzz(p){ try{ if(navigator.vibrate) navigator.vibrate(p); }catch(e){} }
 const SFX={
   tap:()=>tone([[520,.06,620]],'sine',.06),
@@ -4310,6 +4341,7 @@ function boardGo(btn){ if(window._boarding) return;
     const m=bq.querySelector('.bq-m'); if(m) m.insertAdjacentHTML('beforeend','<div class="bq-stamp">BOARDED<small>2027.03.'+(((S.round||'A')==='B')?'21':'14')+' · ICN</small></div>');
     if(sc) sc.insertAdjacentHTML('beforeend','<i class="bq-plane">✈</i>');
     bq.classList.add('boarding');
+    sfxAt(sfxTearOn,0); sfxAt(sfxStampOn,.56); setTimeout(()=>buzz(30),560);
   }catch(e){}
   setTimeout(done,1150); }
 
