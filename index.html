@@ -1708,6 +1708,14 @@ html:has(.start.night),body:has(.start.night),#app:has(> .start.night){backgroun
 @keyframes bqFly{to{left:110%;bottom:95%;transform:rotate(-25deg) scale(.6)}}
 .hbgap{max-width:calc(min(100vw, 480px) - 222px);word-break:keep-all}
 html.bigtxt .hbgap{max-width:calc(min(100vw, 480px) / 1.1 - 222px)}
+.plist.grpd{background:transparent;padding:0;box-shadow:none;display:flex;flex-direction:column;gap:12px}
+.plist.grpd .tg{background:#fff;border-radius:18px;overflow:hidden}
+.plist.grpd .tgh{display:flex;align-items:center;gap:8px;padding:11px 16px;background:color-mix(in srgb,var(--hc) 38%,#fff)}
+.plist.grpd .tgh b{font-size:15px;font-weight:900;color:#2A2723}
+.plist.grpd .tgh span{font-size:12px;font-weight:700;color:#6A655A}
+.plist.grpd .tgh em{margin-left:auto;font-style:normal;font-size:11px;font-weight:800;color:#fff;background:#1E1E1C;border-radius:99px;padding:2px 8px}
+.plist.grpd .tgb{padding:2px 12px 4px}
+.plist.grpd .tgb .prow:last-child{border-bottom:none}
 </style>
 </head>
 <body>
@@ -3504,7 +3512,7 @@ function roomMove(pid){ const R=ensureRooms(), G=roomGroups(), p=person(pid), cu
    +'<button class="rmrow rmpick new" onclick="roomMoveTo(\''+pid+'\',\'new\')"><b>＋</b><span>새 방 만들기</span></button></div><button class="btn ghost full" style="margin-top:12px" onclick="roomAll(1)">뒤로</button>',1); }
 function roomMoveTo(pid,k){ const R=ensureRooms(); if(k==='new'){ const n=Object.values(R.assign).reduce((a,x)=>Math.max(a,+x.slice(1)||0),0)+1; k='r'+n; } R.assign[pid]=k; ui.rmSel=null; save(); SFX.select(); toast(esc(person(pid).name)+' 님 방을 옮겼어요'); roomAll(1); }
 
-const APP_VER='12-08 22:20';
+const APP_VER='12-08 22:32';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=0;
 const KEY='sisa-ws-sticker-v4';
@@ -3972,10 +3980,10 @@ function peopleList(){
   h+='<div class="filter"><button class="fchip tc '+(ui.filter===myT?'on':'')+'" style="--hc:'+team(myT).color+'" onclick="setFilter(\''+myT+'\')">우리 조</button><button class="fchip '+(ui.filter==='all'?'on':'')+'" onclick="setFilter(\'all\')">전체 '+S.people.length+'</button>'+TEAMS.concat(myT==='staff'?[]:[STAFF]).filter(t=>t.id!==myT).map(t=>'<button class="fchip tc '+(ui.filter===t.id?'on':'')+'" style="--hc:'+t.color+'" onclick="setFilter(\''+t.id+'\')">'+esc(t.name)+'</button>').join('')+'</div>';
   const SL={name:['이름순',''],heart:['하트순',ic('heart','sm')],badge:['배지순','🏅'],coin:['코인순','<img src="'+COIN3D+'" alt="">']};
   h=h.replace('<div class="search">','<div class="srow"><div class="search">').replace('reSearch()"></div>','reSearch()"></div><div class="psort"><button class="pso'+(met?' on':'')+'" onclick="event.stopPropagation();ui.sortOpen=!ui.sortOpen;render()">'+SL[SO][1]+'<b>'+SL[SO][0]+'</b>▾</button>'+(ui.sortOpen?'<div class="psm">'+Object.keys(SL).map(k=>'<button class="'+(SO===k?'on':'')+'" onclick="ui.sort=\''+k+'\';ui.sortOpen=0;SFX.select();render()">'+SL[k][1]+SL[k][0]+'</button>').join('')+'</div>':'')+'</div></div>');
-  let lastT=null; const grp=!met&&ui.filter==='all'&&!ui.q;
-  h+='<div class="plist'+(met?' ranked s-'+SO:'')+'">'+ps.map(p=>{ const bs=badgesOf(p), MAXB=3, e=earned(p.id), hr=heartsRecv(p.id); const gh=grp&&p.team!==lastT?(lastT=p.team,'<p class="pgrp"><u style="--hc:'+team(p.team).color+'">'+esc(team(p.team).name)+'</u>'+(p.team===myT?' <em>우리 조</em>':'')+'</p>'):'';
+  let lastT=null; const grp=!met&&ui.filter==='all'&&!ui.q; const tcnt={}; ps.forEach(x=>tcnt[x.team]=(tcnt[x.team]||0)+1);
+  h+='<div class="plist'+(met?' ranked s-'+SO:'')+(grp?' grpd':'')+'">'+ps.map(p=>{ const bs=badgesOf(p), MAXB=3, e=earned(p.id), hr=heartsRecv(p.id); const gh=grp&&p.team!==lastT?((lastT!==null?'</div></section>':'')+(lastT=p.team,'<section class="tg" style="--hc:'+team(p.team).color+'"><header class="tgh"><b>'+esc(team(p.team).name)+'</b><span>'+tcnt[p.team]+'명</span>'+(p.team===myT?'<em>우리 조</em>':'')+'</header><div class="tgb">')):'';
     return gh+'<button class="prow'+(p._rk&&p._rk<=3?' top'+p._rk:'')+'" onclick="openProfile(\''+p.id+'\')">'+(met?'<span class="prk">'+(p._rk||'-')+'</span>':'')+avatar(p,'m')+'<span class="pi"><b>'+esc(p.name)+(p.title?' <i>'+esc(p.title)+'</i>':'')+'</b><small>'+((grp||ui.filter!=='all')&&!SPECIAL[p.dept]?esc(p.dept):(SPECIAL[p.dept]?'':esc(p.dept)+' · ')+esc(team(p.team).name))+'</small></span>'
-     +'<span class="pr">'+((()=>{ const cm=(S.comments||[]).filter(c=>c.to===p.id).length, it=[]; if(hr>0) it.push('<span class="ps-h'+(SO==='heart'?' on':'')+'">'+ic('heart','xs')+fmt(hr)+'</span>'); if(cm>0) it.push('<span class="ps-c">'+ic('chat','xs')+fmt(cm)+'</span>'); if(e>0) it.push('<span class="ps-k'+(SO==='coin'?' on':'')+'"><img src="'+COIN3D+'" alt="">'+fmt(e)+'</span>'); return it.length?'<span class="pst">'+it.join('')+'</span>':''; })())+(bs.length?'<span class="pbs">'+bs.slice(0,MAXB).map(k=>'<span class="bdmini" title="'+BADGES[k].name+'">'+medal(k,'on tiny')+'</span>').join('')+(bs.length>MAXB?'<em>+'+(bs.length-MAXB)+'</em>':'')+'</span>':'')+'</span></button>'; }).join('')+'</div>';
+     +'<span class="pr">'+((()=>{ const cm=(S.comments||[]).filter(c=>c.to===p.id).length, it=[]; if(hr>0) it.push('<span class="ps-h'+(SO==='heart'?' on':'')+'">'+ic('heart','xs')+fmt(hr)+'</span>'); if(cm>0) it.push('<span class="ps-c">'+ic('chat','xs')+fmt(cm)+'</span>'); if(e>0) it.push('<span class="ps-k'+(SO==='coin'?' on':'')+'"><img src="'+COIN3D+'" alt="">'+fmt(e)+'</span>'); return it.length?'<span class="pst">'+it.join('')+'</span>':''; })())+(bs.length?'<span class="pbs">'+bs.slice(0,MAXB).map(k=>'<span class="bdmini" title="'+BADGES[k].name+'">'+medal(k,'on tiny')+'</span>').join('')+(bs.length>MAXB?'<em>+'+(bs.length-MAXB)+'</em>':'')+'</span>':'')+'</span></button>'; }).join('')+(grp&&lastT!==null?'</div></section>':'')+'</div>';
   if(!ps.length) h+='<p class="sub center">찾는 사람이 없어요</p>';
   return h;
 }
@@ -4471,7 +4479,8 @@ function addComment(to,byKey){
   ensureSocial(); S.comments.push({id:'c'+Date.now(),from:me().id,to,text:t.slice(0,120),ts:Date.now()}); save(); SFX.select();
   openProfile(to,true);
 }
-function delComment(id,to){ ensureSocial(); S.comments=S.comments.filter(c=>c.id!==id); save(); SFX.undo(); openProfile(to,true); }
+function delComment(id,to){ ensureSocial(); const c0=S.comments.find(c=>c.id===id); if(!c0) return; const au=person(c0.from), mine=c0.from===(me()||{}).id;
+  if(!cf((mine?'내 댓글을 삭제할까요?':(au?au.name+'님이 쓴 댓글을 삭제할까요?':'이 댓글을 삭제할까요?'))+'\n“'+String(c0.text||'').slice(0,40)+'”\n삭제하면 되돌릴 수 없어요.',()=>delComment(id,to))) return; S.comments=S.comments.filter(c=>c.id!==id); save(); SFX.undo(); openProfile(to,true); }
 const BQ=[];
 function badgeToast(k){ BQ.push(k); if(!$('#bpop')) nextBadge(); }
 /* 게임 연출(보물 상자·자물쇠·도장 등) 중에는 배지 축하 창을 미뤘다가 끝나면 띄워요 */
