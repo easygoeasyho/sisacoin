@@ -1680,6 +1680,7 @@ html:has(.start.night),body:has(.start.night),#app:has(> .start.night){backgroun
 .bq-f>div{flex:1}
 .bq-f small{display:block;font-size:9px;font-weight:800;letter-spacing:1.3px;color:#A8A397}
 .bq-f b{font-size:13px;font-weight:800}
+.bq-h,.bq-h b,.bq-h span,.bq-t small,.bq-f small,.bq-s small,.bq-s .sn{font-weight:500!important;letter-spacing:0!important}
 </style>
 </head>
 <body>
@@ -3476,7 +3477,7 @@ function roomMove(pid){ const R=ensureRooms(), G=roomGroups(), p=person(pid), cu
    +'<button class="rmrow rmpick new" onclick="roomMoveTo(\''+pid+'\',\'new\')"><b>＋</b><span>새 방 만들기</span></button></div><button class="btn ghost full" style="margin-top:12px" onclick="roomAll(1)">뒤로</button>',1); }
 function roomMoveTo(pid,k){ const R=ensureRooms(); if(k==='new'){ const n=Object.values(R.assign).reduce((a,x)=>Math.max(a,+x.slice(1)||0),0)+1; k='r'+n; } R.assign[pid]=k; ui.rmSel=null; save(); SFX.select(); toast(esc(person(pid).name)+' 님 방을 옮겼어요'); roomAll(1); }
 
-const APP_VER='12-08 12:03';
+const APP_VER='12-08 12:06';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=0;
 const KEY='sisa-ws-sticker-v4';
