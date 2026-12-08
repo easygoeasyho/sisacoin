@@ -1685,6 +1685,8 @@ html:has(.start.night),body:has(.start.night),#app:has(> .start.night){backgroun
 .bq-rt small{display:block;line-height:1.2;margin-top:1px}
 .bq-rt+.bq-t{margin-top:9px}
 .track{animation-direction:reverse!important}
+.sky-txt .anniv{font-size:24px}
+.sky-txt .anniv.slg{font-size:21px;margin-top:5px}
 </style>
 </head>
 <body>
@@ -2058,7 +2060,7 @@ function startScene(){
   return '<div class="scene '+sceneMode+'" onclick="flipScene(event)">'
    +'<div class="mode m-day">'+(BG_IMG.day?'':'<div class="track clouds"><div>'+cloudsSVG()+'</div><div>'+cloudsSVG()+'</div></div>')+landTrack('day')+'</div>'
    +'<div class="mode m-night">'+(BG_IMG.night?'':'<div class="stars">'+starsSVG()+'</div>')+landTrack('night')+'</div>'
-   +'<div class="sky-txt"><p class="sisa">SISA</p><p class="anniv">50th anniversary</p></div>'
+   +'<div class="sky-txt"><p class="sisa">SISA</p><p class="anniv">50th anniversary</p><p class="anniv slg">Fifty of Gold, Fifty More Bold</p></div>'
    +paradeHTML()
    +'<div class="sgsw scsw" role="button" aria-label="낮·밤 바꾸기"><b class="kn"></b><i class="su">'+ic('sun')+'</i><i class="mo">'+ic('moon')+'</i></div>'
    +'</div>';
@@ -3481,7 +3483,7 @@ function roomMove(pid){ const R=ensureRooms(), G=roomGroups(), p=person(pid), cu
    +'<button class="rmrow rmpick new" onclick="roomMoveTo(\''+pid+'\',\'new\')"><b>＋</b><span>새 방 만들기</span></button></div><button class="btn ghost full" style="margin-top:12px" onclick="roomAll(1)">뒤로</button>',1); }
 function roomMoveTo(pid,k){ const R=ensureRooms(); if(k==='new'){ const n=Object.values(R.assign).reduce((a,x)=>Math.max(a,+x.slice(1)||0),0)+1; k='r'+n; } R.assign[pid]=k; ui.rmSel=null; save(); SFX.select(); toast(esc(person(pid).name)+' 님 방을 옮겼어요'); roomAll(1); }
 
-const APP_VER='12-08 12:11';
+const APP_VER='12-08 12:19';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=0;
 const KEY='sisa-ws-sticker-v4';
