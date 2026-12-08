@@ -1633,6 +1633,12 @@ p.bvv{display:flex;align-items:center;justify-content:center;border-color:#444;c
 .bp-bc i{background:#1E1E1C;height:100%}
 .demo2{text-align:center;font-size:11.5px;color:#A8A397;margin-top:6px}
 .demo2 button{background:none;font-size:11.5px;color:#8A8477;text-decoration:underline;text-underline-offset:3px;margin:0 5px;padding:4px 2px}
+.bp-fl{position:relative}
+.bp-g{width:58%}
+.bp-g b.g50{font-size:20px;line-height:1.1}
+.bp-vs{position:absolute;right:-2px;bottom:10px;transform:rotate(-9deg);border:2.5px solid #C8414B;border-radius:10px;padding:5px 10px 4px;text-align:center;color:#C8414B;opacity:.88;box-shadow:inset 0 0 0 2px #fff,inset 0 0 0 3.5px #C8414B;mix-blend-mode:multiply;-webkit-mask-image:radial-gradient(circle at 30% 40%,#000 55%,rgba(0,0,0,.75) 70%,#000 85%)}
+.bp-vs small{display:block;font-size:8.5px;font-weight:800;letter-spacing:1.2px}
+.bp-vs p{margin:2px 0;font-size:12px;font-weight:800;line-height:1.3}
 </style>
 </head>
 <body>
@@ -3428,7 +3434,7 @@ function roomMove(pid){ const R=ensureRooms(), G=roomGroups(), p=person(pid), cu
    +'<button class="rmrow rmpick new" onclick="roomMoveTo(\''+pid+'\',\'new\')"><b>＋</b><span>새 방 만들기</span></button></div><button class="btn ghost full" style="margin-top:12px" onclick="roomAll(1)">뒤로</button>',1); }
 function roomMoveTo(pid,k){ const R=ensureRooms(); if(k==='new'){ const n=Object.values(R.assign).reduce((a,x)=>Math.max(a,+x.slice(1)||0),0)+1; k='r'+n; } R.assign[pid]=k; ui.rmSel=null; save(); SFX.select(); toast(esc(person(pid).name)+' 님 방을 옮겼어요'); roomAll(1); }
 
-const APP_VER='12-08 11:42';
+const APP_VER='12-08 11:45';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=0;
 const KEY='sisa-ws-sticker-v4';
@@ -3701,8 +3707,8 @@ function startView(){
    +'<div class="bp-h"><span>BOARDING PASS</span><span>SISA 50TH</span></div>'
    +'<div class="bp-rt"><div><b>ICN</b><small>인천</small></div><div class="bp-pl"><i></i>✈<i></i></div><div class="r"><b>TKS·UKB</b><small>도쿠시마 &amp; 고베</small></div></div>'
    +'<div class="bp-fl"><div class="bp-k">FLIGHT</div><div class="bp-t">시사코인 <span>대항전</span></div>'
-   +'<div class="bp-g"><div><div class="bp-k">GATE</div><b>조별 대항</b></div><div><div class="bp-k">GOAL</div><b>1등</b></div><div><div class="bp-k">CLASS</div><b>SISA</b></div></div>'
-   +'<p class="bp-m">조별로 코인을 모아 1등에 도전하세요!</p></div>'
+   +'<div class="bp-g"><div><div class="bp-k">GATE</div><b class="g50">50</b></div><div><div class="bp-k">SINCE</div><b>1977</b></div></div>'
+   +'<div class="bp-vs"><small>SISA · 2027.03</small><p>조별로 코인을 모아<br>1등에 도전하세요!</p><small>★ APPROVED ★</small></div></div>'
    +'<div class="bp-cut"></div>'
    +'<div class="bp-f"><div><div class="bp-k">날짜</div><b>'+(d0.getMonth()+1)+'.'+d0.getDate()+' – '+(d1.getMonth()+1)+'.'+d1.getDate()+'</b></div><div><div class="bp-k">차수</div><b>'+esc(RD.label)+'</b></div><div><div class="bp-k">총 인원</div><b>'+n+'명</b></div></div>'
    +'<div class="bp-bc">'+bars+'</div>'
