@@ -1701,7 +1701,7 @@ html:has(.start.night),body:has(.start.night),#app:has(> .start.night){backgroun
 .bq.boarding .bq-m{position:relative}
 .bq.boarding .bq-s{transform-origin:0 100%;animation:bqTear .55s cubic-bezier(.5,0,.75,.35) forwards}
 @keyframes bqTear{0%{transform:none}22%{transform:rotate(-4deg)}100%{transform:translate(46px,150px) rotate(30deg);opacity:0}}
-.bq-stamp{position:absolute;right:10px;top:68px;border:2.5px solid #D93A2B;color:#D93A2B;border-radius:9px;padding:3px 9px 4px;font-weight:900;font-size:16px;letter-spacing:1.5px;line-height:1.05;text-align:center;background:rgba(255,255,255,.55);opacity:0;transform:rotate(-12deg) scale(2.2);animation:bqStamp .26s .4s cubic-bezier(.3,1.5,.5,1) forwards;pointer-events:none}
+.bq-stamp{position:absolute;right:14px;top:72px;border:2px solid #D93A2B;color:#D93A2B;border-radius:6px;padding:2px 7px;font-weight:900;font-size:12.5px;letter-spacing:1.2px;line-height:1.1;text-align:center;background:rgba(255,255,255,.55);opacity:0;transform:rotate(-12deg) scale(2.2);animation:bqStamp .26s .4s cubic-bezier(.3,1.5,.5,1) forwards;pointer-events:none}
 .bq-stamp small{display:block;font-size:8.5px;letter-spacing:.4px;font-weight:700;margin-top:1px}
 @keyframes bqStamp{to{opacity:.95;transform:rotate(-12deg) scale(1)}}
 .bq-plane{position:absolute;left:-40px;bottom:30%;z-index:6;font-style:normal;font-size:34px;color:#1E1E1C;text-shadow:0 0 0 #fff,2px 2px 0 #fff,-2px -2px 0 #fff,2px -2px 0 #fff,-2px 2px 0 #fff;animation:bqFly .7s .45s cubic-bezier(.5,0,.6,1) forwards;transform:rotate(-25deg)}
@@ -3502,7 +3502,7 @@ function roomMove(pid){ const R=ensureRooms(), G=roomGroups(), p=person(pid), cu
    +'<button class="rmrow rmpick new" onclick="roomMoveTo(\''+pid+'\',\'new\')"><b>＋</b><span>새 방 만들기</span></button></div><button class="btn ghost full" style="margin-top:12px" onclick="roomAll(1)">뒤로</button>',1); }
 function roomMoveTo(pid,k){ const R=ensureRooms(); if(k==='new'){ const n=Object.values(R.assign).reduce((a,x)=>Math.max(a,+x.slice(1)||0),0)+1; k='r'+n; } R.assign[pid]=k; ui.rmSel=null; save(); SFX.select(); toast(esc(person(pid).name)+' 님 방을 옮겼어요'); roomAll(1); }
 
-const APP_VER='12-08 18:03';
+const APP_VER='12-08 18:08';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=0;
 const KEY='sisa-ws-sticker-v4';
@@ -4338,7 +4338,7 @@ function boardGo(btn){ if(window._boarding) return;
   window._boarding=1;
   const done=()=>{ if(window._boarding!==1) return; window._boarding=0; regGo(1); };
   try{ if(btn) btn.style.transform='scale(.97)';
-    const m=bq.querySelector('.bq-m'); if(m) m.insertAdjacentHTML('beforeend','<div class="bq-stamp">BOARDED<small>2027.03.'+(((S.round||'A')==='B')?'21':'14')+' · ICN</small></div>');
+    const m=bq.querySelector('.bq-m'); if(m) m.insertAdjacentHTML('beforeend','<div class="bq-stamp">BOARDED</div>');
     if(sc) sc.insertAdjacentHTML('beforeend','<i class="bq-plane">✈</i>');
     bq.classList.add('boarding');
     sfxAt(sfxTearOn,0); sfxAt(sfxStampOn,.56); setTimeout(()=>buzz(30),560);
