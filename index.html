@@ -3513,7 +3513,7 @@ function roomMove(pid){ const R=ensureRooms(), G=roomGroups(), p=person(pid), cu
    +'<button class="rmrow rmpick new" onclick="roomMoveTo(\''+pid+'\',\'new\')"><b>＋</b><span>새 방 만들기</span></button></div><button class="btn ghost full" style="margin-top:12px" onclick="roomAll(1)">뒤로</button>',1); }
 function roomMoveTo(pid,k){ const R=ensureRooms(); if(k==='new'){ const n=Object.values(R.assign).reduce((a,x)=>Math.max(a,+x.slice(1)||0),0)+1; k='r'+n; } R.assign[pid]=k; ui.rmSel=null; save(); SFX.select(); toast(esc(person(pid).name)+' 님 방을 옮겼어요'); roomAll(1); }
 
-const APP_VER='12-08 22:51';
+const APP_VER='12-08 22:54';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=0;
 const KEY='sisa-ws-sticker-v4';
@@ -3639,7 +3639,7 @@ const SFX={
 document.addEventListener('click',e=>{ if(e.target.closest('button,.pcard,.trow')) SFX.tap(); },true);
 /* 글자 수 제한: 한글 조합 입력은 maxlength를 넘길 수 있어서, 넘친 글자를 잘라냄 */
 function clampLen(el){ try{ const mx=el&&el.maxLength; if(!(mx>0)||el.value.length<=mx) return false; const c=el.selectionStart; el.value=el.value.slice(0,mx); try{ el.setSelectionRange(Math.min(c,mx),Math.min(c,mx)); }catch(e){} if(!el._clampT||Date.now()-el._clampT>1500){ el._clampT=Date.now(); toast(mx+'자까지 쓸 수 있어요'); buzz(30); } return true; }catch(e){ return false; } }
-['input','compositionend'].forEach(ev=>document.addEventListener(ev,e=>{ const el=e.target; if(!el||!/^(INPUT|TEXTAREA)$/.test(el.tagName)) return; if(ev==='input'&&e.isComposing) return; if(clampLen(el)&&ev==='compositionend') el.dispatchEvent(new Event('input',{bubbles:true})); },true));
+['input','compositionend'].forEach(ev=>document.addEventListener(ev,e=>{ const el=e.target; if(!el||!/^(INPUT|TEXTAREA)$/.test(el.tagName)) return; const mx=el.maxLength; if(!(mx>0)||el.value.length<=mx) return; if(clampLen(el)){ if(ev==='compositionend'||e.isComposing){ /* 조합 중이었으면 입력기를 끊고 화면 값도 다시 맞춤 */ try{ const v=el.value; el.blur(); el.value=v; el.focus(); el.setSelectionRange(v.length,v.length); }catch(_){} } if(ev==='compositionend') el.dispatchEvent(new Event('input',{bubbles:true})); } },true));
 
 function toggleMute(){ muted=!muted; try{localStorage.setItem(KEY+'-mute',muted?'1':'0');}catch(e){} if(!muted) SFX.coin(); render(); }
 
