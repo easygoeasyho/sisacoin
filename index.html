@@ -1718,6 +1718,16 @@ html.bigtxt .hbgap{max-width:calc(min(100vw, 480px) / 1.1 - 222px)}
 .plist.grpd .tgb .prow:last-child{border-bottom:none}
 #fd_n.max{color:#D93A2B;font-weight:800}
 .sky-txt .anniv:not(.slg){position:relative;top:6px}
+.mstage{padding:14px 10px 8px;align-items:center}
+.mstage .adj>p{display:none}
+.mstage .adj{gap:6px;justify-content:center}
+.mstage .adj small{display:none}
+.mstage .dpad{grid-template-columns:repeat(3,34px);grid-template-rows:repeat(3,30px)}
+.mstage .dpad .dc{font-size:9.5px}
+.mstage .mkreset{position:absolute;right:10px;bottom:10px;width:32px;height:32px;padding:0;justify-content:center;border-radius:50%;z-index:2}
+.mstage .mkreset .i{width:16px;height:16px}
+.mstage .msl{width:128px}.mstage .fullc{width:128px;height:128px}
+.mstage .mname{margin-top:8px;line-height:1.2}
 </style>
 </head>
 <body>
@@ -3514,7 +3524,7 @@ function roomMove(pid){ const R=ensureRooms(), G=roomGroups(), p=person(pid), cu
    +'<button class="rmrow rmpick new" onclick="roomMoveTo(\''+pid+'\',\'new\')"><b>＋</b><span>새 방 만들기</span></button></div><button class="btn ghost full" style="margin-top:12px" onclick="roomAll(1)">뒤로</button>',1); }
 function roomMoveTo(pid,k){ const R=ensureRooms(); if(k==='new'){ const n=Object.values(R.assign).reduce((a,x)=>Math.max(a,+x.slice(1)||0),0)+1; k='r'+n; } R.assign[pid]=k; ui.rmSel=null; save(); SFX.select(); toast(esc(person(pid).name)+' 님 방을 옮겼어요'); roomAll(1); }
 
-const APP_VER='12-09 09:50';
+const APP_VER='12-09 09:58';
 /* ================= 설정 ================= */
 const COIN='시사코인'; let TOTAL=10000, START=0;
 const KEY='sisa-ws-sticker-v4';
@@ -3905,10 +3915,10 @@ function makerUI(d){
   const o={mascot:d.mascot||mascotFor(d.dept),expr:d.expr|0,accHead:d.accHead,accFace:d.accFace,accBody:d.accBody,accEtc:d.accEtc,adj:d.adj,teamColor:team(d.team).color};
   const AS=ui.adjSlot||'Head', lock=AS==='Body'&&teeImg(o.mascot,d.accBody), has=(d['acc'+AS]||'none')!=='none'&&!lock, SN={Head:'머리',Face:'얼굴',Body:'몸',Etc:'기타'};
   const pad='<div class="adj"><p>아이템 위치 조정</p><div class="seg2 adjseg">'+['Head','Face','Body','Etc'].map(s=>'<button class="'+(AS===s?'on':'')+'" onclick="setAdjSlot(\''+s+'\')">'+SN[s]+'</button>').join('')+'</div>'
-   +'<div class="dpad '+(has?'':'off')+'"><button class="du" onclick="nudge(0,-1)" aria-label="위로">'+ic('back')+'</button><button class="dl" onclick="nudge(-1,0)" aria-label="왼쪽">'+ic('back')+'</button><button class="dc" onclick="nudge(0,0)">원위치</button><button class="dr" onclick="nudge(1,0)" aria-label="오른쪽">'+ic('back')+'</button><button class="dd" onclick="nudge(0,1)" aria-label="아래로">'+ic('back')+'</button></div>'+'<small'+(has?' style="visibility:hidden"':'')+'>'+(lock?'티셔츠는 위치를 바꿀 수 없어요':SN[AS]+' 아이템을 먼저 골라주세요')+'</small><button class="mkreset" onclick="resetLook()">'+ic('reset')+'모두 초기화</button></div>';
+   +'<div class="dpad '+(has?'':'off')+'"><button class="du" onclick="nudge(0,-1)" aria-label="위로">'+ic('back')+'</button><button class="dl" onclick="nudge(-1,0)" aria-label="왼쪽">'+ic('back')+'</button><button class="dc" onclick="nudge(0,0)">원위치</button><button class="dr" onclick="nudge(1,0)" aria-label="오른쪽">'+ic('back')+'</button><button class="dd" onclick="nudge(0,1)" aria-label="아래로">'+ic('back')+'</button></div>'+'<small'+(has?' style="visibility:hidden"':'')+'>'+(lock?'티셔츠는 위치를 바꿀 수 없어요':SN[AS]+' 아이템을 먼저 골라주세요')+'</small><button class="mkreset" onclick="resetLook()" aria-label="모두 초기화" title="모두 초기화">'+ic('reset')+'</button></div>';
   d.mascot=o.mascot;
   const chips=(slot,items)=>'<div class="pick"><button class="pa" onclick="stepPick(\''+slot+'\',-1)" aria-label="이전">'+ic('back')+'</button><div class="chips" data-slot="'+slot+'">'+items.map(a=>'<button class="achip '+((d['acc'+slot]||'none')===a.id?'on':'')+'" onclick="setAcc(\''+slot+'\',\''+a.id+'\')">'+(a.svg?'<span class="ai"><svg viewBox="'+a.vb+'" overflow="visible">'+(a.team?a.svg.replace(/TEAM/g,o.teamColor):a.svg)+'</svg></span>':'<span class="ai none">'+ic('x')+'</span>')+a.name+'</button>').join('')+'</div><button class="pa" onclick="stepPick(\''+slot+'\',1)" aria-label="다음">'+ic('next')+'</button></div>';
-  return '<section class="card maker"><div class="mstage"><div class="msl">'+fullChar(o,d.team,'')+'<p class="mname">'+esc(MASCOTS[o.mascot].name)+' <small>'+esc(MASCOTS[o.mascot].animal)+'</small></p></div>'+pad+'</div>'
+  return '<section class="card maker"><div class="mstage"><div class="msl">'+fullChar(o,d.team,'')+'<p class="mname">'+esc(MASCOTS[o.mascot].name)+'</p></div>'+pad+'</div>'
    +'<h4>표정</h4><div class="pick"><button class="pa" onclick="stepPick(\'Expr\',-1)" aria-label="이전">'+ic('back')+'</button><div class="chips expr" data-slot="Expr">'+EXPRS.map((n,i)=>'<button class="echip '+(o.expr===i?'on':'')+'" onclick="setExpr('+i+')"><span class="ehead">'+charHTML({mascot:o.mascot,expr:i})+'</span>'+n+'</button>').join('')+'</div><button class="pa" onclick="stepPick(\'Expr\',1)" aria-label="다음">'+ic('next')+'</button></div>'
    +'<h4>머리</h4>'+(SFm?'<div class="stfhat">'+chips('Head',ACC.head.filter(a=>a.id==='capstaff'))+'<small>운영진은 STAFF 모자를 써요</small></div>':chips('Head',ACC.head.filter(a=>!a.staff)))
    +'<h4>얼굴</h4>'+chips('Face',ACC.face)
